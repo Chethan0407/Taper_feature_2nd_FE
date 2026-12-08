@@ -5,9 +5,9 @@
       SpecLintPage Component Loaded
     </div>
     <Sidebar />
-    <div class="ml-64">
+    <div class="lg:ml-64">
       <Header />
-      <main class="p-8">
+      <main class="p-4 sm:p-6 lg:p-8">
         <div class="mb-8 page-enter">
           <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -17,7 +17,7 @@
             </div>
             <router-link
               to="/speclint/console"
-              class="rounded-lg bg-gradient-to-r from-fuchsia-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-fuchsia-900/30 hover:opacity-95"
+              class="btn-primary text-sm"
             >
               Open Console →
             </router-link>

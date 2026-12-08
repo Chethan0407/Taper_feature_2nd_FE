@@ -14,7 +14,7 @@ export function syncDarkClass(): void {
   if (typeof document === 'undefined') return
   const root = document.documentElement
   root.classList.add('dark')
-  root.style.backgroundColor = '#0e0e0e'
+  root.style.backgroundColor = '#0b1120'
   root.style.colorScheme = 'dark'
   // Drop any leftover light preference so reloads stay dark
   if (typeof localStorage !== 'undefined') {
