@@ -5,7 +5,7 @@
     <Sidebar />
     
     <!-- Main Content -->
-    <main class="ml-64 p-8">
+    <main class="p-4 lg:ml-64 lg:p-8">
       <div class="max-w-4xl mx-auto">
         <!-- Page Header -->
         <div class="mb-8 page-enter">

@@ -2,10 +2,10 @@
   <div class="min-h-screen app-page">
     <Sidebar />
     
-    <div class="ml-64">
+    <div class="lg:ml-64">
       <Header />
       
-      <main class="p-8">
+      <main class="p-4 sm:p-6 lg:p-8">
         <!-- Loading State -->
         <div v-if="loading && !project" class="flex items-center justify-center min-h-[60vh]">
           <div class="text-center">
@@ -52,6 +52,25 @@
 
         <!-- Project Content - Show if project exists OR if we have route params (fallback) -->
         <template v-if="project || route.params.id">
+        <!-- Project header -->
+        <div class="mb-6" data-testid="project-detail-header">
+          <nav class="mb-2 flex items-center gap-1.5 text-sm text-slate-500 dark:text-gray-400" aria-label="Breadcrumb">
+            <router-link to="/projects" class="hover:text-slate-900 dark:hover:text-white">Projects</router-link>
+            <span aria-hidden="true">/</span>
+            <span class="truncate text-slate-700 dark:text-gray-300">{{ project?.name || 'Project' }}</span>
+          </nav>
+          <h1 class="page-title truncate">{{ project?.name || 'Project' }}</h1>
+          <p v-if="project?.description" class="page-subtitle">{{ project.description }}</p>
+          <div
+            v-if="project?.foundry || project?.process_node || project?.tapeout_status"
+            class="mt-3 flex flex-wrap gap-2"
+          >
+            <span v-if="project?.foundry" class="status-badge status-badge--neutral">{{ project.foundry }}</span>
+            <span v-if="project?.process_node" class="status-badge status-badge--neutral">{{ project.process_node }}</span>
+            <span v-if="project?.tapeout_status" class="status-badge status-badge--info">{{ String(project.tapeout_status).replace(/_/g, ' ') }}</span>
+          </div>
+        </div>
+
         <!-- Tabs -->
         <div class="mb-6 flex flex-wrap gap-2 border-b border-slate-200 dark:border-dark-700" data-testid="project-detail-tabs">
           <button
@@ -110,25 +129,25 @@
           </div>
           <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
             <div class="text-center">
-              <div class="text-3xl font-bold text-green-500 mb-2">
+              <div class="text-3xl font-bold text-slate-900 dark:text-white mb-2">
                 {{ dashboardData.qualityScore ? dashboardData.qualityScore.spec_approval_rate.toFixed(1) : '0.0' }}%
               </div>
               <div class="text-gray-400">Approval Rate</div>
             </div>
             <div class="text-center">
-              <div class="text-3xl font-bold text-blue-500 mb-2">
+              <div class="text-3xl font-bold text-slate-900 dark:text-white mb-2">
                 {{ dashboardData.qualityScore ? dashboardData.qualityScore.checklist_completion_rate.toFixed(1) : '0.0' }}%
               </div>
               <div class="text-gray-400">Completion Rate</div>
             </div>
             <div class="text-center">
-              <div class="text-3xl font-bold text-purple-500 mb-2">
+              <div class="text-3xl font-bold text-slate-900 dark:text-white mb-2">
                 {{ dashboardData.qualityScore ? dashboardData.qualityScore.lint_pass_rate.toFixed(1) : '0.0' }}%
               </div>
               <div class="text-gray-400">Pass Rate</div>
             </div>
             <div class="text-center">
-              <div class="text-3xl font-bold text-amber-500 mb-2">
+              <div class="text-3xl font-bold text-slate-900 dark:text-white mb-2">
                 {{ dashboardData.qualityScore ? dashboardData.qualityScore.overall_score.toFixed(1) : '0.0' }}%
           </div>
               <div class="text-gray-400">Overall Score</div>
@@ -230,7 +249,7 @@
           <!-- Linked Checklists Section -->
           <div class="card bg-white dark:bg-dark-900 border border-gray-200 dark:border-dark-700 rounded-2xl shadow-lg p-6 mb-8">
             <div class="flex items-center justify-between mb-6">
-              <h2 class="text-2xl font-bold text-gray-900 dark:text-white">✅ Linked Checklists</h2>
+              <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Linked Checklists</h2>
               <button 
                 @click="openLinkModal('checklist')" 
                 class="btn-primary px-4 py-2 text-sm flex items-center space-x-2"
@@ -494,7 +513,7 @@
                         {{ lint.summary || lint.spec_name || lint.name || `Lint Result #${lint.id}` }}
                       </h3>
                       <div class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400 mb-2">
-                        <span v-if="lint.issues_count !== undefined" class="font-medium">{{ lint.issues_count }} issues</span>
+                        <span v-if="lint.issues_count !== undefined" class="font-medium">{{ lint.issues_count }} {{ lint.issues_count === 1 ? 'issue' : 'issues' }}</span>
                         <span v-if="lint.spec_id" class="text-gray-500 dark:text-gray-500">Spec ID: {{ lint.spec_id }}</span>
                         <span v-if="lint.created_at" class="text-gray-500 dark:text-gray-500">
                           Created: {{ formatDateShort(lint.created_at) }}
@@ -667,7 +686,7 @@
                     Created: {{ formatDateShort(lint.created_at) }}
                   </span>
                   <span v-if="lint.issues && lint.issues.length">
-                    {{ lint.issues.length }} issues
+                    {{ lint.issues.length }} {{ lint.issues.length === 1 ? 'issue' : 'issues' }}
                   </span>
                 </div>
                   </div>

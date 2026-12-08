@@ -2,10 +2,10 @@
   <div class="min-h-screen app-page">
     <Sidebar />
     
-    <div class="ml-64">
+    <div class="lg:ml-64">
       <Header />
       
-      <main class="p-8">
+      <main class="p-4 sm:p-6 lg:p-8">
         <!-- Page Header -->
         <div class="mb-8 flex items-center justify-between page-enter">
           <div>

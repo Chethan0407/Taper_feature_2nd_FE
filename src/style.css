@@ -28,7 +28,7 @@
 
   html.dark {
     color-scheme: dark;
-    background-color: #0e0e0e;
+    background-color: #0b1120;
   }
   
   body {
@@ -43,13 +43,13 @@
 
   html.dark body,
   html.dark #app {
-    background-color: #0e0e0e;
+    background-color: #0b1120;
   }
 }
 
 @layer components {
   .glass-effect {
-    @apply border border-slate-300/70 bg-white/95 shadow-md backdrop-blur-md dark:border-white/10 dark:bg-dark-900/80 dark:shadow-none;
+    @apply border border-slate-300/70 bg-white/95 shadow-md backdrop-blur-md dark:border-dark-700/70 dark:bg-dark-900 dark:shadow-none;
   }
   
   .neon-glow {
@@ -57,18 +57,15 @@
     @apply border border-neon-blue/30;
   }
   
+  /* Solid brand color — a primary→secondary gradient read as muddy on dark UI */
   .btn-primary {
-    @apply relative overflow-hidden rounded-xl px-4 py-2 font-semibold text-white transition-all duration-200;
-    background-image: linear-gradient(
-      135deg,
-      rgb(var(--brand-primary-rgb) / 1),
-      rgb(var(--brand-secondary-rgb) / 0.95)
-    );
+    @apply relative inline-flex items-center justify-center overflow-hidden whitespace-nowrap rounded-xl px-4 py-2 font-semibold text-white transition-all duration-200;
+    background-color: rgb(var(--brand-primary-rgb) / 1);
     box-shadow: 0 2px 8px rgb(var(--brand-primary-rgb) / 0.18);
   }
 
   .btn-primary:hover {
-    filter: brightness(1.06);
+    filter: brightness(1.1);
     box-shadow: 0 4px 12px rgb(var(--brand-primary-rgb) / 0.25);
     transform: translateY(-1px);
   }
@@ -251,10 +248,8 @@
   }
 
   html.dark .app-page {
-    background-color: #0a0c10;
-    background-image:
-      linear-gradient(180deg, #0a0c10 0%, #0f141b 55%, #111827 100%);
-    background-attachment: fixed;
+    background-color: #0b1120;
+    background-image: none;
   }
 
   .live-card {

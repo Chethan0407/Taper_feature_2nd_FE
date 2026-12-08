@@ -1,8 +1,19 @@
 <template>
-  <header class="sticky top-0 z-20 border-b border-slate-300/70 bg-[#f7fafc]/90 px-6 py-4 shadow-sm backdrop-blur-xl dark:border-dark-700/80 dark:bg-dark-900/80 dark:shadow-none">
+  <header class="sticky top-0 z-20 border-b border-slate-300/70 bg-[#f7fafc]/90 px-4 py-3 shadow-sm backdrop-blur-xl dark:border-dark-700/80 dark:bg-dark-900/80 dark:shadow-none lg:px-6 lg:py-4">
     <div class="flex items-center justify-between">
+      <!-- Mobile menu toggle -->
+      <button
+        type="button"
+        class="mr-3 rounded-lg p-2 text-slate-600 hover:bg-slate-200 hover:text-slate-900 dark:text-gray-300 dark:hover:bg-dark-800 dark:hover:text-white lg:hidden"
+        aria-label="Open menu"
+        @click="toggleSidebar"
+      >
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
       <!-- Branding Logo and Name -->
-      <div class="flex items-center mr-8">
+      <div class="mr-4 flex min-w-0 items-center lg:mr-8">
         <img
           v-if="branding.logo_url"
           :src="branding.logo_url"
@@ -11,10 +22,10 @@
           width="40"
           height="40"
         />
-        <span class="text-xl font-bold tracking-wide text-gray-900 dark:text-white">{{ branding.company_name }}</span>
+        <span class="truncate text-lg font-bold tracking-wide text-gray-900 dark:text-white lg:text-xl">{{ branding.company_name }}</span>
       </div>
       <!-- Left side - Search -->
-      <div class="flex-1 max-w-lg">
+      <div class="hidden max-w-lg flex-1 md:block">
         <div class="relative">
           <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <svg class="h-5 w-5 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -60,7 +71,7 @@
         </div>
       </div>
       <!-- Right side - Actions -->
-      <div class="flex items-center space-x-4 ml-6">
+      <div class="ml-auto flex shrink-0 items-center space-x-2 sm:space-x-4 md:ml-6">
         <!-- Notifications -->
         <NotificationBell />
 
@@ -190,6 +201,7 @@ import { useBrandingStore } from '@/stores/branding'
 import { useAuthStore } from '@/stores/auth'
 import { useCompaniesStore } from '@/stores/companies'
 import NotificationBell from './NotificationBell.vue'
+import { toggleSidebar } from '@/utils/sidebarState'
 import { authenticatedFetch } from '@/utils/auth-requests'
 import SmartSuggestionsPanel from '@/components/Common/SmartSuggestionsPanel.vue'
 import { statusBadgeClass } from '@/utils/status-badge'

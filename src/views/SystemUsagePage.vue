@@ -1,9 +1,9 @@
 <template>
   <div class="min-h-screen app-page">
     <Sidebar />
-    <div class="ml-64">
+    <div class="lg:ml-64">
       <Header />
-      <main class="p-8">
+      <main class="p-4 sm:p-6 lg:p-8">
         <div class="relative z-[60] mb-8 flex flex-wrap items-start justify-between gap-4 page-enter">
           <div class="min-w-0">
             <h1 class="page-title-gradient mb-1">System Usage</h1>

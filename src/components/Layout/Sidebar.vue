@@ -1,11 +1,15 @@
 <template>
-  <div class="fixed left-0 top-0 z-30 flex h-full w-64 flex-col border-r border-slate-300/70 bg-[#f7fafc]/95 shadow-[4px_0_24px_rgba(15,23,42,0.06)] backdrop-blur-xl dark:border-dark-700/80 dark:bg-dark-900/90 dark:shadow-none">
-    <!-- Soft brand wash behind nav -->
-    <div
-      class="pointer-events-none absolute inset-0 opacity-90 dark:opacity-70"
-      aria-hidden="true"
-      style="background: radial-gradient(ellipse 120% 60% at 0% 0%, rgb(var(--brand-primary-rgb) / 0.16), transparent 55%), linear-gradient(180deg, rgba(255,255,255,0.5), transparent 40%)"
-    />
+  <!-- Mobile backdrop (drawer open) -->
+  <div
+    v-if="sidebarOpen"
+    class="fixed inset-0 z-30 bg-black/50 backdrop-blur-sm lg:hidden"
+    aria-hidden="true"
+    @click="closeSidebar"
+  />
+  <div
+    class="fixed left-0 top-0 z-40 flex h-full w-64 flex-col border-r border-slate-300/70 bg-[#f7fafc] shadow-[4px_0_24px_rgba(15,23,42,0.06)] transition-transform duration-200 ease-out dark:border-dark-700/80 dark:bg-dark-900 dark:shadow-none lg:translate-x-0"
+    :class="sidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'"
+  >
 
     <!-- Logo -->
     <div class="relative border-b border-slate-300/70 p-6 dark:border-dark-700/80">
@@ -33,7 +37,15 @@
             <line x1="6" y1="15" x2="18" y2="15"/>
           </svg>
         </div>
-        <span class="font-display text-xl font-bold text-gradient">{{ branding.company_name || 'TapeOutOps' }}</span>
+        <span class="min-w-0 flex-1 truncate font-display text-xl font-bold text-slate-900 dark:text-white">{{ branding.company_name || 'TapeOutOps' }}</span>
+        <button
+          type="button"
+          class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200 hover:text-slate-900 dark:text-gray-400 dark:hover:bg-dark-800 dark:hover:text-white lg:hidden"
+          aria-label="Close menu"
+          @click="closeSidebar"
+        >
+          <X class="h-5 w-5" />
+        </button>
       </div>
     </div>
 
@@ -123,7 +135,9 @@ import {
   BarChart3,
   Activity,
   History,
+  X,
 } from 'lucide-vue-next'
+import { sidebarOpen, closeSidebar } from '@/utils/sidebarState'
 
 const router = useRouter()
 const route = useRoute()
@@ -170,6 +184,7 @@ function isActive(path: string) {
 }
 
 function navigate(path: string) {
+  closeSidebar()
   if (route.path !== path) void router.push(path)
 }
 

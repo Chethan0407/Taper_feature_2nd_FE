@@ -1,10 +1,10 @@
 <template>
   <div class="min-h-screen app-page">
     <Sidebar />
-    <div class="ml-64">
+    <div class="lg:ml-64">
       <Header />
 
-      <main class="p-8">
+      <main class="p-4 sm:p-6 lg:p-8">
         <div
           v-if="adminAccessNotice"
           class="mb-6 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-amber-100"
