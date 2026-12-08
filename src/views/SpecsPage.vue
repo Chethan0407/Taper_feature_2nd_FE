@@ -47,30 +47,6 @@
 
         <!-- Specs Table -->
         <div class="module-panel module-panel-accent overflow-hidden">
-          <div class="border-b border-gray-200 bg-gradient-to-r from-gray-100 to-gray-50 px-6 py-3 dark:border-dark-600 dark:from-dark-800 dark:to-dark-700">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <div class="flex items-center gap-1">
-                  <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                  </svg>
-                  <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 13l5-5m0 0l5 5m-5-5H18"/>
-                  </svg>
-                </div>
-                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Scrollable Table</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <div class="flex items-center gap-1">
-                  <span class="animate-pulse text-xs text-gray-500 dark:text-gray-400">←</span>
-                  <span class="animate-pulse text-xs text-gray-500 delay-100 dark:text-gray-400">→</span>
-                  <span class="animate-pulse text-xs text-gray-500 delay-200 dark:text-gray-400">↑</span>
-                  <span class="animate-pulse text-xs text-gray-500 delay-300 dark:text-gray-400">↓</span>
-                </div>
-                <span class="text-xs text-gray-500 dark:text-gray-400">scroll to explore</span>
-              </div>
-            </div>
-          </div>
           <div class="mb-6 flex items-center justify-between px-6 pt-6">
             <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Recent Specifications</h2>
             <div class="flex items-center gap-4">
@@ -95,8 +71,8 @@
             <span v-if="specificationsStore.error.includes('Not Found')">No specifications found.</span>
             <span v-else>{{ specificationsStore.error }}</span>
                 </div>
-          <div v-else class="max-h-[600px] overflow-y-auto relative" ref="tableContainer" style="scrollbar-width: none; -ms-overflow-style: none;">
-            <table class="min-w-full overflow-hidden rounded-xl border border-gray-200 bg-white text-left dark:border-dark-700 dark:bg-dark-900" style="min-width: 1200px;">
+          <div v-else class="relative max-h-[600px] overflow-auto" ref="tableContainer">
+            <table class="min-w-full overflow-hidden rounded-xl border border-gray-200 bg-white text-left dark:border-dark-700 dark:bg-dark-900" style="min-width: 1100px;">
               <thead class="sticky top-0 z-10">
                 <tr class="border-b border-gray-200 bg-gray-100 dark:border-dark-700 dark:bg-dark-800">
                   <th class="px-4 py-3 text-center font-semibold text-gray-700 dark:text-gray-200" style="min-width: 50px;">
@@ -153,8 +129,8 @@
                       </span>
                     </a>
                   </td>
-                  <td class="px-4 py-3 text-gray-900 dark:text-gray-100">{{ spec.uploaded_by || '—' }}</td>
-                  <td class="px-4 py-3 text-gray-900 dark:text-gray-100">{{ spec.uploaded_on ? new Date(spec.uploaded_on).toLocaleString() : '—' }}</td>
+                  <td class="max-w-[200px] truncate px-4 py-3 text-sm text-gray-900 dark:text-gray-100" :title="spec.uploaded_by">{{ spec.uploaded_by || '—' }}</td>
+                  <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-900 dark:text-gray-100">{{ spec.uploaded_on ? new Date(spec.uploaded_on).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—' }}</td>
                   <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">
                     {{ getFileTypeLabel(spec.mime_type || spec.file_type || spec.type || '') }}
                   </td>
@@ -163,7 +139,7 @@
                       {{ spec.status || 'Unknown' }}
                     </span>
                   </td>
-                  <td class="px-4 py-3 text-gray-900 dark:text-gray-100">{{ spec.assigned_to || '—' }}</td>
+                  <td class="max-w-[200px] truncate px-4 py-3 text-sm text-gray-900 dark:text-gray-100" :title="spec.assigned_to">{{ spec.assigned_to || '—' }}</td>
                   <td class="py-3 px-4 text-center">
                     <!-- If spec is linked, show full action set (user can re-approve / re-reject) -->
                     <div

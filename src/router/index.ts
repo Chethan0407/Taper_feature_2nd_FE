@@ -215,6 +215,13 @@ const router = createRouter({
       path: '/dashboard/admin/usage',
       redirect: '/admin/usage',
     },
+    // Catch-all: unknown URLs showed a blank black page
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'NotFound',
+      component: () => import('@/views/NotFoundPage.vue'),
+      meta: { requiresAuth: false },
+    },
   ],
 })
 

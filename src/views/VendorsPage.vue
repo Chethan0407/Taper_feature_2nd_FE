@@ -26,7 +26,7 @@
               <div
                 v-for="vendor in vendorList"
                 :key="vendor.id"
-                class="cursor-pointer overflow-hidden rounded-lg border border-gray-200 bg-gray-50 p-4 transition-colors hover:bg-gray-100 dark:border-dark-600 dark:bg-dark-800 dark:hover:bg-dark-700"
+                class="relative cursor-pointer rounded-lg border border-gray-200 bg-gray-50 p-4 transition-colors hover:bg-gray-100 dark:border-dark-600 dark:bg-dark-800 dark:hover:bg-dark-700"
                 @click="viewVendorPreview(vendor)"
               >
                 <div class="flex min-w-0 items-center gap-3">
@@ -43,16 +43,43 @@
                     <span :class="getStatusClass(vendor.status)">
                       {{ vendor.status }}
                     </span>
-                    <button class="p-2 text-gray-400 transition-colors hover:text-gray-700 dark:hover:text-gray-300" @click.stop="handleEdit(vendor)">
-                      <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/>
-                      </svg>
-                    </button>
-                    <button class="p-2 text-red-400 transition-colors hover:text-red-600" @click.stop="confirmDelete(vendor)">
-                      <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                      </svg>
-                    </button>
+                    <div class="relative">
+                      <button
+                        type="button"
+                        class="rounded-lg p-2 text-gray-400 transition-colors hover:bg-gray-200 hover:text-gray-700 dark:hover:bg-dark-600 dark:hover:text-gray-200"
+                        :aria-expanded="openVendorMenuId === vendor.id"
+                        aria-haspopup="menu"
+                        :aria-label="`Actions for ${vendor.name}`"
+                        @click.stop="toggleVendorMenu(vendor.id)"
+                      >
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/>
+                        </svg>
+                      </button>
+                      <div
+                        v-if="openVendorMenuId === vendor.id"
+                        role="menu"
+                        class="absolute right-0 z-20 mt-1 w-36 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-lg dark:border-dark-600 dark:bg-dark-800"
+                        @click.stop
+                      >
+                        <button
+                          type="button"
+                          role="menuitem"
+                          class="block w-full px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-dark-700"
+                          @click="openVendorMenuId = null; handleEdit(vendor)"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          class="block w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
+                          @click="openVendorMenuId = null; confirmDelete(vendor)"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -611,7 +638,7 @@ import Sidebar from '@/components/Layout/Sidebar.vue'
 import Header from '@/components/Layout/Header.vue'
 import LinkModal from '@/components/LinkModal.vue'
 import VendorPerformancePanel from '@/components/Vendors/VendorPerformancePanel.vue'
-import { onMounted, ref, computed } from 'vue'
+import { onMounted, onBeforeUnmount, ref, computed } from 'vue'
 import { useVendorsStore } from '@/stores/vendors'
 import { authenticatedFetch } from '@/utils/auth-requests'
 import type { Vendor } from '@/stores/vendors'
@@ -791,6 +818,31 @@ const closeModal = () => {
   showSpecDropdown.value = false
   showChecklistDropdown.value = false
 }
+
+// Row action menu (⋮): one open at a time, closes on outside click / Escape
+const openVendorMenuId = ref<string | number | null>(null)
+
+function toggleVendorMenu(id: string | number) {
+  openVendorMenuId.value = openVendorMenuId.value === id ? null : id
+}
+
+function closeVendorMenu() {
+  openVendorMenuId.value = null
+}
+
+function onVendorMenuKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape') closeVendorMenu()
+}
+
+onMounted(() => {
+  document.addEventListener('click', closeVendorMenu)
+  document.addEventListener('keydown', onVendorMenuKeydown)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', closeVendorMenu)
+  document.removeEventListener('keydown', onVendorMenuKeydown)
+})
 
 onMounted(() => {
   void vendorsStore.fetchVendors()

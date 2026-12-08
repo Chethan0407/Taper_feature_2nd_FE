@@ -64,37 +64,6 @@
           </button>
         </section>
 
-        <!-- Soft circuit accent (decorative, not data) -->
-        <section class="flex justify-center opacity-80 page-enter" aria-hidden="true">
-          <div class="relative h-48 w-48">
-            <svg class="h-full w-full" viewBox="0 0 256 256" fill="none">
-              <defs>
-                <pattern id="dash-grid" width="32" height="32" patternUnits="userSpaceOnUse">
-                  <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(56,189,248,0.12)" stroke-width="1" />
-                </pattern>
-              </defs>
-              <rect width="256" height="256" fill="url(#dash-grid)" />
-              <path
-                d="M 32 64 L 96 64 L 96 32 L 160 32 L 160 96 L 224 96"
-                stroke="rgba(56,189,248,0.55)"
-                stroke-width="2"
-                fill="none"
-                class="animate-pulse-slow"
-              />
-              <path
-                d="M 64 128 L 128 128 L 128 160 L 192 160 L 192 224"
-                stroke="rgba(52,211,153,0.5)"
-                stroke-width="2"
-                fill="none"
-                class="animate-pulse-slow"
-                style="animation-delay: 1s"
-              />
-              <circle cx="32" cy="64" r="4" fill="rgba(56,189,248,0.85)" class="animate-pulse" />
-              <circle cx="224" cy="96" r="4" fill="rgba(56,189,248,0.85)" class="animate-pulse" />
-              <circle cx="192" cy="224" r="4" fill="rgba(52,211,153,0.85)" class="animate-pulse" />
-            </svg>
-          </div>
-        </section>
       </main>
     </div>
   </div>
