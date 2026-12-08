@@ -193,8 +193,8 @@ const router = createRouter({
     {
       path: '/profile',
       name: 'Profile',
-      // Code split: Creates "profile" chunk
-      component: () => import('@/views/ProfilePage.vue'),
+      // Profile editing lives in Settings → Account (old ProfilePage hit a non-existent API)
+      redirect: '/settings',
       meta: { requiresAuth: true },
     },
     {
