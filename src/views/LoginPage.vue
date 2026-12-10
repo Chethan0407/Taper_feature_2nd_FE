@@ -322,22 +322,10 @@
               </Transition>
           </div>
 
-            <!-- Role Field (Optional) -->
-            <div>
-              <label for="signup-role" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Role <span class="text-gray-500 text-xs">(optional)</span>
-              </label>
-              <select 
-                id="signup-role"
-                v-model="signupRole" 
-                class="input-field w-full"
-              >
-                <option value="engineer">Engineer</option>
-                <option value="lead">Lead</option>
-                <option value="manager">Manager</option>
-                <option value="admin">Admin</option>
-              </select>
-            </div>
+            <p class="rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600 dark:bg-dark-800 dark:text-gray-400" data-testid="signup-role-note">
+              <template v-if="inviteToken">You were invited — your role is already set by your admin.</template>
+              <template v-else>The first person from your company becomes its admin. Teammates join as engineers; an admin can change roles and invite people under Settings → Team.</template>
+            </p>
 
             <!-- Password Field -->
           <div>
@@ -626,7 +614,7 @@ const showSignUp = ref(false)
 const signupEmail = ref('')
 const signupPassword = ref('')
 const signupName = ref('')
-const signupRole = ref('engineer') // Default role
+const inviteToken = ref('')
 const signupLoading = ref(false)
 const signupSuccess = ref(false)
 const signupError = ref('')
@@ -787,6 +775,12 @@ function onPageHideForSignupAbandon() {
 }
 
 onMounted(() => {
+  // Invite link: /login?invite=<token>&email=<address> opens sign-up with the email filled in
+  if (typeof route.query.invite === 'string' && route.query.invite) {
+    inviteToken.value = route.query.invite
+    if (typeof route.query.email === 'string') signupEmail.value = route.query.email
+    showSignUp.value = true
+  }
   const message = route.query.message as string
   if (message) {
     successMessage.value = message
@@ -993,7 +987,6 @@ const closeSignUpModal = () => {
     signupEmail.value = ''
     signupPassword.value = ''
     signupConfirmPassword.value = ''
-    signupRole.value = 'engineer'
     signupPasswordMismatch.value = false
     signupError.value = ''
     signupEmailError.value = ''
@@ -1174,7 +1167,7 @@ const handleSignUp = async () => {
         email: signupEmail.value.trim(), 
         password: signupPassword.value, 
         full_name: signupName.value.trim(),
-        role: signupRole.value || 'engineer'
+        role: 'engineer', // ignored by the server: invite or first-in-company decides
       })
     })
 
@@ -1263,7 +1256,6 @@ const handleSignUp = async () => {
     signupEmail.value = ''
     signupPassword.value = ''
     signupConfirmPassword.value = ''
-    signupRole.value = 'engineer'
     passwordValidation.value = null
     showPasswordRequirements.value = false
     signupError.value = ''

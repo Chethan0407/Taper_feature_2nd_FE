@@ -1053,10 +1053,22 @@ async function handleCreateSpec() {
     }
     
     // Use the store's createSpecification method which handles cache invalidation and refresh
-    await specificationsStore.createSpecification(formData);
+    const created: any = await specificationsStore.createSpecification(formData);
     
     closeCreateModal();
-    showToast('Upload successful!');
+    // Say what SpecLint found — never let an unreadable file look "clean".
+    const lint = created?.lint || {}
+    const issues: any[] = lint.issues || []
+    const errors = issues.filter((i) => String(i.severity).toLowerCase().includes('error')).length
+    if (lint.unreadable) {
+      showToast(`Uploaded, but SpecLint couldn't check it: ${lint.unreadable}`, true);
+    } else if (created?.tapeout_blocked) {
+      showToast(`Uploaded — SpecLint found ${errors} blocking issue(s). Fix them before approval.`, true);
+    } else if (issues.length) {
+      showToast(`Uploaded — SpecLint: ${issues.length} warning(s), nothing blocking.`);
+    } else {
+      showToast('Uploaded — SpecLint found no issues.');
+    }
   } catch (e: any) {
     let errorMsg = e.message || 'Failed to upload specification';
     // Try to parse error message if it's JSON
