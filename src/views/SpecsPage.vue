@@ -482,7 +482,38 @@
         </button>
       </div>
     </div>
-  </div>
+      <div
+      v-if="lintOverride"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      data-testid="speclint-override"
+      @click.self="lintOverride = null"
+    >
+      <div class="w-full max-w-lg rounded-2xl border border-amber-300 bg-white p-5 shadow-xl dark:border-amber-500/40 dark:bg-dark-900">
+        <h3 class="text-base font-semibold text-amber-900 dark:text-amber-200">SpecLint blocks this spec</h3>
+        <p class="mt-2 text-sm text-gray-800 dark:text-gray-200">{{ lintOverride.message }}</p>
+        <p class="mt-3 text-xs text-gray-600 dark:text-gray-400">
+          You can still approve it if there's a good reason — it's saved in the audit log with your name.
+        </p>
+        <textarea
+          v-model="lintOverride.reason"
+          rows="3"
+          class="input-field mt-2 w-full text-sm"
+          placeholder="Why is it OK to approve? (at least 15 characters)"
+        />
+        <div class="mt-3 flex justify-end gap-2">
+          <button type="button" class="btn-secondary px-3 py-1.5 text-sm" @click="lintOverride = null">Cancel</button>
+          <button
+            type="button"
+            class="btn-primary px-3 py-1.5 text-sm"
+            :disabled="lintOverride.busy || lintOverride.reason.trim().length < 15"
+            @click="confirmLintOverride"
+          >
+            Approve anyway
+          </button>
+        </div>
+      </div>
+    </div>
+</div>
 </template>
 
 <script setup lang="ts">
@@ -930,13 +961,39 @@ function showToast(message: string, isError = false) {
   setTimeout(() => { toastMessage.value = ''; }, 5000); // Show for 5 seconds for success messages
 }
 
+// SpecLint found tapeout-blocking issues: approvers can still approve with a recorded reason.
+const lintOverride = ref<{ spec: any; message: string; reason: string; busy: boolean } | null>(null)
+
+async function confirmLintOverride() {
+  const o = lintOverride.value
+  if (!o) return
+  o.busy = true
+  try {
+    await specificationsStore.updateSpecificationStatus(o.spec.id, 'approved', o.reason.trim())
+    lintOverride.value = null
+    showToast('Spec approved — SpecLint override recorded in the audit log.')
+    await specificationsStore.loadSpecifications()
+  } catch (e: any) {
+    o.busy = false
+    showToast(e.message || 'Approval failed', true)
+  }
+}
+
 async function updateSpecStatus(spec: any, status: string) {
   console.log('🔄 updateSpecStatus called:', { specId: spec.id, status })
   try {
     // Use the store's method which handles cache invalidation and updates
     if (status === 'approved' || status === 'rejected') {
       console.log('📤 Calling updateSpecificationStatus with:', spec.id, status)
-      await specificationsStore.updateSpecificationStatus(spec.id, status as 'approved' | 'rejected')
+      try {
+        await specificationsStore.updateSpecificationStatus(spec.id, status as 'approved' | 'rejected')
+      } catch (e: any) {
+        if (status === 'approved' && e?.status === 409 && String(e.message).includes('SpecLint')) {
+          lintOverride.value = { spec, message: e.message, reason: '', busy: false }
+          return
+        }
+        throw e
+      }
       console.log('✅ Status updated successfully')
       showToast(`Spec marked as ${status}.`)
       // Reload specs to show updated status
