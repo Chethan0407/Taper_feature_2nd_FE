@@ -47,7 +47,9 @@
                       <option value="">Select type</option>
                       <option value="ForbiddenKeyword">Forbidden Keyword</option>
                       <option value="RegexMatch">Regex Match</option>
-                      <option value="Naming">Naming</option>
+                      <option value="Naming">Naming (module / entity names)</option>
+                      <option value="ParameterBound">Clock limit — blocks tapeout</option>
+                      <option value="NDAClause">NDA / confidential term</option>
                     </select>
                   </div>
                   <div>
@@ -60,7 +62,8 @@
                 </div>
                 <div>
                   <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Pattern</label>
-                  <input v-model="ruleForm.pattern" class="input-field w-full" placeholder="Pattern or keyword" required />
+                  <input v-model="ruleForm.pattern" class="input-field w-full" :placeholder="patternPlaceholder" required />
+                  <p v-if="patternHint" class="mt-1 text-xs text-slate-500 dark:text-gray-400">{{ patternHint }}</p>
                 </div>
                 <button class="btn-primary flex w-full items-center justify-center gap-2 py-2.5 text-sm font-semibold sm:w-auto sm:px-6" type="submit" :disabled="ruleLoading">
                   {{ ruleLoading ? 'Adding…' : 'Add Rule' }}
@@ -698,12 +701,15 @@
                 <option value="">Select type</option>
                 <option value="ForbiddenKeyword">Forbidden Keyword</option>
                 <option value="RegexMatch">Regex Match</option>
-                <option value="Naming">Naming</option>
+                <option value="Naming">Naming (module / entity names)</option>
+                      <option value="ParameterBound">Clock limit — blocks tapeout</option>
+                      <option value="NDAClause">NDA / confidential term</option>
               </select>
             </div>
             <div>
               <label class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Pattern</label>
-              <input v-model="ruleForm.pattern" class="input-field w-full rounded-full px-4 py-2" placeholder="Pattern or keyword" required />
+              <input v-model="ruleForm.pattern" class="input-field w-full rounded-full px-4 py-2" :placeholder="patternPlaceholder" required />
+                  <p v-if="patternHint" class="mt-1 text-xs text-slate-500 dark:text-gray-400">{{ patternHint }}</p>
             </div>
             <div>
               <label class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Severity</label>
@@ -768,6 +774,18 @@ const router = useRouter()
 const lintResults = ref<LintResult[]>([])
 const rules = ref<LintRule[]>([])
 const ruleForm = ref<LintRule>({ ruleType: '', pattern: '', severity: 'error' })
+const patternPlaceholder = computed(() => ({
+  ParameterBound: 'N5:FREQ_GHZ<=3.0',
+  RegexMatch: 'e.g. TBD|TODO',
+  Naming: 'e.g. ^[a-z][a-z0-9_]*$',
+  NDAClause: 'e.g. Project Falcon',
+}[ruleForm.value.ruleType] || 'Keyword, e.g. TBD'))
+const patternHint = computed(() => ({
+  ParameterBound: 'Your company limit. A spec above it blocks tapeout until a manager overrides it with a reason. Prefix a node (N5:) to apply only to that node; leave it off for all nodes.',
+  Naming: 'Verilog module / VHDL entity names must match this regex.',
+  NDAClause: 'Flags specs that mention this confidential term.',
+  RegexMatch: 'Python regex checked against every line.',
+}[ruleForm.value.ruleType] || ''))
 const ruleLoading = ref(false) // For adding/updating/deleting rules
 const fetchingRules = ref(false) // For fetching the list of rules
 const showLoader = ref(false)
@@ -942,7 +960,7 @@ const ruleFilters = ref<RuleFilters>({
 })
 const filterConfig = [
   { type: 'search', label: 'Search rules...', key: 'search' },
-  { type: 'dropdown', label: 'Rule Type', key: 'rule_type', options: ['ForbiddenKeyword', 'RegexMatch', 'Naming'] },
+  { type: 'dropdown', label: 'Rule Type', key: 'rule_type', options: ['ForbiddenKeyword', 'RegexMatch', 'Naming', 'ParameterBound', 'NDAClause'] },
   { type: 'dropdown', label: 'Severity', key: 'severity', options: ['error', 'warning'] },
   { type: 'date', label: 'Created From', key: 'created_from' },
   { type: 'date', label: 'Created To', key: 'created_to' }

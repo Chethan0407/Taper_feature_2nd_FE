@@ -113,11 +113,10 @@
                 </div>
                 <div>
                   <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-gray-300">Role</label>
-                  <select v-model="profile.role" class="input-field w-full">
-                    <option value="admin">Admin</option>
-                    <option value="engineer">Engineer</option>
-                    <option value="pm">PM</option>
-                  </select>
+                  <p class="rounded-lg bg-slate-50 px-3 py-2.5 text-sm text-slate-700 dark:bg-dark-800 dark:text-gray-300">
+                    {{ ({ admin: 'Admin', pm: 'PM', engineer: 'Engineer' } as Record<string, string>)[profile.role] || profile.role || '—' }}
+                    <span class="text-xs text-slate-500 dark:text-gray-400">· an admin changes roles under Team</span>
+                  </p>
                 </div>
                 <p v-if="profile.email" class="text-sm text-slate-500 dark:text-gray-400">
                   Email · {{ profile.email }}

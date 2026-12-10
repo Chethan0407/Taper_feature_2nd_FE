@@ -36,7 +36,15 @@
                     </div>
                     <div class="min-w-0 flex-1">
                       <h3 class="truncate font-medium text-gray-900 dark:text-white" :title="vendor.name">{{ vendor.name }}</h3>
-                      <p class="truncate text-sm text-gray-500 dark:text-gray-400">{{ vendor.type }} • {{ vendor.status }}</p>
+                      <p class="truncate text-sm text-gray-500 dark:text-gray-400">
+                        {{ vendor.type }} •
+                        <span
+                          data-testid="vendor-nda"
+                          :class="vendor.nda_status === 'active' ? 'text-emerald-700 dark:text-emerald-400' : 'font-medium text-amber-700 dark:text-amber-300'"
+                        >{{ vendor.nda_status === 'active'
+                          ? (vendor.nda_expires_at ? `NDA until ${new Date(vendor.nda_expires_at).toLocaleDateString()}` : 'NDA on file')
+                          : vendor.nda_status === 'expired' ? 'NDA expired — can\'t share specs' : 'No NDA — can\'t share specs' }}</span>
+                      </p>
                     </div>
                   </div>
                   <div class="flex flex-shrink-0 items-center gap-2">

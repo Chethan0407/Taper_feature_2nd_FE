@@ -35,8 +35,8 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4a1 1 0 011-1h8a1 1 0 011 1v12m-4 4h-4a2 2 0 01-2-2V8a2 2 0 012-2h8a2 2 0 012 2v10a2 2 0 01-2 2z" />
               </svg>
           <p class="mb-2 text-sm text-slate-600 dark:text-gray-400">Drag and drop a spec file here, or <span class="font-medium text-neon-blue underline">browse</span> to upload</p>
-          <p class="text-xs text-slate-400">PDF, DOCX, PPT, XLS, PPTX, XLSX up to 50MB</p>
-          <input ref="dragDropFileInput" type="file" class="hidden" @change="onDragDropFileChange" accept=".pdf,.docx,.ppt,.xls,.pptx,.xlsx" />
+          <p class="text-xs text-slate-400">PDF, DOCX, PPTX, XLSX or TXT up to 50MB — SpecLint checks each one</p>
+          <input ref="dragDropFileInput" type="file" class="hidden" @change="onDragDropFileChange" accept=".pdf,.docx,.pptx,.xlsx,.txt,.csv,.md" />
         </div>
 
         <!-- Specifications Filter -->
@@ -137,6 +137,14 @@
                   <td class="px-4 py-3">
                     <span :class="statusBadgeClass(spec.status)">
                       {{ spec.status || 'Unknown' }}
+                    </span>
+                    <span
+                      class="mt-1 block text-xs"
+                      :class="speclintClass(spec.speclint?.state)"
+                      :title="spec.speclint?.summary || 'SpecLint could not read this file'"
+                      data-testid="spec-speclint"
+                    >
+                      SpecLint: {{ speclintLabel(spec.speclint?.state) }}
                     </span>
                   </td>
                   <td class="max-w-[200px] truncate px-4 py-3 text-sm text-gray-900 dark:text-gray-100" :title="spec.assigned_to">{{ spec.assigned_to || '—' }}</td>
@@ -898,7 +906,7 @@ const handleTableScroll = () => {
 
 // --- Create Spec Modal Logic ---
 const showCreateModal = ref(false)
-const allowedExtensions = ['pdf', 'docx', 'ppt', 'xls', 'pptx', 'xlsx'];
+const allowedExtensions = ['pdf', 'docx', 'pptx', 'xlsx', 'txt', 'csv', 'md'];
 const createSpecFile = ref<File | null>(null);
 const createSpecForm = ref({ 
   name: '', 
@@ -922,7 +930,7 @@ function onCreateSpecFileChange(e: Event) {
     const file = files[0];
     const ext = file.name.split('.').pop()?.toLowerCase();
     if (!ext || !allowedExtensions.includes(ext)) {
-      createSpecError.value = 'Invalid file type. Only PDF, DOCX, PPT, XLS, PPTX, XLSX are allowed.';
+      createSpecError.value = 'Use PDF, DOCX, PPTX, XLSX or TXT — older .doc / .ppt / .xls cannot be checked by SpecLint; save them in the newer format.';
       createSpecFile.value = null;
       return;
     }
@@ -954,6 +962,16 @@ function closeCreateModal() {
 
 const toastMessage = ref('');
 const toastError = ref(false);
+
+function speclintLabel(state?: string) {
+  return state === 'blocked' ? 'blocks tapeout' : state === 'warnings' ? 'warnings' : state === 'clean' ? 'clean' : 'not checked'
+}
+function speclintClass(state?: string) {
+  if (state === 'blocked') return 'font-semibold text-red-600 dark:text-red-400'
+  if (state === 'warnings') return 'text-amber-700 dark:text-amber-300'
+  if (state === 'clean') return 'text-emerald-700 dark:text-emerald-400'
+  return 'text-slate-500 dark:text-gray-400'
+}
 
 function showToast(message: string, isError = false) {
   toastMessage.value = message;
@@ -1110,7 +1128,7 @@ function onDropFile(e: DragEvent) {
 function handleFileForModal(file: File) {
   const ext = file.name.split('.').pop()?.toLowerCase()
   if (!ext || !allowedExtensions.includes(ext)) {
-    createSpecError.value = 'Invalid file type. Only PDF, DOCX, PPT, XLS, PPTX, XLSX are allowed.'
+    createSpecError.value = 'Use PDF, DOCX, PPTX, XLSX or TXT — older .doc / .ppt / .xls cannot be checked by SpecLint; save them in the newer format.'
     return
   }
   if (file.size > 50 * 1024 * 1024) {
