@@ -63,7 +63,7 @@
             <div class="min-w-0 flex-1">
               <div class="mb-1 flex items-center gap-2">
                 <span
-                  class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide"
+                  class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold uppercase tracking-wide"
                   :class="getTypeBadgeClass(notification.type)"
                 >
                   {{ formatType(notification.type) }}

@@ -54,19 +54,19 @@
 
           <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
             <div class="rounded-xl border border-slate-200 px-3 py-2 dark:border-dark-600">
-              <p class="text-[11px] uppercase tracking-wide text-slate-500">Foundry</p>
+              <p class="text-xs uppercase tracking-wide text-slate-500">Foundry</p>
               <p class="mt-0.5 font-medium text-slate-900 dark:text-white">{{ profile.foundry || '—' }}</p>
             </div>
             <div class="rounded-xl border border-slate-200 px-3 py-2 dark:border-dark-600">
-              <p class="text-[11px] uppercase tracking-wide text-slate-500">Node</p>
+              <p class="text-xs uppercase tracking-wide text-slate-500">Node</p>
               <p class="mt-0.5 font-medium text-slate-900 dark:text-white">{{ profile.node || '—' }}</p>
             </div>
             <div class="rounded-xl border border-slate-200 px-3 py-2 dark:border-dark-600">
-              <p class="text-[11px] uppercase tracking-wide text-slate-500">PDK</p>
+              <p class="text-xs uppercase tracking-wide text-slate-500">PDK</p>
               <p class="mt-0.5 font-medium text-slate-900 dark:text-white">{{ profile.pdk || '—' }}</p>
             </div>
             <div class="rounded-xl border border-slate-200 px-3 py-2 dark:border-dark-600">
-              <p class="text-[11px] uppercase tracking-wide text-slate-500">Blockers</p>
+              <p class="text-xs uppercase tracking-wide text-slate-500">Blockers</p>
               <p class="mt-0.5 font-medium text-slate-900 dark:text-white">{{ blockers.length }}</p>
             </div>
           </div>

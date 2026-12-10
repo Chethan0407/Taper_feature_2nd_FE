@@ -224,7 +224,7 @@
                           </svg>
                         </button>
                       </div>
-                      <span class="text-[11px] text-gray-400 mt-0.5">
+                      <span class="text-xs text-gray-400 mt-0.5">
                         Link to a project to approve / reject
                       </span>
                     </div>

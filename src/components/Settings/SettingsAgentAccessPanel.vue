@@ -10,7 +10,7 @@
             Connect Cursor or Claude
           </h3>
           <span
-            class="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-300"
+            class="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[11.5px] font-semibold uppercase tracking-wide text-emerald-300"
           >
             Live · API key
           </span>
@@ -88,7 +88,7 @@
           </button>
         </div>
         <pre
-          class="overflow-x-auto rounded-lg border border-slate-200 bg-slate-950 p-3 text-[11px] leading-relaxed text-emerald-300 dark:border-dark-600"
+          class="overflow-x-auto rounded-lg border border-slate-200 bg-slate-950 p-3 text-xs leading-relaxed text-emerald-300 dark:border-dark-600"
         >{{ mcpSnippet }}</pre>
         <p class="mt-2 text-xs text-slate-500">
           Env vars from API:

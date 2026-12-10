@@ -83,7 +83,7 @@
                 <span class="h-3 w-3 rounded-full bg-emerald-500/80" />
                 <span class="ml-3 font-mono text-xs text-gray-500">tapeoutops — speclint — session</span>
                 <span
-                  class="ml-auto rounded px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide"
+                  class="ml-auto rounded px-2 py-0.5 font-mono text-[11.5px] uppercase tracking-wide"
                   :class="statusTone"
                 >
                   {{ statusLabel }}

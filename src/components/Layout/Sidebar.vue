@@ -52,7 +52,7 @@
     <!-- Navigation -->
     <nav class="relative flex-1 overflow-y-auto px-3 py-4">
       <div v-for="(section, i) in navSections" :key="section.label" :class="i > 0 ? 'mt-6' : ''">
-        <p class="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-500">
+        <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-500">
           {{ section.label }}
         </p>
         <div class="space-y-0.5">

@@ -88,7 +88,7 @@
               <div class="stat-tile !text-left !p-4 border-violet-500/40 bg-violet-500/10 ring-1 ring-violet-400/20">
                 <p class="text-xs font-medium uppercase tracking-wide text-violet-300">People visited ({{ siteTraffic?.rangeDays ?? 7 }}d)</p>
                 <p class="mt-1 font-display text-3xl font-bold text-violet-200">{{ siteTraffic?.totals?.uniques ?? '—' }}</p>
-                <p class="mt-1 text-[11px] text-violet-300/70">Cloudflare unique visitors (sum of each day)</p>
+                <p class="mt-1 text-xs text-violet-300/70">Cloudflare unique visitors (sum of each day)</p>
               </div>
               <div class="stat-tile !text-left !p-4 border-emerald-500/30 bg-emerald-500/5">
                 <p class="text-xs font-medium uppercase tracking-wide text-emerald-400">Page views</p>
@@ -101,7 +101,7 @@
               <div class="stat-tile !text-left !p-4 border-amber-500/30 bg-amber-500/5">
                 <p class="text-xs font-medium uppercase tracking-wide text-amber-400">People today</p>
                 <p class="mt-1 font-display text-3xl font-bold text-amber-200">{{ latestDayUniques }}</p>
-                <p class="mt-1 text-[11px] text-amber-300/70">{{ latestDayLabel }}</p>
+                <p class="mt-1 text-xs text-amber-300/70">{{ latestDayLabel }}</p>
               </div>
             </div>
           </template>
@@ -235,22 +235,22 @@
             <div class="stat-tile !text-left !p-4 border-blue-500/40 bg-blue-500/10 ring-1 ring-blue-400/20">
               <p class="text-xs font-medium uppercase tracking-wide text-blue-300">From LinkedIn</p>
               <p class="mt-1 font-display text-2xl font-bold text-blue-200">{{ linkedInLandingVisitCount }}</p>
-              <p class="mt-1 text-[11px] text-blue-300/80">last {{ landingVisitsHours }}h · server</p>
+              <p class="mt-1 text-xs text-blue-300/80">last {{ landingVisitsHours }}h · server</p>
             </div>
             <div class="stat-tile !text-left !p-4 border-fuchsia-500/40 bg-fuchsia-500/10">
               <p class="text-xs font-medium uppercase tracking-wide text-fuchsia-300">My visits</p>
               <p class="mt-1 font-display text-2xl font-bold text-fuchsia-200">{{ myLandingVisitCount }}</p>
-              <p class="mt-1 truncate text-[11px] text-fuchsia-300/80">{{ myVisitEmail || 'Log in to tag your email' }}</p>
+              <p class="mt-1 truncate text-xs text-fuchsia-300/80">{{ myVisitEmail || 'Log in to tag your email' }}</p>
             </div>
             <div class="stat-tile !text-left !p-4 border-slate-500/30 bg-slate-500/5">
               <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Anonymous / other</p>
               <p class="mt-1 font-display text-2xl font-bold text-slate-200">{{ otherLandingVisitCount }}</p>
-              <p class="mt-1 text-[11px] text-slate-400">Not tagged as you</p>
+              <p class="mt-1 text-xs text-slate-400">Not tagged as you</p>
             </div>
             <div class="stat-tile !text-left !p-4 border-sky-500/30 bg-sky-500/5">
               <p class="text-xs font-medium uppercase tracking-wide text-sky-400">Server total</p>
               <p class="mt-1 font-display text-2xl font-bold text-sky-300">{{ landingVisitsDisplay.length }}</p>
-              <p class="mt-1 text-[11px] text-sky-400/80">
+              <p class="mt-1 text-xs text-sky-400/80">
                 {{ landingVisitsFromServer ? `GET /landing-visits (${landingVisitsHours}h)` : 'this browser (API pending)' }}
               </p>
             </div>

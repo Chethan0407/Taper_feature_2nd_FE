@@ -27,11 +27,11 @@
         <!-- Workflow workspace (structure change: not two identical blue cards) -->
         <section class="module-panel mb-10 overflow-hidden page-enter">
           <div class="flex flex-wrap items-center gap-2 border-b border-gray-200 px-5 py-3 dark:border-dark-700">
-            <span class="rounded-full bg-primary-500/15 px-2.5 py-1 text-[11px] font-semibold text-neon-blue">1 · Rules</span>
+            <span class="rounded-full bg-primary-500/15 px-2.5 py-1 text-xs font-semibold text-neon-blue">1 · Rules</span>
             <span class="text-gray-400">→</span>
-            <span class="rounded-full bg-amber-500/15 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:text-amber-300">2 · Spec</span>
+            <span class="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">2 · Spec</span>
             <span class="text-gray-400">→</span>
-            <span class="rounded-full bg-gray-500/10 px-2.5 py-1 text-[11px] font-semibold text-gray-600 dark:text-gray-300">3 · Run</span>
+            <span class="rounded-full bg-gray-500/10 px-2.5 py-1 text-xs font-semibold text-gray-600 dark:text-gray-300">3 · Run</span>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12">

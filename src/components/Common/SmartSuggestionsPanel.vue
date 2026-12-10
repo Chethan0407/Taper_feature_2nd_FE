@@ -155,7 +155,7 @@
           </div>
 
           <!-- Footer -->
-          <div class="px-5 py-3 border-t border-dark-700 text-[11px] text-gray-500 flex items-center justify-between">
+          <div class="px-5 py-3 border-t border-dark-700 text-xs text-gray-500 flex items-center justify-between">
             <span>Suggestions are based on your current specs, checklists, and activity.</span>
           </div>
         </div>
