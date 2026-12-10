@@ -23,6 +23,8 @@ export type ReadinessGateSummary = {
 export type ProjectReadiness = {
   readiness_score?: number
   blockers?: ReadinessBlocker[]
+  /** what the team should do next, e.g. "Ready to submit to TSMC." */
+  next_step?: string | null
   gates?: ReadinessGateSummary[]
   waivers_summary?: Record<string, unknown>
   packages_summary?: Record<string, unknown>

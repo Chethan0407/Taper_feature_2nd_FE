@@ -115,14 +115,9 @@
             </div>
             <div>
               <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">TAPEOUT STATUS</label>
-              <select v-model="form.tapeout_status" class="input-field w-full">
-                <option value="">Select status</option>
-                <option
-                  v-for="s in (metadataStore.tapeoutStatuses.length ? metadataStore.tapeoutStatuses : ['planning', 'in_progress', 'frozen', 'submitted', 'fab'])"
-                  :key="s"
-                  :value="s"
-                >{{ s }}</option>
-              </select>
+              <p class="rounded-lg bg-gray-50 px-3 py-2.5 text-sm text-gray-600 dark:bg-dark-800 dark:text-gray-400">
+                {{ (form.tapeout_status || 'planning').replace('_', ' ') }} — moves with the workflow (Freeze design, foundry submission, fab lots on the Readiness tab).
+              </p>
             </div>
           </div>
         </div>
