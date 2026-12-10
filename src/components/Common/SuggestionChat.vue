@@ -3,7 +3,7 @@
   <button
     v-if="!isOpen && isAuthenticated"
     @click="openChat"
-    class="fixed bottom-6 right-6 z-50 w-14 h-14 bg-gradient-to-r from-neon-blue to-neon-purple rounded-full shadow-2xl hover:shadow-neon-blue/50 transition-all duration-300 hover:scale-110 flex items-center justify-center group"
+    class="fixed bottom-6 right-6 z-50 w-14 h-14 bg-gradient-to-r from-neon-blue to-neon-purple rounded-full shadow-2xl hover:shadow-neon-blue/50 transition-all duration-300 flex items-center justify-center group"
     aria-label="Open suggestion chat"
   >
     <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -15,7 +15,7 @@
           <div class="flex items-center gap-3">
             <button
               type="button"
-              class="btn-primary rounded-xl px-6 py-3 text-lg font-semibold"
+              class="btn-primary"
               @click="openCreateModal"
             >
               <svg class="mr-2 inline h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

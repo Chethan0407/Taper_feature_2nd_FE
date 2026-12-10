@@ -12,21 +12,21 @@
   >
 
     <!-- Logo -->
-    <div class="relative border-b border-slate-300/70 p-6 dark:border-dark-700/80">
-      <div class="flex items-center space-x-3">
+    <div class="relative flex h-16 shrink-0 items-center border-b border-slate-300/70 px-5 dark:border-dark-700/80">
+      <div class="flex w-full items-center space-x-3">
         <img
           v-if="branding.logo_url"
           :src="branding.logo_src"
           alt="Logo"
-          class="box-border h-10 w-10 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1.5 shadow-md ring-1 ring-black/5 dark:border-dark-600 dark:bg-dark-800 dark:ring-white/10"
-          width="40"
-          height="40"
+          class="box-border h-9 w-9 shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-1 dark:border-dark-600 dark:bg-dark-800"
+          width="36"
+          height="36"
         />
         <div
           v-else
-          class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-neon-blue to-neon-purple shadow-md ring-1 ring-black/5 dark:ring-white/10"
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-neon-blue to-neon-purple"
         >
-          <svg class="h-6 w-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="3" width="6" height="6" rx="1"/>
             <rect x="15" y="3" width="6" height="6" rx="1"/>
             <rect x="3" y="15" width="6" height="6" rx="1"/>
@@ -37,7 +37,7 @@
             <line x1="6" y1="15" x2="18" y2="15"/>
           </svg>
         </div>
-        <span class="min-w-0 flex-1 truncate font-display text-xl font-bold text-slate-900 dark:text-white">{{ branding.company_name || 'TapeOutOps' }}</span>
+        <span class="min-w-0 flex-1 truncate font-display text-lg font-semibold text-slate-900 dark:text-white">{{ branding.company_name || 'TapeOutOps' }}</span>
         <button
           type="button"
           class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200 hover:text-slate-900 dark:text-gray-400 dark:hover:bg-dark-800 dark:hover:text-white lg:hidden"
@@ -50,49 +50,55 @@
     </div>
 
     <!-- Navigation -->
-    <nav class="relative flex-1 space-y-1.5 overflow-y-auto p-4">
-      <button
-        v-for="item in navigationItems"
-        :key="item.name"
-        type="button"
-        class="group relative flex w-full items-center space-x-3 rounded-xl px-4 py-3 text-left text-slate-600 transition-all duration-200 hover:translate-x-0.5 hover:bg-white hover:text-slate-900 hover:shadow-sm dark:text-gray-300 dark:hover:bg-dark-800/80 dark:hover:text-white dark:hover:shadow-none"
-        :class="{
-          'border border-neon-blue/30 bg-white text-neon-blue shadow-md shadow-neon-blue/10 dark:border-primary-600/25 dark:bg-primary-600/20 dark:text-primary-400 dark:shadow-sm dark:shadow-primary-600/10':
-            isActive(item.path),
-        }"
-        :aria-current="isActive(item.path) ? 'page' : undefined"
-        @click="navigate(item.path)"
-      >
-        <span
-          v-if="isActive(item.path)"
-          class="absolute left-0 top-1/2 h-7 w-1 -translate-y-1/2 rounded-r-full bg-neon-blue"
-          aria-hidden="true"
-        />
-        <component
-          :is="item.icon"
-          class="h-5 w-5 transition-transform duration-200 group-hover:scale-110"
-          :class="{ 'text-neon-blue': isActive(item.path) }"
-        />
-        <span class="font-medium">{{ item.name }}</span>
-      </button>
+    <nav class="relative flex-1 overflow-y-auto px-3 py-4">
+      <div v-for="(section, i) in navSections" :key="section.label" :class="i > 0 ? 'mt-6' : ''">
+        <p class="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-500">
+          {{ section.label }}
+        </p>
+        <div class="space-y-0.5">
+          <button
+            v-for="item in section.items"
+            :key="item.name"
+            type="button"
+            class="group relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors duration-150"
+            :class="isActive(item.path)
+              ? 'bg-primary-500/10 text-slate-900 dark:bg-primary-500/15 dark:text-white'
+              : 'text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 dark:text-gray-400 dark:hover:bg-dark-800 dark:hover:text-gray-100'"
+            :aria-current="isActive(item.path) ? 'page' : undefined"
+            @click="navigate(item.path)"
+          >
+            <span
+              v-if="isActive(item.path)"
+              class="absolute -left-3 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-neon-blue"
+              aria-hidden="true"
+            />
+            <component
+              :is="item.icon"
+              class="h-[18px] w-[18px] shrink-0"
+              :class="isActive(item.path) ? 'text-neon-blue' : 'text-slate-400 group-hover:text-slate-600 dark:text-gray-500 dark:group-hover:text-gray-300'"
+            />
+            <span>{{ item.name }}</span>
+          </button>
+        </div>
+      </div>
     </nav>
 
     <!-- User Profile -->
-    <div class="relative border-t border-slate-300/70 p-4 dark:border-dark-700/80">
-      <div class="flex items-center space-x-3 rounded-xl border border-slate-200/80 bg-white p-2 shadow-sm dark:border-transparent dark:bg-dark-800/50 dark:shadow-none">
+    <div class="relative border-t border-slate-300/70 p-3 dark:border-dark-700/80">
+      <div class="flex items-center space-x-3 rounded-lg p-2 transition-colors hover:bg-slate-200/70 dark:hover:bg-dark-800">
         <img
           v-if="userAvatarUrl"
           :src="userAvatarUrl"
           alt="Profile photo"
-          class="h-10 w-10 shrink-0 rounded-full object-cover shadow-md ring-2 ring-white/40 dark:ring-dark-700"
-          width="40"
-          height="40"
+          class="h-9 w-9 shrink-0 rounded-full object-cover"
+          width="36"
+          height="36"
         />
         <div
           v-else
-          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-neon-green to-neon-blue shadow-md shadow-neon-blue/20 ring-2 ring-white/40 dark:ring-dark-700"
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-500/20 dark:bg-primary-500/25"
         >
-          <span class="text-sm font-semibold text-white">
+          <span class="text-xs font-semibold text-primary-600 dark:text-primary-400">
             {{ userInitials }}
           </span>
         </div>
@@ -150,29 +156,35 @@ onMounted(() => {
   }
 })
 
-const mainNavItems = [
+type NavItem = { name: string; path: string; icon: unknown }
+
+const workspaceItems: NavItem[] = [
   { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
   { name: 'Stats', path: '/stats', icon: Activity },
+  { name: 'Activity', path: '/activity', icon: History },
+]
+
+const tapeoutItems: NavItem[] = [
   { name: 'Projects', path: '/projects', icon: Folder },
   { name: 'Specs', path: '/specs', icon: FileText },
   { name: 'Checklists', path: '/checklists', icon: CheckSquare },
   { name: 'SpecLint', path: '/speclint/console', icon: Search },
   { name: 'Vendors', path: '/vendors', icon: Users },
-  { name: 'Activity', path: '/activity', icon: History },
-  { name: 'Companies', path: '/companies', icon: Building2 },
-  { name: 'Settings', path: '/settings', icon: Settings },
 ]
 
-const adminNavItems = [
-  { name: 'System Usage', path: '/admin/usage', icon: BarChart3 },
-]
-
-const navigationItems = computed(() => {
-  const items = [...mainNavItems]
+const navSections = computed(() => {
+  const admin: NavItem[] = [
+    { name: 'Companies', path: '/companies', icon: Building2 },
+    { name: 'Settings', path: '/settings', icon: Settings },
+  ]
   if (authStore.isSuperuser === true) {
-    items.push(...adminNavItems)
+    admin.push({ name: 'System Usage', path: '/admin/usage', icon: BarChart3 })
   }
-  return items
+  return [
+    { label: 'Workspace', items: workspaceItems },
+    { label: 'Tapeout', items: tapeoutItems },
+    { label: 'Admin', items: admin },
+  ]
 })
 
 /** SpecLint console + rule engine share one nav highlight */

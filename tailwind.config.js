@@ -1,4 +1,6 @@
 /** @type {import('tailwindcss').Config} */
+import colors from 'tailwindcss/colors'
+
 export default {
   // Required so Appearance (localStorage + <html class="dark">) overrides OS preference.
   // Default 'media' ignores .dark and only uses prefers-color-scheme.
@@ -10,31 +12,34 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Neutral graphite greys (no navy tint) for every gray/slate utility
+        gray: colors.zinc,
+        slate: colors.zinc,
         // Brandable primary scale — channels set by applyBrandTheme()
         primary: {
-          50: '#eff6ff',
-          100: '#dbeafe',
-          200: '#bfdbfe',
-          300: '#93c5fd',
+          50: '#ecfdf5',
+          100: '#d1fae5',
+          200: '#a7f3d0',
+          300: '#6ee7b7',
           400: 'rgb(var(--brand-primary-rgb) / <alpha-value>)',
           500: 'rgb(var(--brand-primary-rgb) / <alpha-value>)',
           600: 'rgb(var(--brand-primary-rgb) / <alpha-value>)',
           700: 'rgb(var(--brand-primary-hover-rgb) / <alpha-value>)',
-          800: '#1e40af',
-          900: '#1e3a8a',
+          800: '#065f46',
+          900: '#064e3b',
         },
         dark: {
-          50: '#f8fafc',
-          100: '#f1f5f9',
-          200: '#e2e8f0',
-          300: '#cbd5e1',
-          400: '#94a3b8',
-          500: '#64748b',
-          600: '#475569',
-          700: '#334155',
-          800: '#1e293b',
-          900: '#0f172a',
-          950: '#0b1120',
+          50: '#fafafa',
+          100: '#f4f4f5',
+          200: '#e4e4e7',
+          300: '#d4d4d8',
+          400: '#a1a1aa',
+          500: '#71717a',
+          600: '#52525b',
+          700: '#2e2f34',
+          800: '#1f2024',
+          900: '#18191c',
+          950: '#111214',
         },
         light: {
           50: '#ffffff',
@@ -52,7 +57,7 @@ export default {
         neon: {
           // Live branding: primary → neon-blue, secondary → neon-purple
           blue: 'rgb(var(--brand-primary-rgb) / <alpha-value>)',
-          green: '#00ff88',
+          green: '#10b981',
           purple: 'rgb(var(--brand-secondary-rgb) / <alpha-value>)',
           teal: '#14b8a6',
           amber: '#f59e0b',

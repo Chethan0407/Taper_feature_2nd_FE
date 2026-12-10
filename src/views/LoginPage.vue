@@ -4,16 +4,14 @@
   >
     <!-- Investor-demo ambient stage -->
     <div class="pointer-events-none absolute inset-0 -z-0" aria-hidden="true">
-      <div class="absolute inset-0 bg-gradient-to-br from-slate-50 via-cyan-50/40 to-violet-50/50 dark:from-[#070b12] dark:via-[#0a1524] dark:to-[#120a1f]" />
-      <div class="absolute -left-24 top-10 h-80 w-80 rounded-full bg-neon-blue/25 blur-3xl animate-float" />
-      <div class="absolute -right-16 bottom-10 h-96 w-96 rounded-full bg-neon-purple/20 blur-3xl animate-float-delayed" />
-      <div class="absolute left-1/3 top-1/2 h-40 w-40 -translate-y-1/2 rounded-full bg-neon-blue/10 blur-2xl" />
+      <div class="absolute inset-0 bg-slate-50 dark:bg-dark-950" />
+      <div class="absolute left-1/2 top-0 h-[420px] w-[720px] -translate-x-1/2 -translate-y-1/3 rounded-full bg-neon-blue/10 blur-3xl" />
     </div>
 
     <div class="relative z-10 w-full min-w-0 max-w-md">
       <!-- Login Card -->
       <div
-        class="rounded-3xl border border-gray-200/80 bg-white/90 p-8 shadow-2xl shadow-cyan-500/10 backdrop-blur-xl dark:border-white/10 dark:bg-dark-900/85 dark:shadow-neon-blue/10"
+        class="rounded-2xl border border-gray-200 bg-white p-8 shadow-xl dark:border-white/10 dark:bg-dark-900 dark:shadow-black/40"
       >
         <!-- Logo -->
         <div class="mb-8 text-center">
@@ -230,7 +228,7 @@
       <!-- Footer -->
       <div class="text-center mt-8">
         <p class="text-sm text-gray-500 dark:text-gray-400">
-          © 2024 TapeOutOps. All rights reserved.
+          © {{ new Date().getFullYear() }} TapeOutOps. All rights reserved.
         </p>
       </div>
     </div>

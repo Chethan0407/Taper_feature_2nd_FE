@@ -13,7 +13,7 @@
             <p class="page-subtitle">Manage your tapeout projects and configurations</p>
           </div>
           <div class="flex items-center gap-3">
-            <button v-if="!showCreateForm" class="btn-primary px-6 py-3 text-lg font-semibold rounded-xl" @click="handleOpenCreate">
+            <button v-if="!showCreateForm" class="btn-primary" @click="handleOpenCreate">
               + New Project
             </button>
           </div>
