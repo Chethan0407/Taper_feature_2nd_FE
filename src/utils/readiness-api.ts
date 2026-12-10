@@ -61,6 +61,8 @@ export type SignoffGate = {
   reviewed_by?: string
   reviewed_at?: string
   report_summary?: GateReportSummary | null
+  /** cleared sign-off whose evidence predates the current design freeze */
+  is_stale?: boolean
   updated_at?: string
   [key: string]: unknown
 }
@@ -77,6 +79,7 @@ export type GateReportSummary = {
   tns_ns?: number | null
   violating_paths?: number | null
   read_at?: string
+  invalidated?: string
 }
 
 async function readError(res: Response, fallback: string) {
@@ -87,6 +90,19 @@ async function readError(res: Response, fallback: string) {
   } catch {
     return text || fallback
   }
+}
+
+/** Error that keeps the HTTP status, so callers can react to 409 "not ready" vs other failures. */
+export class ApiError extends Error {
+  status: number
+  constructor(message: string, status: number) {
+    super(message)
+    this.status = status
+  }
+}
+
+async function apiError(res: Response, fallback: string) {
+  return new ApiError(await readError(res, fallback), res.status)
 }
 
 function projectBase(projectId: string | number) {
@@ -337,28 +353,28 @@ export async function fetchSubmissions(projectId: string | number): Promise<Foun
 
 export async function createSubmission(
   projectId: string | number,
-  body: { package_id: string | number; status: string; foundry_ticket_id?: string },
+  body: { package_id: string | number; status: string; foundry_ticket_id?: string; override_reason?: string },
 ): Promise<FoundrySubmission> {
   const res = await authenticatedFetch(`${projectBase(projectId)}/submissions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
-  if (!res.ok) throw new Error(await readError(res, 'Failed to create submission'))
+  if (!res.ok) throw await apiError(res, 'Failed to create submission')
   return res.json()
 }
 
 export async function patchSubmission(
   projectId: string | number,
   submissionId: string | number,
-  body: { status: string; foundry_ticket_id?: string },
+  body: { status: string; foundry_ticket_id?: string; override_reason?: string },
 ): Promise<FoundrySubmission> {
   const res = await authenticatedFetch(`${projectBase(projectId)}/submissions/${submissionId}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
-  if (!res.ok) throw new Error(await readError(res, 'Failed to update submission'))
+  if (!res.ok) throw await apiError(res, 'Failed to update submission')
   return res.json()
 }
 
