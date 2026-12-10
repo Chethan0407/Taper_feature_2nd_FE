@@ -108,7 +108,7 @@
 
           <div v-if="siteTraffic?.series?.length" class="mb-8 overflow-x-auto rounded-xl border border-sky-500/20 bg-white shadow-lg dark:border-sky-500/20 dark:bg-dark-900/90">
             <table class="min-w-full text-left text-sm">
-              <thead class="border-b border-sky-500/15 bg-sky-500/5">
+              <thead class="border-b border-white/[0.06] bg-white/[0.02]">
                 <tr>
                   <th class="px-4 py-3 font-semibold text-sky-700 dark:text-sky-200">Date</th>
                   <th class="px-4 py-3 font-semibold text-sky-700 dark:text-sky-200">People</th>
@@ -143,7 +143,7 @@
             <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <div class="overflow-x-auto rounded-xl border border-violet-500/20 bg-white dark:bg-dark-900/90">
                 <table class="min-w-full text-left text-sm">
-                  <thead class="border-b border-violet-500/15 bg-violet-500/5">
+                  <thead class="border-b border-white/[0.06] bg-white/[0.02]">
                     <tr>
                       <th class="px-3 py-2 text-violet-200">Country</th>
                       <th class="px-3 py-2 text-violet-200">Requests</th>
@@ -180,7 +180,7 @@
               </div>
               <div class="overflow-x-auto rounded-xl border border-sky-500/20 bg-white dark:bg-dark-900/90">
                 <table class="min-w-full text-left text-sm">
-                  <thead class="border-b border-sky-500/15 bg-sky-500/5">
+                  <thead class="border-b border-white/[0.06] bg-white/[0.02]">
                     <tr>
                       <th class="px-3 py-2 text-sky-200">Device</th>
                       <th class="px-3 py-2 text-sky-200">Requests</th>
@@ -284,7 +284,7 @@
           </div>
           <div class="overflow-x-auto rounded-xl border border-sky-500/20 bg-white shadow-lg dark:border-sky-500/20 dark:bg-dark-900/90">
             <table class="min-w-full text-left text-sm">
-              <thead class="border-b border-sky-500/15 bg-sky-500/5">
+              <thead class="border-b border-white/[0.06] bg-white/[0.02]">
                 <tr>
                   <th class="px-4 py-3 font-semibold text-sky-700 dark:text-sky-200">When</th>
                   <th class="px-4 py-3 font-semibold text-sky-700 dark:text-sky-200">Who</th>
@@ -392,7 +392,7 @@
 
           <div class="overflow-x-auto rounded-xl border border-violet-500/20 bg-white shadow-lg dark:border-violet-500/20 dark:bg-dark-900/90">
             <table class="min-w-full text-left text-sm">
-              <thead class="border-b border-violet-500/15 bg-violet-500/5">
+              <thead class="border-b border-white/[0.06] bg-white/[0.02]">
                 <tr>
                   <th class="px-4 py-3 font-semibold text-violet-700 dark:text-violet-200">When</th>
                   <th class="px-4 py-3 font-semibold text-violet-700 dark:text-violet-200">Name</th>
@@ -502,7 +502,7 @@
           </div>
           <div class="overflow-x-auto rounded-xl border border-sky-500/20 bg-white shadow-lg shadow-sky-950/20 dark:border-sky-500/20 dark:bg-dark-900/90" data-testid="local-signup-leads-table">
             <table class="min-w-full text-left">
-              <thead class="border-b border-sky-500/15 bg-sky-500/5 dark:bg-sky-500/10">
+              <thead class="border-b border-white/[0.06] bg-white/[0.02] dark:bg-sky-500/10">
                 <tr>
                   <th class="px-4 py-3 font-semibold text-sky-700 dark:text-sky-200">Email</th>
                   <th class="px-4 py-3 font-semibold text-sky-700 dark:text-sky-200">Domain</th>
