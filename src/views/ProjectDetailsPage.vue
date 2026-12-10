@@ -104,6 +104,7 @@
           :process-node="project?.process_node"
           :pdk-version="project?.pdk_version"
           :project-tapeout-status="project?.tapeout_status"
+          :project-name="project?.name"
         />
 
         <div v-show="activeProjectTab === 'overview'">
@@ -1087,7 +1088,7 @@ import { statusBadgeClass, severityBadgeClass } from '@/utils/status-badge'
 
 const route = useRoute()
 const router = useRouter()
-const activeProjectTab = ref<'overview' | 'readiness'>('overview')
+const activeProjectTab = ref<'overview' | 'readiness'>(route.query.tab === 'readiness' ? 'readiness' : 'overview')
 const projectsStore = useProjectsStore()
 const metadataStore = useMetadataStore()
 const authStore = useAuthStore()
