@@ -1,5 +1,5 @@
 <template>
-  <header class="sticky top-0 z-20 flex h-16 items-center border-b border-slate-200 bg-white/90 px-4 backdrop-blur-xl dark:border-dark-700/80 dark:bg-dark-900/80 lg:px-6">
+  <header class="sticky top-0 z-20 flex h-16 items-center border-b border-zinc-300/80 bg-white/95 px-4 backdrop-blur-xl dark:border-dark-700/80 dark:bg-dark-900/80 lg:px-6">
     <div class="flex w-full items-center justify-between">
       <!-- Mobile menu toggle -->
       <button
