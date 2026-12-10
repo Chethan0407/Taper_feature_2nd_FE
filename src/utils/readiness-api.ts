@@ -57,8 +57,26 @@ export type SignoffGate = {
   tool_version?: string
   notes?: string
   report_url?: string
+  report_name?: string
+  reviewed_by?: string
+  reviewed_at?: string
+  report_summary?: GateReportSummary | null
   updated_at?: string
   [key: string]: unknown
+}
+
+export type GateReportSummary = {
+  verdict: 'pass' | 'fail' | 'waived' | 'unknown'
+  headline?: string
+  reason?: string
+  tool?: string | null
+  total_violations?: number
+  failing_rules?: { rule: string; count: number; waived: boolean }[]
+  waived_rules?: string[]
+  wns_ns?: number | null
+  tns_ns?: number | null
+  violating_paths?: number | null
+  read_at?: string
 }
 
 async function readError(res: Response, fallback: string) {
@@ -375,5 +393,27 @@ export async function patchFabLot(
     body: JSON.stringify(body),
   })
   if (!res.ok) throw new Error(await readError(res, 'Failed to update fab lot'))
+  return res.json()
+}
+
+/** Download the one-click tapeout sign-off PDF for a project. */
+export async function downloadSignoffReport(projectId: string | number, projectName = 'project'): Promise<void> {
+  const res = await authenticatedFetch(`${projectBase(projectId)}/signoff-report.pdf`)
+  if (!res.ok) throw new Error(await readError(res, 'Failed to build sign-off report'))
+  const blob = await res.blob()
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `signoff_${projectName.replace(/[^\w-]+/g, '_').slice(0, 60) || 'project'}.pdf`
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 2000)
+}
+
+/** Create (once) a pre-filled demo tapeout for the user's company. */
+export async function createSampleProject(): Promise<{ project_id: number; name: string; created: boolean }> {
+  const res = await authenticatedFetch('/api/v1/projects/sample-project', { method: 'POST' })
+  if (!res.ok) throw new Error(await readError(res, 'Failed to create sample project'))
   return res.json()
 }

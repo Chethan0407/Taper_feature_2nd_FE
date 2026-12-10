@@ -25,7 +25,7 @@
                 <span class="text-neon-blue">{{ scoreLabel }}</span>
               </h2>
               <p class="mt-1 text-sm text-slate-500 dark:text-gray-400">
-                Program ops board — upload signoff reports and track freeze state. Tools like Calibre run outside Taper.
+                Upload DRC / LVS / STA reports and TapeOutOps reads the result for you. Tools like Calibre run outside TapeOutOps.
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -40,6 +40,15 @@
               >
                 {{ isFrozen ? 'Design frozen' : 'Design open' }}
               </span>
+              <button
+                type="button"
+                class="btn-secondary px-4 py-2 text-sm disabled:opacity-50"
+                :disabled="pdfBusy"
+                data-testid="readiness-signoff-pdf"
+                @click="downloadPdf"
+              >
+                {{ pdfBusy ? 'Building PDF…' : 'Download sign-off PDF' }}
+              </button>
               <button
                 type="button"
                 class="btn-primary px-4 py-2 text-sm disabled:opacity-50"
@@ -182,7 +191,7 @@
           <div>
             <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Signoff gates</h3>
             <p class="text-sm text-slate-500 dark:text-gray-400">
-              Mark pass/fail and attach tool reports (upload only — Taper does not execute EDA).
+              Upload a Calibre / Pegasus / ICV / PrimeTime / Tempus report — the gate is set from what the report says. You can still mark pass/fail by hand.
             </p>
           </div>
           <button type="button" class="text-sm font-medium text-neon-blue hover:underline" @click="reloadGates">
@@ -212,6 +221,37 @@
                 Tool: {{ gate.tool_name || '—' }}
                 <span v-if="gate.tool_version"> · {{ gate.tool_version }}</span>
               </p>
+
+              <div
+                v-if="gate.report_summary"
+                class="rounded-lg border px-3 py-2 text-sm"
+                :class="summaryBoxClass(gate.report_summary.verdict)"
+                data-testid="gate-report-summary"
+              >
+                <p class="font-medium">
+                  {{ gate.report_summary.headline || gate.report_summary.reason || 'Report stored' }}
+                </p>
+                <ul
+                  v-if="gate.report_summary.failing_rules?.length"
+                  class="mt-1.5 space-y-0.5 font-mono text-xs"
+                >
+                  <li
+                    v-for="r in gate.report_summary.failing_rules.slice(0, 5)"
+                    :key="r.rule"
+                    class="flex justify-between gap-3"
+                  >
+                    <span :class="r.waived ? 'line-through opacity-60' : ''">{{ r.rule }}</span>
+                    <span>{{ r.count }}<span v-if="r.waived" class="ml-1 not-italic">waived</span></span>
+                  </li>
+                  <li v-if="gate.report_summary.failing_rules.length > 5" class="opacity-70">
+                    +{{ gate.report_summary.failing_rules.length - 5 }} more rules
+                  </li>
+                </ul>
+                <p class="mt-1 text-xs opacity-75">
+                  <span v-if="gate.report_name">{{ gate.report_name }} · </span>
+                  {{ gate.reviewed_by === AUTO_REVIEWER ? 'Status read from report' : gate.reviewed_by ? `Set by ${gate.reviewed_by}` : 'Not reviewed' }}
+                </p>
+              </div>
 
               <div class="flex flex-wrap gap-2">
                 <button
@@ -271,6 +311,7 @@ import {
   unfreezeProject,
   patchSignoffGate,
   uploadSignoffGateReport,
+  downloadSignoffReport,
   type ProjectReadiness,
   type ProjectGap,
   type SignoffGate,
@@ -288,6 +329,7 @@ const props = defineProps<{
   processNode?: string
   pdkVersion?: string
   projectTapeoutStatus?: string
+  projectName?: string
 }>()
 
 const loading = ref(true)
@@ -298,6 +340,8 @@ const gapsError = ref('')
 const gates = ref<SignoffGate[]>([])
 const gatesError = ref('')
 const freezeBusy = ref(false)
+const pdfBusy = ref(false)
+const AUTO_REVIEWER = 'TapeOutOps (read from report)'
 const gateBusyId = ref<string | number | null>(null)
 const actionMessage = ref('')
 const actionIsError = ref(false)
@@ -464,15 +508,39 @@ async function onUpload(ev: Event, gate: SignoffGate) {
   if (!file) return
   gateBusyId.value = gate.id
   try {
-    await uploadSignoffGateReport(props.projectId, gate.id, file, {
+    const updated = await uploadSignoffGateReport(props.projectId, gate.id, file, {
       tool_name: gate.tool_name || undefined,
     })
-    flash(`Report uploaded for ${gateLabel(gate)}`)
+    const s = updated?.report_summary
+    flash(
+      s && s.verdict !== 'unknown'
+        ? `${gateLabel(gate)}: ${s.headline} → ${updated.status}`
+        : `Report saved for ${gateLabel(gate)} — couldn't read a result, set the status by hand`,
+      Boolean(s && s.verdict === 'fail'),
+    )
     await Promise.all([loadGates(), loadReadiness()])
   } catch (e: any) {
     flash(e?.message || 'Upload failed', true)
   } finally {
     gateBusyId.value = null
+  }
+}
+
+function summaryBoxClass(verdict?: string) {
+  if (verdict === 'pass') return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'
+  if (verdict === 'fail') return 'border-red-500/30 bg-red-500/10 text-red-800 dark:text-red-200'
+  if (verdict === 'waived') return 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-200'
+  return 'border-slate-300 bg-slate-50 text-slate-700 dark:border-dark-600 dark:bg-dark-800 dark:text-gray-300'
+}
+
+async function downloadPdf() {
+  pdfBusy.value = true
+  try {
+    await downloadSignoffReport(props.projectId, props.projectName || `project_${props.projectId}`)
+  } catch (e: any) {
+    flash(e?.message || 'Could not build the sign-off PDF', true)
+  } finally {
+    pdfBusy.value = false
   }
 }
 

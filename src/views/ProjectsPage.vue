@@ -13,6 +13,15 @@
             <p class="page-subtitle">Manage your tapeout projects and configurations</p>
           </div>
           <div class="flex items-center gap-3">
+            <button
+              v-if="!showCreateForm && !hasSample"
+              class="btn-secondary"
+              :disabled="sampleBusy"
+              data-testid="try-sample-project"
+              @click="openSampleProject"
+            >
+              {{ sampleBusy ? 'Setting up…' : 'Try sample project' }}
+            </button>
             <button v-if="!showCreateForm" class="btn-primary" @click="handleOpenCreate">
               + New Project
             </button>
@@ -65,7 +74,14 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
           </svg>
           <h3 class="text-xl font-semibold text-gray-400 mb-2">No Projects Yet</h3>
-          <p class="text-gray-500 mb-6">Create your first project to get started with tapeout management</p>
+          <p class="text-gray-500 mb-6">Create your first project — or open a ready-made sample tapeout to see sign-off gates, waivers and the sign-off PDF in action.</p>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button class="btn-primary" :disabled="sampleBusy" @click="openSampleProject">
+              {{ sampleBusy ? 'Setting up…' : 'Open sample project' }}
+            </button>
+            <button class="btn-secondary" @click="handleOpenCreate">+ New Project</button>
+          </div>
+          <p v-if="sampleError" class="mt-4 text-sm text-red-500">{{ sampleError }}</p>
           </div>
         </div>
 
@@ -109,8 +125,29 @@ import ProjectEditModal from '@/components/Projects/ProjectEditModal.vue'
 import { onMounted, ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useProjectsStore, type Project } from '@/stores/projects'
+import { createSampleProject } from '@/utils/readiness-api'
 
 const router = useRouter()
+
+const SAMPLE_PREFIX = 'Demo · 28nm Edge-AI SoC'
+const sampleBusy = ref(false)
+const sampleError = ref('')
+const hasSample = computed(() => projectsStore.projects.some((p) => String(p.name || '').startsWith(SAMPLE_PREFIX)))
+
+async function openSampleProject() {
+  sampleBusy.value = true
+  sampleError.value = ''
+  try {
+    const res = await createSampleProject()
+    await projectsStore.loadProjects()
+    router.push({ path: `/projects/${res.project_id}`, query: { tab: 'readiness' } })
+  } catch (e: any) {
+    sampleError.value = e?.message || 'Could not create the sample project'
+    alert(sampleError.value)
+  } finally {
+    sampleBusy.value = false
+  }
+}
 const projectsStore = useProjectsStore()
 const showSuccessToast = ref(false)
 const successMessage = ref('Project created successfully!')
