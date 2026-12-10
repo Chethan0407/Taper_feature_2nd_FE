@@ -37,14 +37,14 @@
                       <div class="mt-1 flex flex-wrap items-center gap-1.5">
                         <span
                           v-if="template.is_system"
-                          class="rounded-full border border-sky-500/40 bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-sky-300"
+                          class="rounded-full border border-sky-500/40 bg-sky-500/15 px-2 py-0.5 text-[11.5px] font-semibold uppercase tracking-wide text-sky-300"
                           data-testid="template-system-badge"
                         >
                           System
                         </span>
                         <span
                           v-if="template.is_system || isTorTemplate(template)"
-                          class="rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-200"
+                          class="rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[11.5px] font-semibold uppercase tracking-wide text-amber-200"
                           data-testid="template-tor-badge"
                         >
                           Tapeout
@@ -112,20 +112,20 @@
                           {{ getCompletionText(checklist) }}
                         </p>
                       </div>
-                      <span :class="getProgressClassFromPercent(getCompletionPercent(checklist))" class="flex-shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold tabular-nums">
+                      <span :class="getProgressClassFromPercent(getCompletionPercent(checklist))" class="flex-shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold tabular-nums">
                         {{ getCompletionPercent(checklist) }}%
                       </span>
                     </div>
 
                     <p
                       v-if="checklist.status === 'approved' && (checklist.approved_by || checklist.approved_by_email)"
-                      class="mb-2 truncate text-[11px] text-gray-500 dark:text-gray-400"
+                      class="mb-2 truncate text-xs text-gray-500 dark:text-gray-400"
                     >
                       Approved by {{ checklist.approved_by || checklist.approved_by_email }}
                     </p>
                     <p
                       v-if="checklist.status === 'rejected' && (checklist.rejected_by || checklist.rejected_by_email)"
-                      class="mb-2 truncate text-[11px] text-gray-500 dark:text-gray-400"
+                      class="mb-2 truncate text-xs text-gray-500 dark:text-gray-400"
                     >
                       Rejected by {{ checklist.rejected_by || checklist.rejected_by_email }}
                     </p>

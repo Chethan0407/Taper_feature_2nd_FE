@@ -88,7 +88,7 @@
               <div class="stat-tile !text-left !p-4 border-violet-500/40 bg-violet-500/10 ring-1 ring-violet-400/20">
                 <p class="text-xs font-medium uppercase tracking-wide text-violet-300">People visited ({{ siteTraffic?.rangeDays ?? 7 }}d)</p>
                 <p class="mt-1 font-display text-3xl font-bold text-violet-200">{{ siteTraffic?.totals?.uniques ?? '—' }}</p>
-                <p class="mt-1 text-[11px] text-violet-300/70">Cloudflare unique visitors (sum of each day)</p>
+                <p class="mt-1 text-xs text-violet-300/70">Cloudflare unique visitors (sum of each day)</p>
               </div>
               <div class="stat-tile !text-left !p-4 border-emerald-500/30 bg-emerald-500/5">
                 <p class="text-xs font-medium uppercase tracking-wide text-emerald-400">Page views</p>
@@ -101,14 +101,14 @@
               <div class="stat-tile !text-left !p-4 border-amber-500/30 bg-amber-500/5">
                 <p class="text-xs font-medium uppercase tracking-wide text-amber-400">People today</p>
                 <p class="mt-1 font-display text-3xl font-bold text-amber-200">{{ latestDayUniques }}</p>
-                <p class="mt-1 text-[11px] text-amber-300/70">{{ latestDayLabel }}</p>
+                <p class="mt-1 text-xs text-amber-300/70">{{ latestDayLabel }}</p>
               </div>
             </div>
           </template>
 
           <div v-if="siteTraffic?.series?.length" class="mb-8 overflow-x-auto rounded-xl border border-sky-500/20 bg-white shadow-lg dark:border-sky-500/20 dark:bg-dark-900/90">
             <table class="min-w-full text-left text-sm">
-              <thead class="border-b border-sky-500/15 bg-sky-500/5">
+              <thead class="border-b border-white/[0.06] bg-white/[0.02]">
                 <tr>
                   <th class="px-4 py-3 font-semibold text-sky-700 dark:text-sky-200">Date</th>
                   <th class="px-4 py-3 font-semibold text-sky-700 dark:text-sky-200">People</th>
@@ -143,7 +143,7 @@
             <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <div class="overflow-x-auto rounded-xl border border-violet-500/20 bg-white dark:bg-dark-900/90">
                 <table class="min-w-full text-left text-sm">
-                  <thead class="border-b border-violet-500/15 bg-violet-500/5">
+                  <thead class="border-b border-white/[0.06] bg-white/[0.02]">
                     <tr>
                       <th class="px-3 py-2 text-violet-200">Country</th>
                       <th class="px-3 py-2 text-violet-200">Requests</th>
@@ -180,7 +180,7 @@
               </div>
               <div class="overflow-x-auto rounded-xl border border-sky-500/20 bg-white dark:bg-dark-900/90">
                 <table class="min-w-full text-left text-sm">
-                  <thead class="border-b border-sky-500/15 bg-sky-500/5">
+                  <thead class="border-b border-white/[0.06] bg-white/[0.02]">
                     <tr>
                       <th class="px-3 py-2 text-sky-200">Device</th>
                       <th class="px-3 py-2 text-sky-200">Requests</th>
@@ -235,22 +235,22 @@
             <div class="stat-tile !text-left !p-4 border-blue-500/40 bg-blue-500/10 ring-1 ring-blue-400/20">
               <p class="text-xs font-medium uppercase tracking-wide text-blue-300">From LinkedIn</p>
               <p class="mt-1 font-display text-2xl font-bold text-blue-200">{{ linkedInLandingVisitCount }}</p>
-              <p class="mt-1 text-[11px] text-blue-300/80">last {{ landingVisitsHours }}h · server</p>
+              <p class="mt-1 text-xs text-blue-300/80">last {{ landingVisitsHours }}h · server</p>
             </div>
             <div class="stat-tile !text-left !p-4 border-fuchsia-500/40 bg-fuchsia-500/10">
               <p class="text-xs font-medium uppercase tracking-wide text-fuchsia-300">My visits</p>
               <p class="mt-1 font-display text-2xl font-bold text-fuchsia-200">{{ myLandingVisitCount }}</p>
-              <p class="mt-1 truncate text-[11px] text-fuchsia-300/80">{{ myVisitEmail || 'Log in to tag your email' }}</p>
+              <p class="mt-1 truncate text-xs text-fuchsia-300/80">{{ myVisitEmail || 'Log in to tag your email' }}</p>
             </div>
             <div class="stat-tile !text-left !p-4 border-slate-500/30 bg-slate-500/5">
               <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Anonymous / other</p>
               <p class="mt-1 font-display text-2xl font-bold text-slate-200">{{ otherLandingVisitCount }}</p>
-              <p class="mt-1 text-[11px] text-slate-400">Not tagged as you</p>
+              <p class="mt-1 text-xs text-slate-400">Not tagged as you</p>
             </div>
             <div class="stat-tile !text-left !p-4 border-sky-500/30 bg-sky-500/5">
               <p class="text-xs font-medium uppercase tracking-wide text-sky-400">Server total</p>
               <p class="mt-1 font-display text-2xl font-bold text-sky-300">{{ landingVisitsDisplay.length }}</p>
-              <p class="mt-1 text-[11px] text-sky-400/80">
+              <p class="mt-1 text-xs text-sky-400/80">
                 {{ landingVisitsFromServer ? `GET /landing-visits (${landingVisitsHours}h)` : 'this browser (API pending)' }}
               </p>
             </div>
@@ -284,7 +284,7 @@
           </div>
           <div class="overflow-x-auto rounded-xl border border-sky-500/20 bg-white shadow-lg dark:border-sky-500/20 dark:bg-dark-900/90">
             <table class="min-w-full text-left text-sm">
-              <thead class="border-b border-sky-500/15 bg-sky-500/5">
+              <thead class="border-b border-white/[0.06] bg-white/[0.02]">
                 <tr>
                   <th class="px-4 py-3 font-semibold text-sky-700 dark:text-sky-200">When</th>
                   <th class="px-4 py-3 font-semibold text-sky-700 dark:text-sky-200">Who</th>
@@ -392,7 +392,7 @@
 
           <div class="overflow-x-auto rounded-xl border border-violet-500/20 bg-white shadow-lg dark:border-violet-500/20 dark:bg-dark-900/90">
             <table class="min-w-full text-left text-sm">
-              <thead class="border-b border-violet-500/15 bg-violet-500/5">
+              <thead class="border-b border-white/[0.06] bg-white/[0.02]">
                 <tr>
                   <th class="px-4 py-3 font-semibold text-violet-700 dark:text-violet-200">When</th>
                   <th class="px-4 py-3 font-semibold text-violet-700 dark:text-violet-200">Name</th>
@@ -502,7 +502,7 @@
           </div>
           <div class="overflow-x-auto rounded-xl border border-sky-500/20 bg-white shadow-lg shadow-sky-950/20 dark:border-sky-500/20 dark:bg-dark-900/90" data-testid="local-signup-leads-table">
             <table class="min-w-full text-left">
-              <thead class="border-b border-sky-500/15 bg-sky-500/5 dark:bg-sky-500/10">
+              <thead class="border-b border-white/[0.06] bg-white/[0.02] dark:bg-sky-500/10">
                 <tr>
                   <th class="px-4 py-3 font-semibold text-sky-700 dark:text-sky-200">Email</th>
                   <th class="px-4 py-3 font-semibold text-sky-700 dark:text-sky-200">Domain</th>

@@ -11,10 +11,14 @@ export default {
   ],
   theme: {
     extend: {
+      fontSize: {
+        xs: ['0.8125rem', { lineHeight: '1.15rem' }],
+        sm: ['0.90625rem', { lineHeight: '1.4rem' }],
+      },
       colors: {
-        // Neutral graphite greys (no navy tint) for every gray/slate utility
-        gray: colors.zinc,
-        slate: colors.zinc,
+                // App is dark-only: muted greys are lifted so secondary text stays easy to read
+        gray: { ...colors.zinc, 400: '#b9b9c1', 500: '#9a9aa3' },
+        slate: { ...colors.zinc, 400: '#b9b9c1', 500: '#9a9aa3' },
         // Brandable primary scale — channels set by applyBrandTheme()
         primary: {
           50: '#ecfdf5',
@@ -33,10 +37,10 @@ export default {
           100: '#f4f4f5',
           200: '#e4e4e7',
           300: '#d4d4d8',
-          400: '#a1a1aa',
-          500: '#71717a',
+          400: '#b9b9c1',
+          500: '#9a9aa3',
           600: '#52525b',
-          700: '#2e2f34',
+          700: '#36373d',
           800: '#1f2024',
           900: '#18191c',
           950: '#111214',
