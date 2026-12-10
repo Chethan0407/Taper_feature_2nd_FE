@@ -16,9 +16,9 @@ export default {
         sm: ['0.90625rem', { lineHeight: '1.4rem' }],
       },
       colors: {
-                // App is dark-only: muted greys are lifted so secondary text stays easy to read
-        gray: { ...colors.zinc, 400: '#b9b9c1', 500: '#9a9aa3' },
-        slate: { ...colors.zinc, 400: '#b9b9c1', 500: '#9a9aa3' },
+                // Muted greys follow the theme: lifted in dark for readability, darker in light
+        gray: { ...colors.zinc, 400: 'rgb(var(--muted-400) / <alpha-value>)', 500: 'rgb(var(--muted-500) / <alpha-value>)' },
+        slate: { ...colors.zinc, 400: 'rgb(var(--muted-400) / <alpha-value>)', 500: 'rgb(var(--muted-500) / <alpha-value>)' },
         // Brandable primary scale — channels set by applyBrandTheme()
         primary: {
           50: '#ecfdf5',

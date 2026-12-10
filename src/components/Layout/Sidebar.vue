@@ -7,12 +7,12 @@
     @click="closeSidebar"
   />
   <div
-    class="fixed left-0 top-0 z-40 flex h-full w-64 flex-col border-r border-slate-300/70 bg-[#f7fafc] shadow-[4px_0_24px_rgba(15,23,42,0.06)] transition-transform duration-200 ease-out dark:border-dark-700/80 dark:bg-dark-900 dark:shadow-none lg:translate-x-0"
+    class="fixed left-0 top-0 z-40 flex h-full w-64 flex-col border-r border-slate-200 bg-white transition-transform duration-200 ease-out dark:border-dark-700/80 dark:bg-dark-900 dark:shadow-none lg:translate-x-0"
     :class="sidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'"
   >
 
     <!-- Logo -->
-    <div class="relative flex h-16 shrink-0 items-center border-b border-slate-300/70 px-5 dark:border-dark-700/80">
+    <div class="relative flex h-16 shrink-0 items-center border-b border-slate-200 px-5 dark:border-dark-700/80">
       <div class="flex w-full items-center space-x-3">
         <img
           v-if="branding.logo_url"
@@ -63,7 +63,7 @@
             class="group relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors duration-150"
             :class="isActive(item.path)
               ? 'bg-primary-500/10 text-slate-900 dark:bg-primary-500/15 dark:text-white'
-              : 'text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 dark:text-gray-400 dark:hover:bg-dark-800 dark:hover:text-gray-100'"
+              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-gray-400 dark:hover:bg-dark-800 dark:hover:text-gray-100'"
             :aria-current="isActive(item.path) ? 'page' : undefined"
             @click="navigate(item.path)"
           >
@@ -84,8 +84,8 @@
     </nav>
 
     <!-- User Profile -->
-    <div class="relative border-t border-slate-300/70 p-3 dark:border-dark-700/80">
-      <div class="flex items-center space-x-3 rounded-lg p-2 transition-colors hover:bg-slate-200/70 dark:hover:bg-dark-800">
+    <div class="relative border-t border-slate-200 p-3 dark:border-dark-700/80">
+      <div class="flex items-center space-x-3 rounded-lg p-2 transition-colors hover:bg-slate-100 dark:hover:bg-dark-800">
         <img
           v-if="userAvatarUrl"
           :src="userAvatarUrl"

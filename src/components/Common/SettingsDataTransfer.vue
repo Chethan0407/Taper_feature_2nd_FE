@@ -97,10 +97,10 @@
       </div>
 
       <!-- Per-table export -->
-      <div class="rounded-xl border border-slate-700/80 bg-dark-950/40 p-4">
+      <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-dark-950/40 p-4">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p class="text-sm font-semibold text-white">Export one table</p>
+            <p class="text-sm font-semibold text-slate-900 dark:text-white">Export one table</p>
             <p class="text-xs text-slate-400">Download a single module as CSV, JSON, or XLSX</p>
           </div>
           <AdminExportsMenu />

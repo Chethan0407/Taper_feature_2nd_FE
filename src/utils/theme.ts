@@ -1,37 +1,50 @@
 /**
- * App is dark-only. Legacy light/system prefs in localStorage are cleared on init.
+ * Light / dark theme. Dark is the default; the choice is saved in localStorage.
  * Keep sync logic aligned with the inline script in index.html (FOUC prevention).
  */
+import { ref } from 'vue'
 
-export type ThemePreference = 'dark'
+export type ThemePreference = 'light' | 'dark'
+
+const BG: Record<ThemePreference, string> = { dark: '#111214', light: '#f7f8fa' }
+
+function readPreference(): ThemePreference {
+  if (typeof localStorage === 'undefined') return 'dark'
+  return localStorage.theme === 'light' ? 'light' : 'dark'
+}
+
+/** Reactive current theme, for toggles. */
+export const currentTheme = ref<ThemePreference>(readPreference())
 
 export function getThemePreference(): ThemePreference {
-  return 'dark'
+  return currentTheme.value
 }
 
-/** Always apply dark class on <html>. */
-export function syncDarkClass(): void {
+function applyToDocument(pref: ThemePreference): void {
   if (typeof document === 'undefined') return
   const root = document.documentElement
-  root.classList.add('dark')
-  root.style.backgroundColor = '#111214'
-  root.style.colorScheme = 'dark'
-  // Drop any leftover light preference so reloads stay dark
-  if (typeof localStorage !== 'undefined') {
-    localStorage.theme = 'dark'
-  }
+  root.classList.toggle('dark', pref === 'dark')
+  root.style.backgroundColor = BG[pref]
+  root.style.colorScheme = pref
 }
 
-export function applyThemePreference(_pref?: ThemePreference): void {
-  if (typeof localStorage !== 'undefined') {
-    localStorage.theme = 'dark'
-  }
-  syncDarkClass()
+/** Re-apply the saved theme to <html>. */
+export function syncDarkClass(): void {
+  applyToDocument(currentTheme.value)
 }
 
-/**
- * Call once at app bootstrap: forces dark mode.
- */
+export function applyThemePreference(pref: ThemePreference = 'dark'): void {
+  currentTheme.value = pref
+  if (typeof localStorage !== 'undefined') localStorage.theme = pref
+  applyToDocument(pref)
+}
+
+export function toggleTheme(): void {
+  applyThemePreference(currentTheme.value === 'dark' ? 'light' : 'dark')
+}
+
+/** Call once at app bootstrap. */
 export function initTheme(): void {
-  syncDarkClass()
+  currentTheme.value = readPreference()
+  applyToDocument(currentTheme.value)
 }

@@ -321,8 +321,8 @@
                 </div>
 
                 <div>
-                  <div class="mb-1.5 flex items-center justify-between">
-                    <label class="block text-sm font-medium text-slate-700 dark:text-gray-300">Brand colors</label>
+                  <div class="mb-2 flex items-center justify-between">
+                    <label class="block text-sm font-medium text-slate-700 dark:text-gray-300">App color</label>
                     <button
                       type="button"
                       class="text-sm font-medium text-neon-blue hover:underline disabled:opacity-50"
@@ -332,26 +332,54 @@
                       Reset to default
                     </button>
                   </div>
-                  <div class="grid grid-cols-2 gap-3">
-                    <label
-                      v-for="field in brandColorFields"
-                      :key="field.key"
-                      class="flex items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 dark:border-dark-700"
+                  <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    <button
+                      v-for="preset in brandPresets"
+                      :key="preset.name"
+                      type="button"
+                      class="group flex flex-col overflow-hidden rounded-lg border text-left transition-colors"
+                      :class="isPresetSelected(preset)
+                        ? 'border-neon-blue ring-2 ring-neon-blue/40'
+                        : 'border-slate-200 hover:border-slate-400 dark:border-dark-700 dark:hover:border-dark-500'"
+                      @click="choosePreset(preset)"
                     >
-                      <input
-                        v-model="branding[field.key]"
-                        type="color"
-                        class="h-8 w-8 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
-                        @input="previewBrandColors"
-                      />
-                      <span class="min-w-0">
-                        <span class="block text-xs text-slate-500 dark:text-gray-400">{{ field.label }}</span>
-                        <span class="block font-mono text-sm text-slate-800 dark:text-gray-200">{{ branding[field.key] }}</span>
+                      <span class="flex h-12 items-center gap-1.5 px-3" style="background: #18191c">
+                        <span class="h-2 w-10 rounded-full" :style="{ background: preset.primary }"></span>
+                        <span class="h-2 w-4 rounded-full" :style="{ background: preset.secondary }"></span>
                       </span>
-                    </label>
+                      <span class="flex items-center justify-between gap-1 px-3 py-2">
+                        <span class="truncate text-sm font-medium text-slate-800 dark:text-gray-200">{{ preset.name }}</span>
+                        <svg v-if="isPresetSelected(preset)" class="h-4 w-4 shrink-0 text-neon-blue" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      </span>
+                    </button>
                   </div>
+                  <details class="mt-3">
+                    <summary class="cursor-pointer text-sm text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-gray-200">
+                      Custom colors
+                    </summary>
+                    <div class="mt-2 grid grid-cols-2 gap-3">
+                      <label
+                        v-for="field in brandColorFields"
+                        :key="field.key"
+                        class="flex items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 dark:border-dark-700"
+                      >
+                        <input
+                          v-model="branding[field.key]"
+                          type="color"
+                          class="h-8 w-8 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
+                          @input="previewBrandColors"
+                        />
+                        <span class="min-w-0">
+                          <span class="block text-xs text-slate-500 dark:text-gray-400">{{ field.label }}</span>
+                          <span class="block font-mono text-sm text-slate-800 dark:text-gray-200">{{ branding[field.key] }}</span>
+                        </span>
+                      </label>
+                    </div>
+                  </details>
                   <p class="mt-2 text-xs text-slate-500 dark:text-gray-400">
-                    Changes preview right away. Save to keep them, or reset to the default green.
+                    Pick a color to preview it, then Save Branding. Reset goes back to green.
                   </p>
                 </div>
 
@@ -679,6 +707,27 @@ const previewBrandColors = () => {
 
 // Leaving Settings without saving drops any unsaved color preview
 onUnmounted(() => brandingStore.syncTheme())
+
+const brandPresets = [
+  { name: 'Emerald', primary: DEFAULT_BRAND_PRIMARY, secondary: DEFAULT_BRAND_SECONDARY },
+  { name: 'Blue', primary: '#3b96f7', secondary: '#106fb7' },
+  { name: 'Copper', primary: '#e07a3f', secondary: '#f2b45a' },
+  { name: 'Gold', primary: '#d4a72c', secondary: '#f0c75e' },
+  { name: 'Cyan', primary: '#22d3ee', secondary: '#0891b2' },
+  { name: 'Ink blue', primary: '#1d4ed8', secondary: '#60a5fa' },
+  { name: 'Forest', primary: '#15803d', secondary: '#4ade80' },
+  { name: 'Rose', primary: '#e11d48', secondary: '#fb7185' },
+]
+
+const isPresetSelected = (preset: { primary: string; secondary: string }) =>
+  branding.value.primary_color.toLowerCase() === preset.primary &&
+  branding.value.secondary_color.toLowerCase() === preset.secondary
+
+const choosePreset = (preset: { primary: string; secondary: string }) => {
+  branding.value.primary_color = preset.primary
+  branding.value.secondary_color = preset.secondary
+  previewBrandColors()
+}
 
 const resetBrandColors = () => {
   branding.value.primary_color = DEFAULT_BRAND_PRIMARY

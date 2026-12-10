@@ -58,7 +58,7 @@
 
         <!-- Status Filter Dropdown -->
         <div class="mb-6 max-w-xs">
-          <label class="block text-gray-300 text-sm font-medium mb-2">Filter by Status</label>
+          <label class="block text-slate-700 dark:text-gray-300 text-sm font-medium mb-2">Filter by Status</label>
           <select v-model="statusFilter" @change="handleStatusFilter" class="input-field w-full">
             <option value="">All Status</option>
             <option value="active">Active</option>

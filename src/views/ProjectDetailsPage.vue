@@ -787,7 +787,7 @@
                   <div class="flex items-start justify-between">
                   <div class="flex-1">
                       <p class="text-sm font-medium text-red-400">{{ issue.type }}</p>
-                      <p class="text-sm text-gray-300 mt-1">{{ issue.message }}</p>
+                      <p class="text-sm text-slate-700 dark:text-gray-300 mt-1">{{ issue.message }}</p>
                       <p v-if="issue.location && issue.location.line" class="text-xs text-gray-400 mt-1">
                         Line {{ issue.location.line }}{{ issue.location.column ? `, Column ${issue.location.column}` : '' }}
                       </p>
@@ -815,7 +815,7 @@
                   <div class="flex items-start justify-between">
                     <div class="flex-1">
                       <p class="text-sm font-medium text-yellow-400">{{ issue.type }}</p>
-                      <p class="text-sm text-gray-300 mt-1">{{ issue.message }}</p>
+                      <p class="text-sm text-slate-700 dark:text-gray-300 mt-1">{{ issue.message }}</p>
                       <p v-if="issue.location && issue.location.line" class="text-xs text-gray-400 mt-1">
                         Line {{ issue.location.line }}{{ issue.location.column ? `, Column ${issue.location.column}` : '' }}
                       </p>
@@ -843,7 +843,7 @@
                   <div class="flex items-start justify-between">
                     <div class="flex-1">
                       <p class="text-sm font-medium text-blue-400">{{ issue.type }}</p>
-                      <p class="text-sm text-gray-300 mt-1">{{ issue.message }}</p>
+                      <p class="text-sm text-slate-700 dark:text-gray-300 mt-1">{{ issue.message }}</p>
                       <p v-if="issue.location && issue.location.line" class="text-xs text-gray-400 mt-1">
                         Line {{ issue.location.line }}{{ issue.location.column ? `, Column ${issue.location.column}` : '' }}
                       </p>
@@ -973,7 +973,7 @@
               v-for="spec in filteredSpecsForLint"
               :key="spec.id"
               class="py-2 px-2 hover:bg-dark-800 rounded cursor-pointer flex items-center justify-between"
-              :class="{ 'bg-dark-800': selectedSpecForLint === spec.id }"
+              :class="{ 'bg-slate-100 dark:bg-dark-800': selectedSpecForLint === spec.id }"
               @click="selectedSpecForLint = spec.id"
             >
               <span>{{ spec.name || spec.file_name || `Spec ${spec.id}` }}</span>

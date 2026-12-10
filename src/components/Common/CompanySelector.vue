@@ -1,12 +1,12 @@
 <template>
   <div>
-    <label v-if="label" class="block text-gray-300 text-sm font-medium mb-2">{{ label }}</label>
+    <label v-if="label" class="block text-slate-700 dark:text-gray-300 text-sm font-medium mb-2">{{ label }}</label>
     <select 
       :value="modelValue"
       @change="handleChange"
       :disabled="companiesStore.loading || disabled"
       :class="[
-        'input-field w-full bg-dark-800/50 border-dark-600 focus:border-neon-blue transition-colors',
+        'input-field w-full bg-white dark:bg-dark-800/50 border-slate-200 dark:border-dark-600 focus:border-neon-blue transition-colors',
         { 'opacity-50 cursor-not-allowed': companiesStore.loading || disabled }
       ]"
       :required="required"

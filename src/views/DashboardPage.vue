@@ -57,7 +57,7 @@
               >
                 <component :is="card.icon" class="h-5 w-5" />
               </div>
-              <h2 class="text-lg font-semibold text-white group-hover:text-neon-blue">{{ card.title }}</h2>
+              <h2 class="text-lg font-semibold text-slate-900 dark:text-white group-hover:text-neon-blue">{{ card.title }}</h2>
               <p class="mt-1 text-sm text-slate-400">{{ card.desc }}</p>
               <p class="mt-3 text-sm font-medium" :class="card.ctaClass">{{ card.cta }} →</p>
             </div>

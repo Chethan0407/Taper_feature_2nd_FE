@@ -16,7 +16,7 @@
             v-for="item in filteredItems"
             :key="item.id"
             class="py-2 px-2 hover:bg-dark-800 rounded cursor-pointer flex items-center justify-between min-w-0"
-            :class="{ 'bg-dark-800': selectedId === item.id }"
+            :class="{ 'bg-slate-100 dark:bg-dark-800': selectedId === item.id }"
             :data-testid="`link-option-${item.id}`"
             @click="selectedId = item.id"
           >

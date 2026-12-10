@@ -1,11 +1,11 @@
 <template>
-  <div class="min-h-screen bg-dark-950 p-8">
-    <h1 class="text-3xl font-bold text-white mb-4">Spec Details</h1>
+  <div class="min-h-screen bg-slate-50 dark:bg-dark-950 p-8">
+    <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-4">Spec Details</h1>
     <div v-if="loading" class="text-gray-400">Loading...</div>
     <div v-else-if="error" class="text-red-400">{{ error }}</div>
     <div v-else-if="spec">
-      <h2 class="text-2xl text-white mb-2">{{ spec.name }}</h2>
-      <p class="text-gray-300">ID: {{ spec.id }}</p>
+      <h2 class="text-2xl text-slate-900 dark:text-white mb-2">{{ spec.name }}</h2>
+      <p class="text-slate-700 dark:text-gray-300">ID: {{ spec.id }}</p>
       <p class="text-gray-400 mt-2">{{ spec.description }}</p>
     </div>
     <div v-else class="text-gray-400">No spec found.</div>

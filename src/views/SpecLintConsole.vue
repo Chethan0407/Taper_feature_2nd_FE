@@ -16,7 +16,7 @@
           </div>
           <router-link
             to="/speclint"
-            class="rounded-lg border border-dark-600 bg-dark-800/80 px-4 py-2 text-sm text-gray-300 hover:border-fuchsia-500/40 hover:text-white"
+            class="rounded-lg border border-slate-200 dark:border-dark-600 bg-white dark:bg-dark-800/80 px-4 py-2 text-sm text-slate-700 dark:text-gray-300 hover:border-fuchsia-500/40 hover:text-white"
           >
             Rule Engine →
           </router-link>
@@ -29,7 +29,7 @@
               class="relative flex min-h-[280px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition-colors"
               :class="dropActive
                 ? 'border-fuchsia-400 bg-fuchsia-500/10'
-                : 'border-dark-600 bg-dark-900/60 hover:border-fuchsia-500/40'"
+                : 'border-slate-200 dark:border-dark-600 bg-slate-50 dark:bg-dark-900/60 hover:border-fuchsia-500/40'"
               @dragenter.prevent="dropActive = true"
               @dragover.prevent="dropActive = true"
               @dragleave.prevent="dropActive = false"
@@ -48,9 +48,9 @@
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                 </svg>
               </div>
-              <p class="text-lg font-semibold text-white">Drop specification here</p>
+              <p class="text-lg font-semibold text-slate-900 dark:text-white">Drop specification here</p>
               <p class="mt-2 text-sm text-gray-400">or click to browse · PDF, DOC, TXT, YAML…</p>
-              <p v-if="selectedFile" class="mt-4 max-w-full truncate rounded-lg bg-dark-800 px-3 py-1.5 font-mono text-xs text-fuchsia-200">
+              <p v-if="selectedFile" class="mt-4 max-w-full truncate rounded-lg bg-white dark:bg-dark-800 px-3 py-1.5 font-mono text-xs text-fuchsia-200">
                 {{ selectedFile.name }}
               </p>
               <button
@@ -64,8 +64,8 @@
               <p v-if="uploadError" class="mt-3 text-sm text-red-400">{{ uploadError }}</p>
             </div>
 
-            <div class="mt-4 rounded-xl border border-dark-700 bg-dark-900/50 p-4 text-sm text-gray-400">
-              <p class="font-medium text-gray-200">What VCs see</p>
+            <div class="mt-4 rounded-xl border border-slate-200 dark:border-dark-700 bg-slate-50 dark:bg-dark-900/50 p-4 text-sm text-gray-400">
+              <p class="font-medium text-slate-700 dark:text-gray-200">What VCs see</p>
               <p class="mt-1">
                 A foundry-bound mistake becomes a visible
                 <span class="font-semibold text-red-400">[ERROR]</span>
@@ -173,7 +173,7 @@ function lineClass(line: TermLine) {
   if (line.kind === 'warn') return 'text-amber-300'
   if (line.kind === 'ok') return 'text-emerald-400'
   if (line.kind === 'dim') return 'text-gray-600'
-  return 'text-gray-300'
+  return 'text-slate-700 dark:text-gray-300'
 }
 
 async function pushLine(text: string, kind: LineKind = 'info', delayMs = 0) {

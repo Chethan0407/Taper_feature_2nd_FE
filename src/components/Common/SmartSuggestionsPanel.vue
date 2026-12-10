@@ -15,10 +15,10 @@
 
         <!-- Panel -->
         <div
-          class="w-full max-w-md bg-dark-950 border-l border-dark-700 shadow-2xl z-50 flex flex-col"
+          class="w-full max-w-md bg-slate-50 dark:bg-dark-950 border-l border-slate-200 dark:border-dark-700 shadow-2xl z-50 flex flex-col"
         >
           <!-- Header -->
-          <div class="px-5 py-4 border-b border-dark-700 flex items-center justify-between">
+          <div class="px-5 py-4 border-b border-slate-200 dark:border-dark-700 flex items-center justify-between">
             <div class="flex items-center gap-3">
               <div class="w-9 h-9 rounded-full bg-gradient-to-r from-neon-blue to-neon-purple flex items-center justify-center">
                 <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -27,7 +27,7 @@
                 </svg>
               </div>
               <div>
-                <h2 class="text-lg font-semibold text-white">Smart Suggestions</h2>
+                <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Smart Suggestions</h2>
                 <p class="text-xs text-gray-400">Next best actions based on your current workspace.</p>
               </div>
             </div>
@@ -86,7 +86,7 @@
                   ? 'border-yellow-500/40 bg-yellow-500/5'
                   : suggestion.severity === 'success'
                     ? 'border-emerald-500/40 bg-emerald-500/5'
-                    : 'border-dark-700 bg-dark-900'
+                    : 'border-slate-200 dark:border-dark-700 bg-slate-50 dark:bg-dark-900'
               ]"
               @click="handleSuggestionClick(suggestion)"
             >
@@ -135,7 +135,7 @@
                 </svg>
               </div>
               <div class="flex-1 min-w-0">
-                <p class="text-sm font-semibold text-white mb-1">
+                <p class="text-sm font-semibold text-slate-900 dark:text-white mb-1">
                   {{ suggestion.title }}
                 </p>
                 <p class="text-xs text-gray-400 mb-2">
@@ -155,7 +155,7 @@
           </div>
 
           <!-- Footer -->
-          <div class="px-5 py-3 border-t border-dark-700 text-xs text-gray-500 flex items-center justify-between">
+          <div class="px-5 py-3 border-t border-slate-200 dark:border-dark-700 text-xs text-gray-500 flex items-center justify-between">
             <span>Suggestions are based on your current specs, checklists, and activity.</span>
           </div>
         </div>
