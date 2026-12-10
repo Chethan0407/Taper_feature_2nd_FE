@@ -17,6 +17,7 @@
  */
 
 import { createRouter, createWebHistory } from 'vue-router'
+import { isDesktopApp } from '@/utils/platform'
 import { useAuthStore } from '@/stores/auth'
 import LandingPage from '@/views/LandingPage.vue'
 
@@ -242,6 +243,14 @@ router.beforeEach(async (to, from, next) => {
     }
 
     const authStore = useAuthStore()
+
+    // Desktop app users already have an account: skip the marketing landing page
+    // and open straight to sign-in (or the dashboard when already signed in).
+    if (isDesktopApp && to.path === '/') {
+      const signedIn = !!authStore.token && authStore.token !== 'undefined' && authStore.token !== 'null'
+      next({ path: signedIn ? '/dashboard' : '/login', replace: true })
+      return
+    }
     
     // Always allow access to public pages (no checks)
     // WHY: These pages must always be accessible, even if user is logged out
