@@ -39,16 +39,17 @@ function darkenHex(hex: string, amount = 0.18): string {
 }
 
 /**
- * Sets document CSS vars so neon-blue / neon-purple / primary / btn-primary follow the app theme.
- * Company brand colors are intentionally ignored: every company gets the same
- * graphite + emerald theme. Logos and names still come from company branding.
+ * Sets document CSS vars so neon-blue / neon-purple / primary / btn-primary follow branding.
+ * A company's saved colors win; companies without them get the default blue.
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function applyBrandTheme(_colors: BrandColors = {}) {
+export function applyBrandTheme(colors: BrandColors = {}) {
   if (typeof document === 'undefined') return
 
-  const primary = DEFAULT_BRAND_PRIMARY
-  const secondary = DEFAULT_BRAND_SECONDARY
+  const primary = normalizeHex(
+    colors.primary_color || colors.brand_color,
+    DEFAULT_BRAND_PRIMARY,
+  )
+  const secondary = normalizeHex(colors.secondary_color, DEFAULT_BRAND_SECONDARY)
 
   const root = document.documentElement
   root.style.setProperty('--brand-primary', primary)
