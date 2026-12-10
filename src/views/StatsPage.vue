@@ -87,7 +87,7 @@
             <div class="stat-tile !text-left">
               <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Quality</p>
               <p v-if="loadingStats && stats.quality_score == null" class="mt-2 h-8 w-16 animate-pulse rounded bg-slate-700/60" />
-              <p v-else class="mt-1 font-display text-3xl font-bold text-fuchsia-300">{{ stats.quality_score ?? 0 }}%</p>
+              <p v-else class="mt-1 font-display text-3xl font-bold text-fuchsia-700 dark:text-fuchsia-300">{{ stats.quality_score ?? 0 }}%</p>
             </div>
           </div>
         </section>
@@ -138,7 +138,7 @@
                     class="rounded-md border px-2.5 py-1 text-xs font-medium transition"
                     :class="isFilterSelected('platform', platform)
                       ? 'border-sky-400 bg-sky-500/20 text-sky-300'
-                      : 'border-slate-200 dark:border-slate-700 bg-slate-900 text-slate-300 hover:border-sky-500/40'"
+                      : 'border-slate-300 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 hover:border-sky-500/40'"
                     @click="handleFilter('platform', platform)"
                   >
                     {{ platform }}
@@ -155,7 +155,7 @@
                     class="rounded-md border px-2.5 py-1 text-xs font-medium transition"
                     :class="isFilterSelected('edaTool', edaTool)
                       ? 'border-emerald-400 bg-emerald-500/20 text-emerald-300'
-                      : 'border-slate-200 dark:border-slate-700 bg-slate-900 text-slate-300 hover:border-emerald-500/40'"
+                      : 'border-slate-300 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 hover:border-emerald-500/40'"
                     @click="handleFilter('edaTool', edaTool)"
                   >
                     {{ edaTool }}
@@ -172,7 +172,7 @@
                     class="rounded-md border px-2.5 py-1 text-xs font-medium transition"
                     :class="isFilterSelected('type', type)
                       ? 'border-violet-400 bg-violet-500/20 text-violet-300'
-                      : 'border-slate-200 dark:border-slate-700 bg-slate-900 text-slate-300 hover:border-violet-500/40'"
+                      : 'border-slate-300 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 hover:border-violet-500/40'"
                     @click="handleFilter('type', type)"
                   >
                     {{ type }}
@@ -189,7 +189,7 @@
                     class="rounded-md border px-2.5 py-1 text-xs font-medium transition"
                     :class="isFilterSelected('status', status)
                       ? 'border-amber-400 bg-amber-500/20 text-amber-200'
-                      : 'border-slate-200 dark:border-slate-700 bg-slate-900 text-slate-300 hover:border-amber-500/40'"
+                      : 'border-slate-300 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 hover:border-amber-500/40'"
                     @click="handleFilter('status', status)"
                   >
                     {{ status }}
@@ -209,7 +209,7 @@
             </div>
 
             <div v-if="metadataStore.loading || showTapeoutsLoading" class="space-y-2 py-4">
-              <div v-for="i in 4" :key="i" class="h-10 animate-pulse rounded-lg bg-slate-800/80" />
+              <div v-for="i in 4" :key="i" class="h-10 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800/80" />
             </div>
             <div v-else-if="tapeoutsError" class="py-8 text-center">
               <p class="mb-3 text-sm text-red-400">{{ tapeoutsError }}</p>

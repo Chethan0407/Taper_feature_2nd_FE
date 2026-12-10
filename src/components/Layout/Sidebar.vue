@@ -7,7 +7,7 @@
     @click="closeSidebar"
   />
   <div
-    class="fixed left-0 top-0 z-40 flex h-full w-64 flex-col border-r border-slate-200 bg-white transition-transform duration-200 ease-out dark:border-dark-700/80 dark:bg-dark-900 dark:shadow-none lg:translate-x-0"
+    class="fixed left-0 top-0 z-40 flex h-full w-64 flex-col border-r border-zinc-300/80 bg-white transition-transform duration-200 ease-out dark:border-dark-700/80 dark:bg-dark-900 dark:shadow-none lg:translate-x-0"
     :class="sidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'"
   >
 

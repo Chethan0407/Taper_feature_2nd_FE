@@ -35,8 +35,8 @@
               <span
                 class="rounded-full border px-3 py-1 text-xs font-semibold"
                 :class="isFrozen
-                  ? 'border-amber-400/50 bg-amber-500/15 text-amber-200'
-                  : 'border-slate-600 bg-slate-800 text-slate-300'"
+                  ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-400/50 dark:bg-amber-500/15 dark:text-amber-200'
+                  : 'border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300'"
               >
                 {{ isFrozen ? 'Design frozen' : 'Design open' }}
               </span>
@@ -90,8 +90,11 @@
           <ul v-else class="divide-y divide-slate-200 dark:divide-dark-700">
             <li v-for="(b, idx) in blockers" :key="b.id ?? idx" class="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
               <div class="min-w-0">
-                <p class="font-medium text-slate-900 dark:text-white">{{ b.title || b.code || 'Blocker' }}</p>
-                <p class="mt-0.5 text-sm text-slate-500 dark:text-gray-400">{{ b.message || b.description || '' }}</p>
+                <p class="flex items-center gap-2 font-medium text-slate-900 dark:text-white">
+                  <span class="h-2 w-2 shrink-0 rounded-full bg-red-500"></span>
+                  {{ itemText(b) }}
+                </p>
+                <p v-if="itemDetail(b)" class="mt-0.5 pl-4 text-sm text-slate-600 dark:text-gray-400">{{ itemDetail(b) }}</p>
               </div>
               <span v-if="b.severity" :class="severityBadgeClass(String(b.severity))">{{ b.severity }}</span>
             </li>
@@ -114,12 +117,11 @@
             >
               <div class="flex items-start justify-between gap-3">
                 <div>
-                  <p class="font-medium text-slate-900 dark:text-white">{{ g.title || g.code || 'Gap' }}</p>
-                  <p class="text-sm text-slate-500 dark:text-gray-400">{{ g.message || g.description || '' }}</p>
+                  <p class="font-medium text-slate-900 dark:text-white">{{ itemText(g) }}</p>
+                  <p v-if="itemDetail(g)" class="text-sm text-slate-600 dark:text-gray-400">{{ itemDetail(g) }}</p>
                 </div>
-                <span v-if="g.severity || g.category" class="text-xs text-slate-400">
-                  {{ g.severity || g.category }}
-                </span>
+                <span v-if="g.severity" :class="severityBadgeClass(String(g.severity))">{{ g.severity }}</span>
+                <span v-else-if="g.category" class="text-xs text-slate-500">{{ g.category }}</span>
               </div>
             </li>
           </ul>
@@ -270,7 +272,7 @@
                 >
                   Mark fail
                 </button>
-                <label class="cursor-pointer rounded-lg border border-slate-600 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700">
+                <label class="cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
                   Upload report
                   <input
                     type="file"
@@ -390,6 +392,20 @@ const displayGates = computed(() => {
 
 function gateLabel(gate: SignoffGate) {
   return String(gate.gate_type || gate.type || gate.name || gate.id || 'Gate')
+}
+
+/** Blockers/gaps come back either as plain strings or as {title, message} objects. */
+function itemText(item: unknown): string {
+  if (typeof item === 'string') return item
+  const o = (item || {}) as Record<string, unknown>
+  return String(o.title || o.message || o.description || o.code || '—')
+}
+function itemDetail(item: unknown): string {
+  if (typeof item === 'string') return ''
+  const o = (item || {}) as Record<string, unknown>
+  const main = itemText(item)
+  const d = String(o.message || o.description || '')
+  return d && d !== main ? d : ''
 }
 
 function flash(msg: string, isError = false) {

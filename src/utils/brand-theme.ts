@@ -74,6 +74,8 @@ export function applyBrandTheme(colors: BrandColors = {}) {
   root.style.setProperty('--brand-primary-rgb', hexToRgbChannels(primary))
   root.style.setProperty('--brand-secondary-rgb', hexToRgbChannels(secondary))
   root.style.setProperty('--brand-primary-hover-rgb', darkenHex(primary))
+  // deep shade of the brand color for text/links on white (light theme)
+  root.style.setProperty('--brand-ink-rgb', darkenHex(primary, 0.42))
   root.style.setProperty('--primary-color', primary)
   root.style.setProperty('--secondary-color', secondary)
   root.style.setProperty('--brand-on-primary', readableTextOn(primary))

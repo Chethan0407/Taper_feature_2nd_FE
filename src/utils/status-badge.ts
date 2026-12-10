@@ -24,6 +24,9 @@ export function statusTone(status: string | null | undefined): StatusTone {
     s === 'complete' ||
     s === 'completed' ||
     s === 'passed' ||
+    s === 'pass' ||
+    s === 'accepted' ||
+    s === 'clean' ||
     s === 'success' ||
     s === 'enabled' ||
     s === 'published' ||
@@ -40,7 +43,9 @@ export function statusTone(status: string | null | undefined): StatusTone {
     s === 'processing' ||
     s === 'draft' ||
     s === 'submitted' ||
-    s === 'waiting'
+    s === 'waiting' ||
+    s === 'waived' ||
+    s === 'open'
   ) {
     return 'pending'
   }
@@ -49,6 +54,7 @@ export function statusTone(status: string | null | undefined): StatusTone {
     s === 'rejected' ||
     s === 'declined' ||
     s === 'failed' ||
+    s === 'fail' ||
     s === 'error' ||
     s === 'blocked' ||
     s === 'cancelled' ||
