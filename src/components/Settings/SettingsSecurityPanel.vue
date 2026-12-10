@@ -8,7 +8,7 @@
       <div>
         <h2 class="module-section-title text-lg">Security</h2>
         <p class="mt-1 text-sm text-slate-500 dark:text-gray-400">
-          MFA, access review, retention, and account deletion
+          MFA, access review, and account deletion
         </p>
       </div>
 
@@ -151,39 +151,13 @@
         <p v-else-if="accessReview && !reviewLoading" class="mt-3 text-sm text-slate-500">No users in review.</p>
       </div>
 
-      <!-- Retention -->
-      <div class="rounded-xl border border-slate-200 p-4 dark:border-dark-600">
+      <!-- Retention: no automatic purge runs yet, so no setting is offered (it would do nothing). -->
+      <div class="rounded-xl border border-slate-200 p-4 dark:border-dark-600" data-testid="retention-note">
         <h3 class="text-sm font-semibold text-slate-800 dark:text-gray-100">Data retention</h3>
-        <p v-if="retentionError" class="mt-2 text-sm text-red-500">{{ retentionError }}</p>
-        <p v-if="retentionSuccess" class="mt-2 text-sm text-emerald-500">{{ retentionSuccess }}</p>
-        <div v-if="retention" class="mt-3 grid gap-3 sm:grid-cols-2">
-          <div>
-            <label class="mb-1 block text-sm text-slate-700 dark:text-gray-300">Retention days (30–3650)</label>
-            <input
-              v-model.number="retentionDays"
-              type="number"
-              min="30"
-              max="3650"
-              class="input-field w-full"
-            />
-          </div>
-          <div>
-            <label class="mb-1 block text-sm text-slate-700 dark:text-gray-300">Deletion policy</label>
-            <select v-model="deletionPolicy" class="input-field w-full">
-              <option value="soft_delete">soft_delete</option>
-              <option value="anonymize">anonymize</option>
-            </select>
-          </div>
-        </div>
-        <p v-if="retention?.notes" class="mt-2 text-xs text-slate-500">{{ retention.notes }}</p>
-        <button
-          type="button"
-          class="btn-primary mt-3 px-4 py-2 text-sm"
-          :disabled="retentionBusy || !retention"
-          @click="saveRetention"
-        >
-          {{ retentionBusy ? 'Saving…' : 'Save retention' }}
-        </button>
+        <p class="mt-1 text-sm text-slate-600 dark:text-gray-400">
+          Your data is kept until you delete it. Automatic deletion after a set period isn't available yet —
+          contact us if your policy requires it.
+        </p>
       </div>
 
       <!-- Delete account -->

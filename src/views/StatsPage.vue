@@ -84,11 +84,61 @@
               <p v-if="loadingStats && stats.vendor_partners == null" class="mt-2 h-8 w-12 animate-pulse rounded bg-slate-700/60" />
               <p v-else class="mt-1 font-display text-3xl font-bold text-sky-300">{{ stats.vendor_partners ?? 0 }}</p>
             </button>
-            <div class="stat-tile !text-left">
-              <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Quality</p>
+            <div class="stat-tile !text-left" title="Share of your specs that are approved">
+              <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Specs approved</p>
               <p v-if="loadingStats && stats.quality_score == null" class="mt-2 h-8 w-16 animate-pulse rounded bg-slate-700/60" />
               <p v-else class="mt-1 font-display text-3xl font-bold text-fuchsia-700 dark:text-fuchsia-300">{{ stats.quality_score ?? 0 }}%</p>
             </div>
+          </div>
+        </section>
+
+        <!-- Tapeout readiness across your projects -->
+        <section v-if="rd" class="settings-card mb-8 page-enter" data-testid="stats-readiness">
+          <div class="settings-card-body">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Tapeout readiness</h2>
+              <p class="text-xs text-slate-500">{{ rd.projects }} project{{ rd.projects === 1 ? '' : 's' }} · {{ rd.frozen_projects }} frozen · {{ rd.with_foundry }} with the foundry</p>
+            </div>
+            <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+              <div class="stat-tile !text-left">
+                <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Sign-offs cleared</p>
+                <p class="mt-1 font-display text-2xl font-bold text-emerald-600 dark:text-emerald-400">{{ rd.gates_cleared }}<span class="text-base text-slate-500">/{{ rd.gates_total }}</span></p>
+              </div>
+              <div class="stat-tile !text-left">
+                <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Failing</p>
+                <p class="mt-1 font-display text-2xl font-bold" :class="rd.gates_failing ? 'text-red-600 dark:text-red-400' : 'text-slate-500'">{{ rd.gates_failing }}</p>
+              </div>
+              <div class="stat-tile !text-left" title="Passed before the design freeze — need a re-run">
+                <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Re-run needed</p>
+                <p class="mt-1 font-display text-2xl font-bold" :class="rd.gates_stale ? 'text-orange-600 dark:text-orange-400' : 'text-slate-500'">{{ rd.gates_stale }}</p>
+              </div>
+              <div class="stat-tile !text-left">
+                <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Open blocker waivers</p>
+                <p class="mt-1 font-display text-2xl font-bold" :class="rd.open_blocker_waivers ? 'text-red-600 dark:text-red-400' : 'text-slate-500'">{{ rd.open_blocker_waivers }}</p>
+              </div>
+              <div class="stat-tile !text-left">
+                <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Checklists open</p>
+                <p class="mt-1 font-display text-2xl font-bold text-amber-600 dark:text-amber-300">{{ rd.checklists_open }}</p>
+              </div>
+              <div class="stat-tile !text-left">
+                <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Checklists approved</p>
+                <p class="mt-1 font-display text-2xl font-bold text-emerald-600 dark:text-emerald-400">{{ rd.checklists_approved }}</p>
+              </div>
+            </div>
+            <ul v-if="rd.project_rows.length" class="mt-5 divide-y divide-slate-200 dark:divide-dark-700">
+              <li v-for="p in rd.project_rows" :key="p.id" class="py-2">
+                <router-link :to="`/projects/${p.id}?tab=readiness`" class="flex flex-wrap items-center gap-3 text-sm hover:opacity-80">
+                  <span class="min-w-[10rem] flex-1 font-medium text-slate-900 dark:text-white">{{ p.name }}</span>
+                  <span class="text-xs text-slate-500">{{ (p.tapeout_status || 'planning').replace('_', ' ') }}<template v-if="p.target_tapeout_date"> · tapeout {{ new Date(p.target_tapeout_date).toLocaleDateString() }}</template></span>
+                  <span class="flex h-2 w-32 overflow-hidden rounded-full bg-slate-200 dark:bg-dark-700" :title="`${p.gates_cleared}/${p.gates_total} sign-offs cleared`">
+                    <span class="bg-emerald-500" :style="{ width: pct(p.gates_cleared, p.gates_total) }" />
+                    <span class="bg-orange-400" :style="{ width: pct(p.gates_stale, p.gates_total) }" />
+                    <span class="bg-red-500" :style="{ width: pct(p.gates_failing, p.gates_total) }" />
+                  </span>
+                  <span class="w-12 text-right text-xs tabular-nums text-slate-600 dark:text-gray-400">{{ p.gates_cleared }}/{{ p.gates_total }}</span>
+                </router-link>
+              </li>
+            </ul>
           </div>
         </section>
 
@@ -313,7 +363,32 @@ type SpecPreview = {
   created_at?: string
 }
 
-const stats = ref<{ approved_specs?: number; pending_specs?: number; rejected_specs?: number; vendor_partners?: number; quality_score?: number }>({})
+type ReadinessRow = {
+  id: number
+  name: string
+  tapeout_status?: string
+  target_tapeout_date?: string | null
+  gates_total: number
+  gates_cleared: number
+  gates_stale: number
+  gates_failing: number
+}
+type Readiness = {
+  projects: number
+  frozen_projects: number
+  with_foundry: number
+  gates_total: number
+  gates_cleared: number
+  gates_stale: number
+  gates_failing: number
+  open_blocker_waivers: number
+  checklists_open: number
+  checklists_approved: number
+  project_rows: ReadinessRow[]
+}
+const stats = ref<{ approved_specs?: number; pending_specs?: number; rejected_specs?: number; vendor_partners?: number; quality_score?: number; readiness?: Readiness }>({})
+const rd = computed(() => stats.value.readiness || null)
+const pct = (n: number, total: number) => (total ? `${Math.round((n / total) * 100)}%` : '0%')
 const loadingStats = ref(true)
 const statsError = ref('')
 let statsInterval: number | undefined

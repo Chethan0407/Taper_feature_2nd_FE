@@ -402,6 +402,10 @@
         </div>
         </div>
 
+        <div v-show="activeTab === 'team'" class="page-enter">
+          <SettingsTeamPanel />
+        </div>
+
         <div v-show="activeTab === 'security'" class="page-enter">
           <SettingsSecurityPanel />
         </div>
@@ -554,6 +558,7 @@ import Sidebar from '@/components/Layout/Sidebar.vue'
 import Header from '@/components/Layout/Header.vue'
 import SettingsDataTransfer from '@/components/Common/SettingsDataTransfer.vue'
 import SettingsSecurityPanel from '@/components/Settings/SettingsSecurityPanel.vue'
+import SettingsTeamPanel from '@/components/Settings/SettingsTeamPanel.vue'
 import SettingsIntegrationsPanel from '@/components/Settings/SettingsIntegrationsPanel.vue'
 import { onMounted, onActivated, onUnmounted, ref, computed, watch, nextTick } from 'vue'
 import { apiClient, parseApiError } from '@/utils/api-client'
@@ -567,11 +572,12 @@ const brandingStore = useBrandingStore()
 const router = useRouter()
 const route = useRoute()
 
-type SettingsTab = 'account' | 'organization' | 'security' | 'integrations' | 'data'
+type SettingsTab = 'account' | 'organization' | 'team' | 'security' | 'integrations' | 'data'
 
 const SETTINGS_TABS: Array<{ id: SettingsTab; label: string; adminOnly?: boolean }> = [
   { id: 'account', label: 'Account' },
   { id: 'organization', label: 'Organization' },
+  { id: 'team', label: 'Team' },
   { id: 'security', label: 'Security' },
   { id: 'integrations', label: 'Integrations' },
   { id: 'data', label: 'Data', adminOnly: true },
@@ -586,6 +592,9 @@ const SECTION_TO_TAB: Record<string, SettingsTab> = {
   'api-keys': 'account',
   organization: 'organization',
   branding: 'organization',
+  team: 'team',
+  members: 'team',
+  invites: 'team',
   security: 'security',
   integrations: 'integrations',
   connectors: 'integrations',
