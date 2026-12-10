@@ -16,7 +16,7 @@
       <div class="flex items-center space-x-3">
         <img
           v-if="branding.logo_url"
-          :src="branding.logo_url"
+          :src="branding.logo_src"
           alt="Logo"
           class="box-border h-10 w-10 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1.5 shadow-md ring-1 ring-black/5 dark:border-dark-600 dark:bg-dark-800 dark:ring-white/10"
           width="40"

@@ -5,7 +5,9 @@ import App from './App.vue'
 import './style.css'
 import { initTheme } from './utils/theme'
 import { useAuthStore } from './stores/auth'
+import { installApiOriginShim } from './utils/apiOriginShim'
 
+installApiOriginShim()
 initTheme()
 
 console.log('🚀 main.ts: Starting app initialization...')
