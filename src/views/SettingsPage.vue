@@ -320,6 +320,41 @@
                   </p>
                 </div>
 
+                <div>
+                  <div class="mb-1.5 flex items-center justify-between">
+                    <label class="block text-sm font-medium text-slate-700 dark:text-gray-300">Brand colors</label>
+                    <button
+                      type="button"
+                      class="text-sm font-medium text-neon-blue hover:underline disabled:opacity-50"
+                      :disabled="isDefaultBrandColors"
+                      @click="resetBrandColors"
+                    >
+                      Reset to default
+                    </button>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <label
+                      v-for="field in brandColorFields"
+                      :key="field.key"
+                      class="flex items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 dark:border-dark-700"
+                    >
+                      <input
+                        v-model="branding[field.key]"
+                        type="color"
+                        class="h-8 w-8 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
+                        @input="previewBrandColors"
+                      />
+                      <span class="min-w-0">
+                        <span class="block text-xs text-slate-500 dark:text-gray-400">{{ field.label }}</span>
+                        <span class="block font-mono text-sm text-slate-800 dark:text-gray-200">{{ branding[field.key] }}</span>
+                      </span>
+                    </label>
+                  </div>
+                  <p class="mt-2 text-xs text-slate-500 dark:text-gray-400">
+                    Changes preview right away. Save to keep them, or reset to the default green.
+                  </p>
+                </div>
+
                 <p v-if="brandingSuccess" class="text-sm text-emerald-500">Branding saved successfully!</p>
                 <p v-if="brandingError" class="text-sm text-red-500">{{ brandingError }}</p>
               </div>
@@ -497,7 +532,7 @@ import { apiClient, parseApiError } from '@/utils/api-client'
 import { useAuthStore } from '@/stores/auth'
 import { useBrandingStore } from '@/stores/branding'
 import { useRouter, useRoute } from 'vue-router'
-import { applyBrandTheme } from '@/utils/brand-theme'
+import { applyBrandTheme, DEFAULT_BRAND_PRIMARY, DEFAULT_BRAND_SECONDARY } from '@/utils/brand-theme'
 
 const authStore = useAuthStore()
 const brandingStore = useBrandingStore()
@@ -618,11 +653,38 @@ const savingNotifications = ref(false)
 const branding = ref({
   company_name: '',
   logo_url: '',
-  primary_color: '#3b96f7',
-  secondary_color: '#106fb7'
+  primary_color: '#10b981',
+  secondary_color: '#34d399'
 })
 const brandingLoading = ref(false)
 const brandingError = ref('')
+
+const brandColorFields = [
+  { key: 'primary_color', label: 'Primary' },
+  { key: 'secondary_color', label: 'Accent' },
+] as const
+
+const isDefaultBrandColors = computed(
+  () =>
+    branding.value.primary_color.toLowerCase() === DEFAULT_BRAND_PRIMARY &&
+    branding.value.secondary_color.toLowerCase() === DEFAULT_BRAND_SECONDARY,
+)
+
+const previewBrandColors = () => {
+  applyBrandTheme({
+    primary_color: branding.value.primary_color,
+    secondary_color: branding.value.secondary_color,
+  })
+}
+
+// Leaving Settings without saving drops any unsaved color preview
+onUnmounted(() => brandingStore.syncTheme())
+
+const resetBrandColors = () => {
+  branding.value.primary_color = DEFAULT_BRAND_PRIMARY
+  branding.value.secondary_color = DEFAULT_BRAND_SECONDARY
+  previewBrandColors()
+}
 const brandingSuccess = ref(false)
 const logoFile = ref<File | null>(null)
 const logoUploading = ref(false)
@@ -1224,8 +1286,8 @@ const loadBranding = async () => {
     branding.value = {
       company_name: data.company_name || '',
       logo_url: data.logo_url || '',
-      primary_color: data.primary_color || '#3b96f7',
-      secondary_color: data.secondary_color || '#106fb7'
+      primary_color: data.primary_color || '#10b981',
+      secondary_color: data.secondary_color || '#34d399'
     }
     applyBrandTheme({
       primary_color: branding.value.primary_color,
@@ -1305,8 +1367,9 @@ const saveBranding = async () => {
     const body: Record<string, string> = {}
     // NOTE: company_name is immutable once the company is created and is managed
     // via the Companies module, so we intentionally do NOT send it from here.
-    // Color scheme UI removed — theme colors stay on app defaults / API.
     if (branding.value.logo_url) body.logo_url = branding.value.logo_url
+    body.primary_color = branding.value.primary_color
+    body.secondary_color = branding.value.secondary_color
 
     // Use the shared branding store update so global state (Header, etc.) updates immediately
     await brandingStore.updateBranding(body)
