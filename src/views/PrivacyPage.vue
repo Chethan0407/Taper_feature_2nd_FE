@@ -6,7 +6,7 @@
         <div class="flex items-center justify-between h-16">
           <div class="flex items-center space-x-3">
             <AppLogo :size="40" class="cursor-pointer" @click="router.push('/')" />
-            <span class="text-xl font-bold text-gradient cursor-pointer" @click="router.push('/')">TapeOutOps</span>
+            <AppWordmark on-dark class="text-xl cursor-pointer" @click="router.push('/')" />
           </div>
           <div class="flex items-center space-x-4">
             <button @click="router.push('/login')" class="px-4 py-2 text-sm font-medium text-gray-300 hover:text-white transition-colors">
@@ -123,6 +123,7 @@
 </template>
 
 <script setup lang="ts">
+import AppWordmark from '@/components/Brand/AppWordmark.vue'
 import AppLogo from '@/components/Brand/AppLogo.vue'
 import { useRouter } from 'vue-router'
 import { onMounted } from 'vue'
