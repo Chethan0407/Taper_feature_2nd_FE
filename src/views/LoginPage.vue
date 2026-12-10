@@ -15,18 +15,7 @@
       >
         <!-- Logo -->
         <div class="mb-8 text-center">
-          <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-neon-blue to-neon-purple shadow-md ring-1 ring-black/10 dark:ring-white/10">
-            <svg class="h-8 w-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="3" width="6" height="6" rx="1"/>
-              <rect x="15" y="3" width="6" height="6" rx="1"/>
-              <rect x="3" y="15" width="6" height="6" rx="1"/>
-              <rect x="15" y="15" width="6" height="6" rx="1"/>
-              <line x1="9" y1="6" x2="9" y2="18"/>
-              <line x1="15" y1="6" x2="15" y2="18"/>
-              <line x1="6" y1="9" x2="18" y2="9"/>
-              <line x1="6" y1="15" x2="18" y2="15"/>
-            </svg>
-          </div>
+          <div class="mx-auto mb-4 flex justify-center drop-shadow-lg"><AppLogo :size="72" /></div>
           <h1 class="font-display text-4xl font-extrabold text-gradient">TapeOutOps</h1>
           <p class="mt-2 text-sm font-medium tracking-wide text-gray-500 dark:text-gray-400">
             Semiconductor Tapeout Workflow Management
@@ -606,6 +595,7 @@
 </template>
 
 <script setup lang="ts">
+import AppLogo from '@/components/Brand/AppLogo.vue'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'

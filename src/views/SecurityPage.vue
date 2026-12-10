@@ -3,14 +3,7 @@
     <nav class="fixed top-0 left-0 right-0 z-50 border-b border-dark-700 bg-dark-950/80 backdrop-blur-lg">
       <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <div class="flex cursor-pointer items-center space-x-3" @click="router.push('/')">
-          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-neon-blue to-neon-purple">
-            <svg class="h-6 w-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="3" width="6" height="6" rx="1" />
-              <rect x="15" y="3" width="6" height="6" rx="1" />
-              <rect x="3" y="15" width="6" height="6" rx="1" />
-              <rect x="15" y="15" width="6" height="6" rx="1" />
-            </svg>
-          </div>
+          <AppLogo :size="40" />
           <span class="text-gradient text-xl font-bold">TapeOutOps</span>
         </div>
         <button
@@ -150,6 +143,7 @@
 </template>
 
 <script setup lang="ts">
+import AppLogo from '@/components/Brand/AppLogo.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { fetchPublicSecurity, submitSecurityReport } from '@/api/security'
@@ -267,7 +261,7 @@ onMounted(() => {
 
 <style scoped>
 .text-gradient {
-  background: linear-gradient(135deg, #00d4ff 0%, #8b5cf6 100%);
+  background: linear-gradient(135deg, #34d399 0%, #10b981 55%, #0d9488 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
