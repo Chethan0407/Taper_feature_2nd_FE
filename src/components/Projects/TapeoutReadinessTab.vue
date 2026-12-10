@@ -30,7 +30,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <span :class="statusBadgeClass(readiness?.tapeout_status || projectTapeoutStatus || 'planning')">
-                {{ readiness?.tapeout_status || projectTapeoutStatus || 'planning' }}
+                {{ String(readiness?.tapeout_status || projectTapeoutStatus || 'planning').replace(/_/g, ' ') }}
               </span>
               <span
                 class="rounded-full border px-3 py-1 text-xs font-semibold"
@@ -119,15 +119,14 @@
       </section>
 
       <!-- Gaps -->
-      <section class="settings-card" data-testid="readiness-gaps">
+      <section v-if="extraGaps.length || gapsError" class="settings-card" data-testid="readiness-gaps">
         <div class="settings-card-body">
-          <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Gaps</h3>
-          <p class="text-sm text-slate-500 dark:text-gray-400">Rule-based checklist of what’s still incomplete.</p>
+          <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Other gaps</h3>
+          <p class="text-sm text-slate-500 dark:text-gray-400">Not blocking, but still incomplete.</p>
           <p v-if="gapsError" class="text-sm text-amber-400">{{ gapsError }}</p>
-          <p v-else-if="!gaps.length" class="text-sm text-slate-500 dark:text-gray-400">No open gaps.</p>
           <ul v-else class="mt-2 space-y-2">
             <li
-              v-for="(g, idx) in gaps"
+              v-for="(g, idx) in extraGaps"
               :key="g.id ?? idx"
               class="rounded-xl border border-slate-200 px-3 py-2 dark:border-dark-600"
             >
@@ -151,7 +150,7 @@
             <div>
               <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Sign-off matrix</h3>
               <p class="text-sm text-slate-500 dark:text-gray-400">
-                DRC / LVS / packaging / foundry gates from the live matrix API. Approve records an audit trail — does not run Calibre.
+                Who owns each sign-off and who signed it off. Approving records it in the audit trail — it doesn't run the tools.
               </p>
             </div>
             <button type="button" class="text-sm font-medium text-neon-blue hover:underline" @click="loadMatrix">
@@ -170,7 +169,7 @@
                   <th class="py-2 pr-3">Gate</th>
                   <th class="py-2 pr-3">Owner</th>
                   <th class="py-2 pr-3">Status</th>
-                  <th class="py-2 pr-3">Approved by</th>
+                  <th class="py-2 pr-3">Signed off by</th>
                   <th class="py-2 pr-3">When</th>
                   <th class="py-2">Action</th>
                 </tr>
@@ -183,18 +182,23 @@
                 >
                   <td class="py-2 pr-3 font-medium">{{ row.gate }}</td>
                   <td class="py-2 pr-3">{{ row.owner || '—' }}</td>
-                  <td class="py-2 pr-3">{{ row.status }}</td>
+                  <td class="py-2 pr-3">
+                    <span v-if="staleGateIds.has(String(row.gate_id))" class="status-badge status-badge--warning">re-run needed</span>
+                    <span v-else :class="statusBadgeClass(String(row.status_raw || 'pending'))">{{ row.status }}</span>
+                  </td>
                   <td class="py-2 pr-3">{{ row.approved_by || '—' }}</td>
-                  <td class="py-2 pr-3">{{ row.when || '—' }}</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{{ fmtWhen(row.when) }}</td>
                   <td class="py-2">
                     <button
                       type="button"
                       class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300 disabled:opacity-50"
-                      :disabled="matrixBusyId === row.gate_id || String(row.status_raw || '').toLowerCase() === 'pass'"
+                      v-if="!isClearedRow(row)"
+                      :disabled="matrixBusyId === row.gate_id"
                       @click="approveMatrixGate(row)"
                     >
                       Approve
                     </button>
+                    <span v-else class="text-xs text-slate-400">—</span>
                   </td>
                 </tr>
               </tbody>
@@ -367,6 +371,21 @@ const loading = ref(true)
 const fatalError = ref('')
 const readiness = ref<ProjectReadiness | null>(null)
 const gaps = ref<ProjectGap[]>([])
+/** Gaps that aren't already listed as blockers (the API returns the same items). */
+const extraGaps = computed(() => {
+  const shown = new Set(blockers.value.map((b) => itemText(b).toLowerCase()))
+  return gaps.value.filter((g) => !shown.has(itemText(g).toLowerCase()))
+})
+const staleGateIds = computed(() => new Set(gates.value.filter((g) => g.is_stale).map((g) => String(g.id))))
+function isClearedRow(row: SignoffMatrixRow) {
+  const st = String(row.status_raw || '').toLowerCase()
+  return (st === 'pass' || st === 'waived') && !staleGateIds.value.has(String(row.gate_id))
+}
+function fmtWhen(v?: string | null) {
+  if (!v) return '—'
+  const d = new Date(v)
+  return isNaN(d.getTime()) ? v : d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+}
 const gapsError = ref('')
 const gates = ref<SignoffGate[]>([])
 const gatesError = ref('')

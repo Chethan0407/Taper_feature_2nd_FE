@@ -135,10 +135,22 @@
                         v-if="canApproveChecklist(checklist)"
                         class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
                         @click="approveChecklist(checklist.id)"
-                        :disabled="approving === checklist.id"
+                        :disabled="approving === checklist.id || getCompletionPercent(checklist) < 100"
+                        :title="getCompletionPercent(checklist) < 100 ? 'Finish every item before approving' : 'Approve checklist'"
                       >
                         {{ approving === checklist.id ? '…' : 'Approve' }}
                       </button>
+                      <span
+                        v-if="canApproveChecklist(checklist) && getCompletionPercent(checklist) < 100"
+                        class="text-xs text-slate-500 dark:text-gray-400"
+                      >Finish all items to approve</span>
+                      <span
+                        v-else-if="checklist.status === 'approved' && getCompletionPercent(checklist) < 100"
+                        class="status-badge status-badge--warning"
+                        title="Approved while items were still open (before approval required every item)"
+                      >
+                        Approved · items still open
+                      </span>
                       <span
                         v-else-if="checklist.status === 'approved'"
                         :class="statusBadgeClass('approved')"

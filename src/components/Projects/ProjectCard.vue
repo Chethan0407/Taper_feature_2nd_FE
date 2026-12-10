@@ -10,9 +10,7 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
         </svg>
       </div>
-      <span :class="getStatusClass(project.status)" class="px-3 py-1 rounded-full text-xs font-medium">
-        {{ project.status }}
-      </span>
+      <span :class="statusBadgeClass(stage)" data-testid="project-card-status">{{ stageLabel }}</span>
     </div>
     
     <!-- Project Name -->
@@ -25,19 +23,16 @@
       {{ project.description }}
     </p>
     
-    <!-- Platform + EDA Tool -->
-    <div class="flex items-center space-x-2 mb-4">
-      <span v-if="project.platform" class="text-neon-blue font-medium">{{ project.platform }}</span>
-      <span v-if="project.platform && project.edaTool" class="text-gray-500">•</span>
-      <span v-if="project.edaTool" class="text-slate-700 dark:text-gray-300">{{ project.edaTool }}</span>
-    </div>
-    
-    <!-- Type Badge -->
-    <div class="mb-4">
-      <span :class="getTypeClass(project.type)" class="px-3 py-1 rounded-lg text-xs font-medium">
-        {{ project.type === 'LintOnly' ? '✅ Lint Only' : '🚀 TapeOut' }}
-      </span>
-    </div>
+    <!-- Foundry · node · PDK · tools -->
+    <p v-if="techLine" class="mb-2 text-sm font-medium text-slate-700 dark:text-gray-300">{{ techLine }}</p>
+    <p v-if="project.eda_tool || project.edaTool" class="mb-3 text-xs text-slate-500 dark:text-gray-400">
+      {{ project.eda_tool || project.edaTool }}
+    </p>
+
+    <!-- Target tapeout -->
+    <p v-if="project.target_tapeout_date" class="mb-4 text-xs" :class="countdownClass">
+      Tapeout {{ formatDate(project.target_tapeout_date) }} · {{ countdown }}
+    </p>
     
     <!-- Created Date -->
     <div class="flex items-center justify-between text-sm text-gray-500">
@@ -79,7 +74,9 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { type Project } from '@/stores/projects'
+import { statusBadgeClass } from '@/utils/status-badge'
 
 interface Props {
   project: Project
@@ -87,7 +84,6 @@ interface Props {
 
 const props = defineProps<Props>()
 
-console.log('ProjectCard.vue project:', props.project);
 
 const emit = defineEmits<{
   click: [project: Project]
@@ -110,6 +106,44 @@ const handleCardClick = (event: MouseEvent) => {
     console.error('❌ Cannot emit click - project or project.id is missing:', props.project)
   }
 }
+
+const STAGE_LABELS: Record<string, string> = {
+  planning: 'Planning',
+  in_progress: 'In progress',
+  frozen: 'Design frozen',
+  submitted: 'Submitted',
+  under_review: 'Foundry review',
+  accepted: 'Foundry accepted',
+  in_fab: 'In fab',
+  done: 'Done',
+}
+const stage = computed(() => (props.project.tapeout_status || 'planning').toLowerCase())
+const stageLabel = computed(() => STAGE_LABELS[stage.value] || stage.value.replace(/_/g, ' '))
+const techLine = computed(() =>
+  [props.project.foundry, props.project.process_node, props.project.pdk_version && `PDK ${props.project.pdk_version}`]
+    .filter(Boolean)
+    .join(' · '),
+)
+const daysLeft = computed(() => {
+  const d = props.project.target_tapeout_date
+  if (!d) return null
+  return Math.ceil((new Date(d).getTime() - Date.now()) / 86_400_000)
+})
+const countdown = computed(() => {
+  const n = daysLeft.value
+  if (n == null) return ''
+  if (['submitted', 'under_review', 'accepted', 'in_fab', 'done'].includes(stage.value)) return 'taped out'
+  if (n < 0) return `${-n} day${n === -1 ? '' : 's'} late`
+  if (n === 0) return 'today'
+  return `${n} day${n === 1 ? '' : 's'} left`
+})
+const countdownClass = computed(() => {
+  const n = daysLeft.value
+  if (n == null || countdown.value === 'taped out') return 'text-slate-500 dark:text-gray-400'
+  if (n < 0) return 'font-semibold text-red-600 dark:text-red-400'
+  if (n <= 14) return 'font-semibold text-amber-700 dark:text-amber-300'
+  return 'text-slate-500 dark:text-gray-400'
+})
 
 const getStatusClass = (status: string) => {
   switch (status) {
