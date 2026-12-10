@@ -16,7 +16,7 @@
       <div class="mr-4 flex min-w-0 items-center lg:mr-8">
         <img
           v-if="branding.logo_url"
-          :src="branding.logo_url"
+          :src="branding.logo_src"
           alt="Logo"
           class="mr-4 box-border h-10 w-10 shrink-0 rounded-lg border border-gray-200 bg-white object-contain p-1.5 dark:border-dark-600 dark:bg-dark-800"
           width="40"

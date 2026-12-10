@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { resolveMediaUrl } from '../utils/apiOriginShim'
+import { computed, ref } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import {
   applyBrandTheme,
@@ -9,6 +10,8 @@ import {
 
 export const useBrandingStore = defineStore('branding', () => {
   const logo_url = ref('')
+  /** logo_url as an <img src> — absolute when the API lives on another origin (desktop app). */
+  const logo_src = computed(() => resolveMediaUrl(logo_url.value))
   const company_name = ref('')
   const brand_color = ref(DEFAULT_BRAND_PRIMARY)
   const primary_color = ref(DEFAULT_BRAND_PRIMARY)
@@ -97,6 +100,7 @@ export const useBrandingStore = defineStore('branding', () => {
 
   return {
     logo_url,
+    logo_src,
     company_name,
     brand_color,
     primary_color,

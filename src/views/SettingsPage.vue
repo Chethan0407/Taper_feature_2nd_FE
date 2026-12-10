@@ -298,7 +298,7 @@
                   <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-gray-300">Logo</label>
                   <div v-if="branding.logo_url" class="mb-3">
                     <img
-                      :src="branding.logo_url"
+                      :src="branding.logo_src"
                       alt="Company Logo"
                       class="h-20 w-20 rounded-lg border border-slate-200 object-contain dark:border-dark-600 dark:bg-dark-800"
                     />
