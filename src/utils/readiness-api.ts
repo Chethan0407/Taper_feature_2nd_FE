@@ -396,19 +396,31 @@ export async function patchFabLot(
   return res.json()
 }
 
-/** Download the one-click tapeout sign-off PDF for a project. */
-export async function downloadSignoffReport(projectId: string | number, projectName = 'project'): Promise<void> {
+/**
+ * Download the one-click tapeout sign-off PDF for a project.
+ * Returns where it was saved in the desktop app (~/Downloads/...), or null in a browser.
+ */
+export async function downloadSignoffReport(projectId: string | number, projectName = 'project'): Promise<string | null> {
   const res = await authenticatedFetch(`${projectBase(projectId)}/signoff-report.pdf`)
   if (!res.ok) throw new Error(await readError(res, 'Failed to build sign-off report'))
   const blob = await res.blob()
+  const filename = `signoff_${projectName.replace(/[^\w-]+/g, '_').slice(0, 60) || 'project'}.pdf`
+
+  const tauri = (window as any).__TAURI_INTERNALS__
+  if (tauri?.invoke) {
+    const data = Array.from(new Uint8Array(await blob.arrayBuffer()))
+    return (await tauri.invoke('save_download', { filename, data })) as string
+  }
+
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `signoff_${projectName.replace(/[^\w-]+/g, '_').slice(0, 60) || 'project'}.pdf`
+  a.download = filename
   document.body.appendChild(a)
   a.click()
   a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 2000)
+  return null
 }
 
 /** Create (once) a pre-filled demo tapeout for the user's company. */
