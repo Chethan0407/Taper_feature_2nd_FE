@@ -21,16 +21,16 @@ export default {
         slate: { ...colors.zinc, 400: '#b9b9c1', 500: '#9a9aa3' },
         // Brandable primary scale — channels set by applyBrandTheme()
         primary: {
-          50: '#ecfdf5',
-          100: '#d1fae5',
-          200: '#a7f3d0',
-          300: '#6ee7b7',
+          50: '#eff6ff',
+          100: '#dbeafe',
+          200: '#bfdbfe',
+          300: '#93c5fd',
           400: 'rgb(var(--brand-primary-rgb) / <alpha-value>)',
           500: 'rgb(var(--brand-primary-rgb) / <alpha-value>)',
           600: 'rgb(var(--brand-primary-rgb) / <alpha-value>)',
           700: 'rgb(var(--brand-primary-hover-rgb) / <alpha-value>)',
-          800: '#065f46',
-          900: '#064e3b',
+          800: '#1e40af',
+          900: '#1e3a8a',
         },
         dark: {
           50: '#fafafa',
