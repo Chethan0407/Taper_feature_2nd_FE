@@ -85,6 +85,19 @@
         </div>
       </section>
 
+      <!-- Next step -->
+      <div
+        v-if="readiness?.next_step"
+        class="flex items-center gap-3 rounded-xl border px-4 py-3 text-sm"
+        :class="blockers.length
+          ? 'border-slate-200 bg-white text-slate-800 dark:border-dark-600 dark:bg-dark-900 dark:text-gray-200'
+          : 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200'"
+        data-testid="readiness-next-step"
+      >
+        <span class="text-xs font-semibold uppercase tracking-wide opacity-70">Next step</span>
+        <span class="font-medium">{{ readiness.next_step }}</span>
+      </div>
+
       <!-- Blockers -->
       <section class="settings-card" data-testid="readiness-blockers">
         <div class="settings-card-body">
