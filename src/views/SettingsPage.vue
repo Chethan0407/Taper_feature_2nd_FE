@@ -560,7 +560,7 @@ import { apiClient, parseApiError } from '@/utils/api-client'
 import { useAuthStore } from '@/stores/auth'
 import { useBrandingStore } from '@/stores/branding'
 import { useRouter, useRoute } from 'vue-router'
-import { applyBrandTheme, DEFAULT_BRAND_PRIMARY, DEFAULT_BRAND_SECONDARY } from '@/utils/brand-theme'
+import { DEFAULT_BRAND_PRIMARY, DEFAULT_BRAND_SECONDARY } from '@/utils/brand-theme'
 
 const authStore = useAuthStore()
 const brandingStore = useBrandingStore()
@@ -699,14 +699,15 @@ const isDefaultBrandColors = computed(
 )
 
 const previewBrandColors = () => {
-  applyBrandTheme({
+  // Store-held preview so a late branding fetch can't overwrite the user's pick
+  brandingStore.setPreviewColors({
     primary_color: branding.value.primary_color,
     secondary_color: branding.value.secondary_color,
   })
 }
 
 // Leaving Settings without saving drops any unsaved color preview
-onUnmounted(() => brandingStore.syncTheme())
+onUnmounted(() => brandingStore.setPreviewColors(null))
 
 const brandPresets = [
   { name: 'Emerald', primary: DEFAULT_BRAND_PRIMARY, secondary: DEFAULT_BRAND_SECONDARY },
@@ -1332,16 +1333,15 @@ const loadBranding = async () => {
       primary_color: brandingStore.primary_color,
       secondary_color: brandingStore.secondary_color
     }
+    // Keep an unsaved color pick if the user tapped one while this was loading
+    const preview = brandingStore.previewColors
     branding.value = {
       company_name: data.company_name || '',
       logo_url: data.logo_url || '',
-      primary_color: data.primary_color || '#10b981',
-      secondary_color: data.secondary_color || '#34d399'
+      primary_color: preview?.primary_color || data.primary_color || DEFAULT_BRAND_PRIMARY,
+      secondary_color: preview?.secondary_color || data.secondary_color || DEFAULT_BRAND_SECONDARY
     }
-    applyBrandTheme({
-      primary_color: branding.value.primary_color,
-      secondary_color: branding.value.secondary_color,
-    })
+    brandingStore.syncTheme()
   } catch (e: any) {
     brandingError.value = e.message || 'Failed to load branding'
   } finally {
@@ -1422,6 +1422,7 @@ const saveBranding = async () => {
 
     // Use the shared branding store update so global state (Header, etc.) updates immediately
     await brandingStore.updateBranding(body)
+    brandingStore.setPreviewColors(null)
 
     // Refresh local edit state from store
     await loadBranding()

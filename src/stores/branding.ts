@@ -19,12 +19,24 @@ export const useBrandingStore = defineStore('branding', () => {
   const loading = ref(false)
   const error = ref('')
 
+  /** Unsaved color preview from Settings; while set it wins over saved colors. */
+  const previewColors = ref<{ primary_color: string; secondary_color: string } | null>(null)
+
   const syncTheme = () => {
+    if (previewColors.value) {
+      applyBrandTheme(previewColors.value)
+      return
+    }
     applyBrandTheme({
       primary_color: primary_color.value,
       secondary_color: secondary_color.value,
       brand_color: brand_color.value,
     })
+  }
+
+  const setPreviewColors = (colors: { primary_color: string; secondary_color: string } | null) => {
+    previewColors.value = colors
+    syncTheme()
   }
 
   // Fetch branding info
@@ -110,5 +122,7 @@ export const useBrandingStore = defineStore('branding', () => {
     fetchBranding,
     updateBranding,
     syncTheme,
+    previewColors,
+    setPreviewColors,
   }
 })
