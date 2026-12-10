@@ -6,7 +6,7 @@
         <div class="flex items-center justify-between h-16">
           <div class="flex items-center space-x-3">
             <AppLogo :size="40" />
-            <span class="text-xl font-bold text-gradient">TapeOutOps</span>
+            <AppWordmark on-dark class="text-xl" />
           </div>
 
           <div class="hidden md:flex items-center space-x-8">
@@ -45,7 +45,7 @@
         </div>
 
         <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold mb-6">
-          <span class="text-gradient">TapeOutOps</span>
+          <AppWordmark on-dark class="font-bold" />
           <br />
           <span class="text-white">Workflow Infrastructure</span>
         </h1>
@@ -669,7 +669,7 @@
           <div>
             <div class="flex items-center space-x-3 mb-4">
               <AppLogo :size="40" />
-              <span class="text-xl font-bold text-gradient">TapeOutOps</span>
+              <AppWordmark on-dark class="text-xl" />
             </div>
             <p class="text-gray-400 text-sm">
               Enterprise tapeout workflow infrastructure for semiconductor teams.
@@ -716,6 +716,7 @@
 </template>
 
 <script setup lang="ts">
+import AppWordmark from '@/components/Brand/AppWordmark.vue'
 import AppLogo from '@/components/Brand/AppLogo.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'

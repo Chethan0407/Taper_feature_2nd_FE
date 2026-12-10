@@ -6,7 +6,7 @@
         <div class="flex items-center justify-between h-16">
           <div class="flex items-center space-x-3">
             <AppLogo :size="40" />
-            <span class="text-xl font-bold text-gradient">TapeOutOps</span>
+            <AppWordmark on-dark class="text-xl" />
           </div>
           <div class="flex items-center space-x-4">
             <router-link to="/" class="px-4 py-2 text-sm font-medium text-gray-300 hover:text-white transition-colors">
@@ -241,7 +241,7 @@
           <div>
             <div class="flex items-center space-x-3 mb-4">
               <AppLogo :size="40" />
-              <span class="text-xl font-bold text-gradient">TapeOutOps</span>
+              <AppWordmark on-dark class="text-xl" />
             </div>
             <p class="text-gray-400 text-sm">
               Streamlining semiconductor tapeout workflows with modern web technology.
@@ -284,6 +284,7 @@
 </template>
 
 <script setup lang="ts">
+import AppWordmark from '@/components/Brand/AppWordmark.vue'
 import AppLogo from '@/components/Brand/AppLogo.vue'
 // Documentation page - no auth required
 </script>

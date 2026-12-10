@@ -16,7 +16,7 @@
         <!-- Logo -->
         <div class="mb-8 text-center">
           <div class="mx-auto mb-4 flex justify-center drop-shadow-lg"><AppLogo :size="72" /></div>
-          <h1 class="font-display text-4xl font-extrabold text-gradient">TapeOutOps</h1>
+          <h1 class="text-4xl"><AppWordmark class="font-bold" /></h1>
           <p class="mt-2 text-sm font-medium tracking-wide text-gray-500 dark:text-gray-400">
             Semiconductor Tapeout Workflow Management
           </p>
@@ -595,6 +595,7 @@
 </template>
 
 <script setup lang="ts">
+import AppWordmark from '@/components/Brand/AppWordmark.vue'
 import AppLogo from '@/components/Brand/AppLogo.vue'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'

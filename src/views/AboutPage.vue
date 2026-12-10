@@ -7,7 +7,7 @@
           <!-- Logo -->
           <div class="flex items-center space-x-3">
             <AppLogo :size="40" class="cursor-pointer" @click="router.push('/')" />
-            <span class="text-xl font-bold text-gradient cursor-pointer" @click="router.push('/')">TapeOutOps</span>
+            <AppWordmark on-dark class="text-xl cursor-pointer" @click="router.push('/')" />
           </div>
 
           <!-- Navigation Links -->
@@ -40,7 +40,7 @@
     <section class="pt-32 pb-16 px-4 sm:px-6 lg:px-8">
       <div class="max-w-4xl mx-auto text-center">
         <h1 class="text-5xl md:text-6xl font-bold text-white mb-6">
-          About <span class="text-gradient">TapeOutOps</span>
+          About <AppWordmark on-dark />
         </h1>
         <p class="text-xl text-gray-400 max-w-2xl mx-auto">
           Gated tapeout operations for semiconductor teams—isolation and audit trails for foundry NDAs
@@ -221,7 +221,7 @@
           <div>
             <div class="flex items-center space-x-3 mb-4">
               <AppLogo :size="40" />
-              <span class="text-xl font-bold text-gradient">TapeOutOps</span>
+              <AppWordmark on-dark class="text-xl" />
             </div>
             <p class="text-gray-400 text-sm">
               Streamlining semiconductor tapeout workflows with modern web technology.
@@ -265,6 +265,7 @@
 </template>
 
 <script setup lang="ts">
+import AppWordmark from '@/components/Brand/AppWordmark.vue'
 import AppLogo from '@/components/Brand/AppLogo.vue'
 import { useRouter } from 'vue-router'
 
