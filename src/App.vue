@@ -1,7 +1,7 @@
 <template>
   <!-- Root: do not reuse id="app" (mount target in index.html) — duplicate IDs break layout/DOM APIs -->
-  <div class="app-root min-h-screen bg-[#e8eef4] text-slate-900 dark:bg-dark-950 dark:text-gray-100">
-    <div v-if="error" class="flex min-h-screen items-center justify-center bg-[#e8eef4] p-4 text-slate-900 dark:bg-dark-950 dark:text-gray-100">
+  <div class="app-root min-h-screen bg-[#f4f6fb] text-slate-900 dark:bg-dark-950 dark:text-gray-100">
+    <div v-if="error" class="flex min-h-screen items-center justify-center bg-[#f4f6fb] p-4 text-slate-900 dark:bg-dark-950 dark:text-gray-100">
       <div class="max-w-2xl text-center">
         <div class="mb-4 text-2xl text-red-600 dark:text-red-500">Application Error</div>
         <div class="mb-4 text-sm text-gray-600 dark:text-gray-400">{{ error }}</div>

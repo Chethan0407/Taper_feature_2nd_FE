@@ -96,7 +96,7 @@
               <button @click="closeVendorPreview" class="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-lg text-2xl font-bold text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-dark-800 dark:hover:text-white dark:hover:ring-1 dark:hover:ring-neon-blue/30">
                 &times;
               </button>
-              <h2 class="mb-8 bg-gradient-to-r from-neon-blue via-neon-purple to-neon-blue bg-clip-text text-3xl font-bold text-transparent animate-gradient">
+              <h2 class="mb-8 text-2xl font-semibold text-gray-900 dark:text-white">
                 Vendor Preview
               </h2>
               <div v-if="previewLoading" class="py-8 text-center text-gray-600 dark:text-gray-300">
@@ -112,7 +112,7 @@
               <div v-else-if="selectedVendorPreview" class="space-y-5">
                 <!-- Vendor Basic Info -->
                 <div class="relative flex items-center space-x-4 border-b border-gray-200 pb-5 dark:border-dark-700/50">
-                  <div class="flex h-14 w-14 flex-shrink-0 animate-pulse-slow items-center justify-center rounded-xl bg-gradient-to-br from-neon-blue via-neon-purple to-neon-blue shadow-lg ring-2 ring-neon-blue/30">
+                  <div class="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-neon-blue to-neon-purple">
                     <span class="text-2xl font-bold text-white drop-shadow-lg">{{ selectedVendorPreview.name?.charAt(0) || 'V' }}</span>
                   </div>
                   <div class="min-w-0 flex-1">
@@ -281,13 +281,13 @@
 
                 <!-- Actions -->
                 <div class="flex justify-end gap-3 border-t border-gray-200 pt-5 dark:border-dark-700/50">
-                  <button @click="closeVendorPreview" class="btn-secondary rounded-lg px-6 py-3 font-medium transition-all hover:scale-105">
+                  <button @click="closeVendorPreview" class="btn-secondary rounded-lg px-6 py-3 font-medium transition-colors">
                     Close
                   </button>
-                  <button @click="handleEdit(selectedVendorPreview)" class="btn-primary rounded-lg px-8 py-3 font-semibold transition-transform hover:scale-[1.02]">
+                  <button @click="handleEdit(selectedVendorPreview)" class="btn-primary rounded-lg px-8 py-3 font-semibold">
                     Edit Vendor
                   </button>
-                  <button @click="confirmDelete(selectedVendorPreview)" class="px-6 py-3 rounded-lg font-medium bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500/20 hover:text-red-300 hover:border-red-500/50 transition-all hover:scale-105">
+                  <button @click="confirmDelete(selectedVendorPreview)" class="px-6 py-3 rounded-lg font-medium bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500/20 hover:text-red-300 hover:border-red-500/50 transition-colors">
                     Delete
                   </button>
                 </div>

@@ -618,8 +618,8 @@ const savingNotifications = ref(false)
 const branding = ref({
   company_name: '',
   logo_url: '',
-  primary_color: '#0f766e',
-  secondary_color: '#d97706'
+  primary_color: '#10b981',
+  secondary_color: '#34d399'
 })
 const brandingLoading = ref(false)
 const brandingError = ref('')
@@ -1224,8 +1224,8 @@ const loadBranding = async () => {
     branding.value = {
       company_name: data.company_name || '',
       logo_url: data.logo_url || '',
-      primary_color: data.primary_color || '#0f766e',
-      secondary_color: data.secondary_color || '#d97706'
+      primary_color: data.primary_color || '#10b981',
+      secondary_color: data.secondary_color || '#34d399'
     }
     applyBrandTheme({
       primary_color: branding.value.primary_color,

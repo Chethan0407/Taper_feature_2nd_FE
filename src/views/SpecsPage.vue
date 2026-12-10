@@ -14,7 +14,7 @@
           </div>
           <div class="flex items-center gap-3">
             <button
-              class="btn-primary px-6 py-3 text-base font-semibold focus:outline-none focus:ring-2 focus:ring-neon-blue/40 focus:ring-offset-2 focus:ring-offset-transparent"
+              class="btn-primary"
               @click="showCreateModal = true"
             >
               + Create Spec

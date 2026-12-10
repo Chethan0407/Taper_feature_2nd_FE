@@ -11,7 +11,7 @@
         <div class="mb-8 page-enter">
           <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p class="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-teal-700/80 dark:text-teal-300/80">Quality automation</p>
+              <p class="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-neon-blue/80">Quality automation</p>
               <h1 class="page-title-gradient mb-1">SpecLint Engine</h1>
               <p class="page-subtitle">Define rules, pick a spec, run validation — one clear flow</p>
             </div>
@@ -27,7 +27,7 @@
         <!-- Workflow workspace (structure change: not two identical blue cards) -->
         <section class="module-panel mb-10 overflow-hidden page-enter">
           <div class="flex flex-wrap items-center gap-2 border-b border-gray-200 px-5 py-3 dark:border-dark-700">
-            <span class="rounded-full bg-teal-600/15 px-2.5 py-1 text-[11px] font-semibold text-teal-700 dark:text-teal-300">1 · Rules</span>
+            <span class="rounded-full bg-primary-500/15 px-2.5 py-1 text-[11px] font-semibold text-neon-blue">1 · Rules</span>
             <span class="text-gray-400">→</span>
             <span class="rounded-full bg-amber-500/15 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:text-amber-300">2 · Spec</span>
             <span class="text-gray-400">→</span>
@@ -100,7 +100,7 @@
                 <div v-if="lintError" class="text-red-500 mb-2 p-2 rounded bg-red-100 dark:bg-red-900/30 text-sm font-medium">{{ lintError }}</div>
                 
                 <!-- Linking Status -->
-                <div v-if="linkingToProject" class="text-teal-700 mb-2 p-2 rounded bg-teal-100 dark:bg-teal-900/30 dark:text-teal-200 text-sm font-medium flex items-center gap-2">
+                <div v-if="linkingToProject" class="text-neon-blue mb-2 p-2 rounded bg-primary-500/10 text-sm font-medium flex items-center gap-2">
                   <svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -158,7 +158,7 @@
                     <!-- Auto-navigate countdown -->
                     <div v-if="autoNavigateCountdown !== null && autoNavigateCountdown > 0" class="text-center text-xs text-gray-500 dark:text-gray-400">
                       Auto-navigating in {{ autoNavigateCountdown }}s... 
-                      <button @click="cancelAutoNavigate" class="text-teal-600 hover:underline dark:text-teal-300">Cancel</button>
+                      <button @click="cancelAutoNavigate" class="text-neon-blue hover:underline">Cancel</button>
                     </div>
                   </div>
                 </div>
@@ -210,7 +210,7 @@
                     <div class="text-xs text-gray-500 dark:text-gray-400">Warnings</div>
                   </div>
                   <div class="text-center">
-                    <div class="text-2xl font-bold text-teal-600">{{ new Set(filteredAndSortedResults.map(r => r.ruleType)).size }}</div>
+                    <div class="text-2xl font-bold text-neon-blue">{{ new Set(filteredAndSortedResults.map(r => r.ruleType)).size }}</div>
                     <div class="text-xs text-gray-500 dark:text-gray-400">Rule Types</div>
                   </div>
                 </div>

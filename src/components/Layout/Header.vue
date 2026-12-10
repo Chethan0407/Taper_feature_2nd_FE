@@ -1,6 +1,6 @@
 <template>
-  <header class="sticky top-0 z-20 border-b border-slate-300/70 bg-[#f7fafc]/90 px-4 py-3 shadow-sm backdrop-blur-xl dark:border-dark-700/80 dark:bg-dark-900/80 dark:shadow-none lg:px-6 lg:py-4">
-    <div class="flex items-center justify-between">
+  <header class="sticky top-0 z-20 flex h-16 items-center border-b border-slate-300/70 bg-[#f7fafc]/90 px-4 backdrop-blur-xl dark:border-dark-700/80 dark:bg-dark-900/80 lg:px-6">
+    <div class="flex w-full items-center justify-between">
       <!-- Mobile menu toggle -->
       <button
         type="button"
@@ -13,16 +13,16 @@
         </svg>
       </button>
       <!-- Branding Logo and Name -->
-      <div class="mr-4 flex min-w-0 items-center lg:mr-8">
+      <div class="mr-4 flex min-w-0 items-center lg:hidden">
         <img
           v-if="branding.logo_url"
           :src="branding.logo_src"
           alt="Logo"
-          class="mr-4 box-border h-10 w-10 shrink-0 rounded-lg border border-gray-200 bg-white object-contain p-1.5 dark:border-dark-600 dark:bg-dark-800"
+          class="mr-3 box-border h-8 w-8 shrink-0 rounded-lg border border-gray-200 bg-white object-contain p-1.5 dark:border-dark-600 dark:bg-dark-800"
           width="40"
           height="40"
         />
-        <span class="truncate text-lg font-bold tracking-wide text-gray-900 dark:text-white lg:text-xl">{{ branding.company_name }}</span>
+        <span class="truncate text-base font-semibold text-gray-900 dark:text-white">{{ branding.company_name }}</span>
       </div>
       <!-- Left side - Search -->
       <div class="hidden max-w-lg flex-1 md:block">
@@ -35,7 +35,7 @@
           <input
             v-model="searchQuery"
             type="text"
-            class="input-field w-full pl-10 pr-4"
+            class="input-field w-full py-2 pl-10 pr-4 text-sm"
             placeholder="Search companies by name..."
             @focus="showDropdown = !!(searchResults?.length)"
             @blur="handleSearchBlur"
@@ -104,12 +104,12 @@
           />
           <div
             v-else
-            class="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-gradient-to-br from-neon-blue to-neon-purple text-xs font-semibold text-white dark:border-dark-600"
+            class="flex h-8 w-8 items-center justify-center rounded-full bg-primary-500/20 text-xs font-semibold text-primary-600 dark:bg-primary-500/25 dark:text-primary-400"
             aria-hidden="true"
           >
             {{ profileInitials }}
           </div>
-          <span class="text-base font-semibold text-gray-900 dark:text-white">
+          <span class="hidden text-sm font-medium text-gray-900 dark:text-gray-100 sm:inline">
             {{ userProfile?.full_name || authStore.user?.name || 'User' }}
           </span>
           <svg 

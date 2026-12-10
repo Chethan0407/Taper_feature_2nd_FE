@@ -7,43 +7,43 @@
  * Channels are space-separated so Tailwind opacity modifiers work (bg-neon-blue/70).
  */
 :root {
-  /* Teal + amber — less “blue/black neon”, still works with branding overrides */
-  --brand-primary: #0f766e;
-  --brand-secondary: #d97706;
-  --brand-primary-rgb: 15 118 110;
-  --brand-secondary-rgb: 217 119 6;
-  --brand-primary-hover-rgb: 13 94 88;
-  --primary-color: #0f766e;
-  --secondary-color: #d97706;
+  /* Indigo + sky: clean on both light and dark; company branding overrides these */
+  --brand-primary: #10b981;
+  --brand-secondary: #34d399;
+  --brand-primary-rgb: 16 185 129;
+  --brand-secondary-rgb: 52 211 153;
+  --brand-primary-hover-rgb: 13 152 106;
+  --primary-color: #10b981;
+  --secondary-color: #34d399;
 }
 
 @layer base {
   /* html must match theme — overscroll/rubber-band shows html, not just body */
   html {
     font-family: 'Inter', system-ui, sans-serif;
-    background-color: #e8eef4;
+    background-color: #f4f6fb;
     @apply dark:bg-dark-950;
     color-scheme: light;
   }
 
   html.dark {
     color-scheme: dark;
-    background-color: #0b1120;
+    background-color: #111214;
   }
   
   body {
     @apply min-h-screen text-slate-900 antialiased dark:bg-dark-950 dark:text-gray-100;
-    background-color: #e8eef4;
+    background-color: #f4f6fb;
   }
 
   #app {
     @apply min-h-screen dark:bg-dark-950;
-    background-color: #e8eef4;
+    background-color: #f4f6fb;
   }
 
   html.dark body,
   html.dark #app {
-    background-color: #0b1120;
+    background-color: #111214;
   }
 }
 
@@ -59,27 +59,34 @@
   
   /* Solid brand color — a primary→secondary gradient read as muddy on dark UI */
   .btn-primary {
-    @apply relative inline-flex items-center justify-center overflow-hidden whitespace-nowrap rounded-xl px-4 py-2 font-semibold text-white transition-all duration-200;
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition-colors duration-150;
+    color: #022c22;
     background-color: rgb(var(--brand-primary-rgb) / 1);
     box-shadow: 0 2px 8px rgb(var(--brand-primary-rgb) / 0.18);
   }
 
   .btn-primary:hover {
-    filter: brightness(1.1);
+    background-color: rgb(var(--brand-primary-hover-rgb) / 1);
     box-shadow: 0 4px 12px rgb(var(--brand-primary-rgb) / 0.25);
-    transform: translateY(-1px);
   }
 
-  .btn-primary:active {
-    transform: translateY(0);
+  .btn-primary:disabled {
+    @apply cursor-not-allowed opacity-50;
+    box-shadow: none;
+  }
+
+  .btn-primary:focus-visible,
+  .btn-secondary:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(var(--brand-primary-rgb) / 0.35);
   }
   
   .btn-secondary {
-    @apply rounded-xl border border-slate-300 bg-white px-4 py-2 font-medium text-slate-800 shadow-sm transition-all duration-200 hover:border-neon-blue/50 hover:bg-slate-50 hover:text-slate-950 dark:border-dark-600 dark:bg-dark-800/90 dark:text-gray-300 dark:hover:border-neon-blue/40 dark:hover:bg-dark-700 dark:hover:text-white;
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm border border-slate-300 bg-white px-4 py-2 font-medium text-slate-800 shadow-sm transition-colors duration-150 hover:border-slate-400 hover:bg-slate-50 hover:text-slate-950 dark:border-dark-600 dark:bg-dark-800/90 dark:text-gray-300 dark:hover:border-dark-500 dark:hover:bg-dark-700 dark:hover:text-white;
   }
   
   .input-field {
-    @apply rounded-xl border border-slate-300/90 bg-slate-50 px-3 py-2.5 text-slate-900 placeholder-slate-400 transition-all duration-200 focus:outline-none dark:border-dark-600 dark:bg-dark-800 dark:text-gray-100 dark:placeholder-gray-400;
+    @apply rounded-lg border border-slate-300/90 bg-slate-50 px-3 py-2.5 text-slate-900 placeholder-slate-400 transition-all duration-200 focus:outline-none dark:border-dark-600 dark:bg-dark-800 dark:text-gray-100 dark:placeholder-gray-400;
   }
 
   .input-field:focus {
@@ -89,7 +96,7 @@
   }
 
   html.dark .input-field:focus {
-    background-color: rgb(30 41 59 / 1);
+    background-color: rgb(31 32 36 / 1);
   }
   
   .card {
@@ -111,29 +118,27 @@
 
   .page-title {
     font-family: Outfit, Inter, system-ui, sans-serif;
-    @apply text-3xl font-bold tracking-tight text-slate-900 md:text-4xl dark:text-white;
+    @apply text-2xl font-semibold tracking-tight text-slate-900 md:text-[28px] md:leading-9 dark:text-white;
   }
 
   .page-title-gradient {
     font-family: Outfit, Inter, system-ui, sans-serif;
-    @apply text-3xl font-bold tracking-tight text-slate-900 md:text-4xl dark:text-white;
+    @apply text-2xl font-semibold tracking-tight text-slate-900 md:text-[28px] md:leading-9 dark:text-white;
     background-image: none;
     -webkit-text-fill-color: currentColor;
     animation: none;
   }
 
   .page-subtitle {
-    @apply mt-1 text-base text-slate-600 dark:text-gray-400 md:text-lg;
+    @apply mt-1 text-sm text-slate-600 dark:text-gray-400 md:text-[15px];
   }
 
   .stat-tile {
-    @apply relative overflow-hidden rounded-2xl border border-slate-300/80 bg-white p-5 text-center shadow-md backdrop-blur transition-all duration-300 ease-out dark:border-dark-700 dark:bg-dark-900/85;
+    @apply relative overflow-hidden rounded-2xl border border-slate-300/80 bg-white p-5 text-center shadow-sm transition-colors duration-200 dark:border-dark-700 dark:bg-dark-900;
   }
 
   .stat-tile:hover {
-    transform: translateY(-3px);
     border-color: rgb(148 163 184 / 0.35);
-    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
   }
 
   .module-panel {
@@ -239,7 +244,7 @@
 
   /* Shell backgrounds — crisp, not foggy neon wash */
   .app-page {
-    background-color: #e8eef4;
+    background-color: #f4f6fb;
     background-image:
       radial-gradient(ellipse 90% 50% at 0% 0%, rgb(var(--brand-primary-rgb) / 0.08), transparent 50%),
       radial-gradient(ellipse 70% 40% at 100% 0%, rgb(var(--brand-secondary-rgb) / 0.07), transparent 45%),
@@ -248,44 +253,34 @@
   }
 
   html.dark .app-page {
-    background-color: #0b1120;
+    background-color: #111214;
     background-image: none;
   }
 
   .live-card {
-    @apply transition-all duration-300 ease-out;
+    @apply transition-colors duration-200 ease-out;
   }
 
   .live-card:hover {
-    transform: translateY(-3px);
-    box-shadow:
-      0 12px 28px rgb(var(--brand-primary-rgb) / 0.12),
-      0 4px 12px rgba(15, 23, 42, 0.06);
     border-color: rgb(var(--brand-primary-rgb) / 0.35);
   }
 
-  html.dark .live-card:hover {
-    box-shadow:
-      0 12px 32px rgb(var(--brand-primary-rgb) / 0.18),
-      0 0 0 1px rgb(var(--brand-primary-rgb) / 0.15);
-  }
-
   .page-enter > * {
-    animation: page-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: page-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .page-enter > *:nth-child(1) { animation-delay: 0.04s; }
-  .page-enter > *:nth-child(2) { animation-delay: 0.1s; }
-  .page-enter > *:nth-child(3) { animation-delay: 0.16s; }
-  .page-enter > *:nth-child(4) { animation-delay: 0.22s; }
-  .page-enter > *:nth-child(5) { animation-delay: 0.28s; }
-  .page-enter > *:nth-child(6) { animation-delay: 0.34s; }
+  .page-enter > *:nth-child(2) { animation-delay: 0.07s; }
+  .page-enter > *:nth-child(3) { animation-delay: 0.1s; }
+  .page-enter > *:nth-child(4) { animation-delay: 0.13s; }
+  .page-enter > *:nth-child(5) { animation-delay: 0.16s; }
+  .page-enter > *:nth-child(6) { animation-delay: 0.19s; }
 }
 
 @keyframes page-rise {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;

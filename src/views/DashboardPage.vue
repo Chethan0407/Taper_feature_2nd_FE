@@ -32,10 +32,10 @@
             This is your entry point; live counts live on Stats.
           </p>
           <div class="mt-6 flex flex-wrap gap-3">
-            <button type="button" class="btn-primary px-6 py-3 text-base" @click="router.push('/projects')">
+            <button type="button" class="btn-primary" @click="router.push('/projects')">
               Open Projects
             </button>
-            <button type="button" class="btn-secondary px-6 py-3 text-base" @click="router.push('/stats')">
+            <button type="button" class="btn-secondary" @click="router.push('/stats')">
               View Stats
             </button>
           </div>
@@ -52,7 +52,7 @@
           >
             <div class="settings-card-body">
               <div
-                class="mb-3 flex h-11 w-11 items-center justify-center rounded-xl text-white"
+                class="mb-3 flex h-11 w-11 items-center justify-center rounded-xl"
                 :class="card.iconBg"
               >
                 <component :is="card.icon" class="h-5 w-5" />
@@ -107,8 +107,8 @@ const entryCards = [
     desc: 'Create and open tapeout programs with foundry / node / PDK profile.',
     to: '/projects',
     cta: 'Browse projects',
-    ctaClass: 'text-sky-300',
-    iconBg: 'bg-gradient-to-br from-sky-500 to-blue-600',
+    ctaClass: 'text-neon-blue',
+    iconBg: 'bg-primary-500/15 text-neon-blue ring-1 ring-primary-500/25',
     icon: iconPath('M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z'),
   },
   {
@@ -116,8 +116,8 @@ const entryCards = [
     desc: 'Freeze design, upload signoff reports, track waivers and packages.',
     to: '/projects',
     cta: 'Open a project',
-    ctaClass: 'text-emerald-300',
-    iconBg: 'bg-gradient-to-br from-emerald-500 to-teal-600',
+    ctaClass: 'text-neon-blue',
+    iconBg: 'bg-primary-500/15 text-neon-blue ring-1 ring-primary-500/25',
     icon: iconPath('M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'),
   },
   {
@@ -125,8 +125,8 @@ const entryCards = [
     desc: 'Validate specification documents for completeness and consistency.',
     to: '/speclint',
     cta: 'Run SpecLint',
-    ctaClass: 'text-violet-300',
-    iconBg: 'bg-gradient-to-br from-violet-500 to-fuchsia-600',
+    ctaClass: 'text-neon-blue',
+    iconBg: 'bg-primary-500/15 text-neon-blue ring-1 ring-primary-500/25',
     icon: iconPath('M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'),
   },
   {
@@ -134,8 +134,8 @@ const entryCards = [
     desc: 'Use TOR templates and active approval workflows.',
     to: '/checklists',
     cta: 'Open checklists',
-    ctaClass: 'text-amber-300',
-    iconBg: 'bg-gradient-to-br from-amber-500 to-orange-600',
+    ctaClass: 'text-neon-blue',
+    iconBg: 'bg-primary-500/15 text-neon-blue ring-1 ring-primary-500/25',
     icon: iconPath('M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'),
   },
   {
@@ -143,8 +143,8 @@ const entryCards = [
     desc: 'Review and filter the specification pipeline.',
     to: '/specs',
     cta: 'Browse specs',
-    ctaClass: 'text-cyan-300',
-    iconBg: 'bg-gradient-to-br from-cyan-500 to-sky-600',
+    ctaClass: 'text-neon-blue',
+    iconBg: 'bg-primary-500/15 text-neon-blue ring-1 ring-primary-500/25',
     icon: iconPath('M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'),
   },
   {
@@ -152,8 +152,8 @@ const entryCards = [
     desc: 'Live Approved / Pending / Quality metrics and filtered spec matches.',
     to: '/stats',
     cta: 'Open stats',
-    ctaClass: 'text-fuchsia-300',
-    iconBg: 'bg-gradient-to-br from-fuchsia-500 to-pink-600',
+    ctaClass: 'text-neon-blue',
+    iconBg: 'bg-primary-500/15 text-neon-blue ring-1 ring-primary-500/25',
     icon: iconPath('M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'),
   },
 ]
