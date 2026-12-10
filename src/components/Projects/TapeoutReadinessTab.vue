@@ -536,7 +536,8 @@ function summaryBoxClass(verdict?: string) {
 async function downloadPdf() {
   pdfBusy.value = true
   try {
-    await downloadSignoffReport(props.projectId, props.projectName || `project_${props.projectId}`)
+    const savedTo = await downloadSignoffReport(props.projectId, props.projectName || `project_${props.projectId}`)
+    if (savedTo) flash(`Sign-off PDF saved to ${savedTo.replace(/^.*\/(Downloads\/)/, '$1')}`)
   } catch (e: any) {
     flash(e?.message || 'Could not build the sign-off PDF', true)
   } finally {
