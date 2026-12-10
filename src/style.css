@@ -7,7 +7,7 @@
  * Channels are space-separated so Tailwind opacity modifiers work (bg-neon-blue/70).
  */
 :root {
-  /* Blue on graphite: the one app theme (company colors are ignored) */
+  /* Default blue on graphite; a company's saved brand colors override these */
   --brand-primary: #3b96f7;
   --brand-secondary: #106fb7;
   --brand-primary-rgb: 59 150 247;
