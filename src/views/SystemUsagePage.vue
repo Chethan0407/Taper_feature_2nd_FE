@@ -152,9 +152,9 @@
                   </thead>
                   <tbody>
                     <tr v-for="c in (siteTraffic.today.countries || []).slice(0, 10)" :key="c.country" class="border-b border-dark-800">
-                      <td class="px-3 py-1.5 text-gray-200">{{ countryDisplayName(c.country) }}</td>
-                      <td class="px-3 py-1.5 text-gray-300">{{ c.requests }}</td>
-                      <td class="px-3 py-1.5 text-gray-300">{{ c.visits }}</td>
+                      <td class="px-3 py-1.5 text-slate-700 dark:text-gray-200">{{ countryDisplayName(c.country) }}</td>
+                      <td class="px-3 py-1.5 text-slate-700 dark:text-gray-300">{{ c.requests }}</td>
+                      <td class="px-3 py-1.5 text-slate-700 dark:text-gray-300">{{ c.visits }}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -172,8 +172,8 @@
                       <td colspan="2" class="px-3 py-3 text-gray-400">No UI page paths in sample</td>
                     </tr>
                     <tr v-for="p in (siteTraffic.today.pages || []).slice(0, 10)" :key="p.path" class="border-b border-dark-800">
-                      <td class="px-3 py-1.5 font-mono text-xs text-gray-200">{{ p.path }}</td>
-                      <td class="px-3 py-1.5 text-gray-300">{{ p.requests }}</td>
+                      <td class="px-3 py-1.5 font-mono text-xs text-slate-700 dark:text-gray-200">{{ p.path }}</td>
+                      <td class="px-3 py-1.5 text-slate-700 dark:text-gray-300">{{ p.requests }}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -188,8 +188,8 @@
                   </thead>
                   <tbody>
                     <tr v-for="d in (siteTraffic.today.devices || [])" :key="d.device" class="border-b border-dark-800">
-                      <td class="px-3 py-1.5 text-gray-200">{{ d.device }}</td>
-                      <td class="px-3 py-1.5 text-gray-300">{{ d.requests }}</td>
+                      <td class="px-3 py-1.5 text-slate-700 dark:text-gray-200">{{ d.device }}</td>
+                      <td class="px-3 py-1.5 text-slate-700 dark:text-gray-300">{{ d.requests }}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -204,8 +204,8 @@
                   </thead>
                   <tbody>
                     <tr v-for="b in (siteTraffic.today.browsers || []).slice(0, 10)" :key="b.browser" class="border-b border-dark-800">
-                      <td class="px-3 py-1.5 text-gray-200">{{ b.browser }}</td>
-                      <td class="px-3 py-1.5 text-gray-300">{{ b.requests }}</td>
+                      <td class="px-3 py-1.5 text-slate-700 dark:text-gray-200">{{ b.browser }}</td>
+                      <td class="px-3 py-1.5 text-slate-700 dark:text-gray-300">{{ b.requests }}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -222,7 +222,7 @@
                 </thead>
                 <tbody>
                   <tr v-for="a in siteTraffic.today.apis.slice(0, 8)" :key="a.path" class="border-b border-dark-800">
-                    <td class="px-3 py-1.5 font-mono text-xs text-gray-300">{{ a.path }}</td>
+                    <td class="px-3 py-1.5 font-mono text-xs text-slate-700 dark:text-gray-300">{{ a.path }}</td>
                     <td class="px-3 py-1.5 text-gray-400">{{ a.requests }}</td>
                   </tr>
                 </tbody>

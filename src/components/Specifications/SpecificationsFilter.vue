@@ -1,7 +1,7 @@
 <template>
-  <div class="bg-dark-800 border border-dark-700 rounded-xl p-6 mb-6">
+  <div class="bg-white dark:bg-dark-800 border border-slate-200 dark:border-dark-700 rounded-xl p-6 mb-6">
     <div class="flex items-center justify-between mb-4">
-      <h3 class="text-lg font-semibold text-white cursor-pointer select-none" @click="showFilters = !showFilters">
+      <h3 class="text-lg font-semibold text-slate-900 dark:text-white cursor-pointer select-none" @click="showFilters = !showFilters">
         Filters
         <span v-if="showFilters">▲</span>
         <span v-else>▼</span>
@@ -15,7 +15,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           <!-- Platform Filter -->
           <div>
-            <label class="block text-sm font-medium text-gray-300 mb-2">Platform</label>
+            <label class="block text-sm font-medium text-slate-700 dark:text-gray-300 mb-2">Platform</label>
             <select
               v-model="localFilters.platform"
               @change="handleFilterChange"
@@ -30,7 +30,7 @@
 
           <!-- EDA Tool Filter -->
           <div>
-            <label class="block text-sm font-medium text-gray-300 mb-2">EDA Tool</label>
+            <label class="block text-sm font-medium text-slate-700 dark:text-gray-300 mb-2">EDA Tool</label>
             <select
               v-model="localFilters.eda_tool"
               @change="handleFilterChange"
@@ -45,7 +45,7 @@
 
           <!-- Type Filter -->
           <div>
-            <label class="block text-sm font-medium text-gray-300 mb-2">Type</label>
+            <label class="block text-sm font-medium text-slate-700 dark:text-gray-300 mb-2">Type</label>
             <select
               v-model="localFilters.type"
               @change="handleFilterChange"
@@ -60,7 +60,7 @@
 
           <!-- Status Filter -->
           <div>
-            <label class="block text-sm font-medium text-gray-300 mb-2">Status</label>
+            <label class="block text-sm font-medium text-slate-700 dark:text-gray-300 mb-2">Status</label>
             <select
               v-model="localFilters.status"
               @change="handleFilterChange"
@@ -75,7 +75,7 @@
 
           <!-- Assigned To Filter -->
           <div>
-            <label class="block text-sm font-medium text-gray-300 mb-2">Assigned To</label>
+            <label class="block text-sm font-medium text-slate-700 dark:text-gray-300 mb-2">Assigned To</label>
             <select
               v-model="localFilters.assigned_to"
               @change="handleFilterChange"
@@ -90,7 +90,7 @@
 
           <!-- Uploaded By Filter -->
           <div>
-            <label class="block text-sm font-medium text-gray-300 mb-2">Uploaded By</label>
+            <label class="block text-sm font-medium text-slate-700 dark:text-gray-300 mb-2">Uploaded By</label>
             <select
               v-model="localFilters.uploaded_by"
               @change="handleFilterChange"
@@ -105,7 +105,7 @@
 
           <!-- File Type Filter -->
           <div>
-            <label class="block text-sm font-medium text-gray-300 mb-2">File Type</label>
+            <label class="block text-sm font-medium text-slate-700 dark:text-gray-300 mb-2">File Type</label>
             <select
               v-model="localFilters.file_type"
               @change="handleFilterChange"
@@ -120,7 +120,7 @@
 
           <!-- Date Range Filter -->
           <div>
-            <label class="block text-sm font-medium text-gray-300 mb-2">Date From</label>
+            <label class="block text-sm font-medium text-slate-700 dark:text-gray-300 mb-2">Date From</label>
             <input
               type="date"
               v-model="localFilters.date_from"
@@ -130,7 +130,7 @@
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-300 mb-2">Date To</label>
+            <label class="block text-sm font-medium text-slate-700 dark:text-gray-300 mb-2">Date To</label>
             <input
               type="date"
               v-model="localFilters.date_to"
@@ -141,10 +141,10 @@
         </div>
 
         <!-- Sort Options -->
-        <div class="mt-4 pt-4 border-t border-dark-700">
+        <div class="mt-4 pt-4 border-t border-slate-200 dark:border-dark-700">
           <div class="flex items-center gap-4">
             <div class="flex-1">
-              <label class="block text-sm font-medium text-gray-300 mb-2">Sort By</label>
+              <label class="block text-sm font-medium text-slate-700 dark:text-gray-300 mb-2">Sort By</label>
               <select
                 v-model="localFilters.sort_by"
                 @change="handleFilterChange"
@@ -156,7 +156,7 @@
               </select>
             </div>
             <div class="flex-1">
-              <label class="block text-sm font-medium text-gray-300 mb-2">Sort Order</label>
+              <label class="block text-sm font-medium text-slate-700 dark:text-gray-300 mb-2">Sort Order</label>
               <select
                 v-model="localFilters.sort_order"
                 @change="handleFilterChange"
@@ -170,7 +170,7 @@
         </div>
 
         <!-- Active Filters Summary -->
-        <div v-if="hasActiveFilters" class="mt-4 pt-4 border-t border-dark-700">
+        <div v-if="hasActiveFilters" class="mt-4 pt-4 border-t border-slate-200 dark:border-dark-700">
           <div class="flex flex-wrap gap-2">
             <span class="text-sm text-gray-400">Active filters:</span>
             <span

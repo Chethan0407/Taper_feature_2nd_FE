@@ -1,6 +1,6 @@
 <template>
   <div 
-    class="card bg-dark-900/30 backdrop-blur-sm border border-dark-600/50 rounded-2xl p-6 shadow-lg hover:shadow-2xl hover:border-neon-blue/30 transition-all duration-300 cursor-pointer group relative"
+    class="card bg-slate-50 dark:bg-dark-900/30 backdrop-blur-sm border border-slate-200 dark:border-dark-600/50 rounded-2xl p-6 shadow-lg hover:shadow-2xl hover:border-neon-blue/30 transition-all duration-300 cursor-pointer group relative"
     @click="handleCardClick"
   >
     <!-- Header with Icon and Status -->
@@ -16,7 +16,7 @@
     </div>
     
     <!-- Project Name -->
-    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-neon-blue transition-colors duration-300">
+    <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-neon-blue transition-colors duration-300">
       {{ project.name }}
     </h3>
     
@@ -29,7 +29,7 @@
     <div class="flex items-center space-x-2 mb-4">
       <span v-if="project.platform" class="text-neon-blue font-medium">{{ project.platform }}</span>
       <span v-if="project.platform && project.edaTool" class="text-gray-500">•</span>
-      <span v-if="project.edaTool" class="text-gray-300">{{ project.edaTool }}</span>
+      <span v-if="project.edaTool" class="text-slate-700 dark:text-gray-300">{{ project.edaTool }}</span>
     </div>
     
     <!-- Type Badge -->

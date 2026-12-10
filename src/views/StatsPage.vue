@@ -98,10 +98,10 @@
             v-for="link in quickLinks"
             :key="link.to"
             :to="link.to"
-            class="group rounded-2xl border border-slate-700 bg-dark-900/80 px-4 py-3 transition hover:border-transparent"
+            class="group rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-dark-900/80 px-4 py-3 transition hover:border-transparent"
             :class="link.hover"
           >
-            <p class="text-sm font-semibold text-white" :class="link.text">{{ link.label }}</p>
+            <p class="text-sm font-semibold text-slate-900 dark:text-white" :class="link.text">{{ link.label }}</p>
             <p class="mt-0.5 text-xs text-slate-400">{{ link.hint }}</p>
           </router-link>
         </section>
@@ -111,7 +111,7 @@
           <div class="settings-card-body !gap-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 class="text-base font-semibold text-white">Browse specs</h2>
+                <h2 class="text-base font-semibold text-slate-900 dark:text-white">Browse specs</h2>
                 <p class="text-sm text-slate-400">
                   Showing
                   <span class="font-medium text-slate-200">{{ activeFilterSummary }}</span>
@@ -138,7 +138,7 @@
                     class="rounded-md border px-2.5 py-1 text-xs font-medium transition"
                     :class="isFilterSelected('platform', platform)
                       ? 'border-sky-400 bg-sky-500/20 text-sky-300'
-                      : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-sky-500/40'"
+                      : 'border-slate-200 dark:border-slate-700 bg-slate-900 text-slate-300 hover:border-sky-500/40'"
                     @click="handleFilter('platform', platform)"
                   >
                     {{ platform }}
@@ -155,7 +155,7 @@
                     class="rounded-md border px-2.5 py-1 text-xs font-medium transition"
                     :class="isFilterSelected('edaTool', edaTool)
                       ? 'border-emerald-400 bg-emerald-500/20 text-emerald-300'
-                      : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-emerald-500/40'"
+                      : 'border-slate-200 dark:border-slate-700 bg-slate-900 text-slate-300 hover:border-emerald-500/40'"
                     @click="handleFilter('edaTool', edaTool)"
                   >
                     {{ edaTool }}
@@ -172,7 +172,7 @@
                     class="rounded-md border px-2.5 py-1 text-xs font-medium transition"
                     :class="isFilterSelected('type', type)
                       ? 'border-violet-400 bg-violet-500/20 text-violet-300'
-                      : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-violet-500/40'"
+                      : 'border-slate-200 dark:border-slate-700 bg-slate-900 text-slate-300 hover:border-violet-500/40'"
                     @click="handleFilter('type', type)"
                   >
                     {{ type }}
@@ -189,7 +189,7 @@
                     class="rounded-md border px-2.5 py-1 text-xs font-medium transition"
                     :class="isFilterSelected('status', status)
                       ? 'border-amber-400 bg-amber-500/20 text-amber-200'
-                      : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-amber-500/40'"
+                      : 'border-slate-200 dark:border-slate-700 bg-slate-900 text-slate-300 hover:border-amber-500/40'"
                     @click="handleFilter('status', status)"
                   >
                     {{ status }}
@@ -204,7 +204,7 @@
         <section class="settings-card page-enter">
           <div class="settings-card-body">
             <div class="flex items-center justify-between gap-3">
-              <h2 class="text-base font-semibold text-white">Matching specifications</h2>
+              <h2 class="text-base font-semibold text-slate-900 dark:text-white">Matching specifications</h2>
               <router-link to="/specs" class="text-sm font-medium text-neon-blue hover:underline">View all →</router-link>
             </div>
 
@@ -224,7 +224,7 @@
             <div v-else class="overflow-x-auto">
               <table class="min-w-full text-left text-sm">
                 <thead>
-                  <tr class="border-b border-slate-700 text-xs uppercase tracking-wide text-slate-500">
+                  <tr class="border-b border-slate-200 dark:border-slate-700 text-xs uppercase tracking-wide text-slate-500">
                     <th class="px-2 py-2 font-semibold">Name</th>
                     <th class="px-2 py-2 font-semibold">Status</th>
                     <th class="px-2 py-2 font-semibold">Platform</th>
@@ -237,7 +237,7 @@
                     :key="spec.id"
                     class="border-b border-slate-800/80 last:border-0"
                   >
-                    <td class="px-2 py-2.5 font-medium text-white">
+                    <td class="px-2 py-2.5 font-medium text-slate-900 dark:text-white">
                       {{ spec.name || spec.title || `Spec ${spec.id}` }}
                     </td>
                     <td class="px-2 py-2.5">

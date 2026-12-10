@@ -5,7 +5,7 @@
       <div class="settings-card-body">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 class="text-lg font-semibold text-white">Waivers</h3>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Waivers</h3>
             <p class="text-sm text-slate-400">Log and approve signoff blockers without claiming tool execution.</p>
           </div>
           <button type="button" class="btn-secondary px-3 py-1.5 text-xs" @click="showWaiverForm = !showWaiverForm">
@@ -13,7 +13,7 @@
           </button>
         </div>
 
-        <form v-if="showWaiverForm" class="grid gap-3 rounded-xl border border-slate-700 p-3 sm:grid-cols-2" @submit.prevent="onCreateWaiver">
+        <form v-if="showWaiverForm" class="grid gap-3 rounded-xl border border-slate-200 dark:border-slate-700 p-3 sm:grid-cols-2" @submit.prevent="onCreateWaiver">
           <input v-model="waiverForm.title" required class="input-field" placeholder="Title" />
           <select v-model="waiverForm.severity" required class="input-field">
             <option value="low">low</option>
@@ -31,7 +31,7 @@
         <ul v-else class="divide-y divide-slate-800">
           <li v-for="w in waivers" :key="String(w.id)" class="flex flex-wrap items-center justify-between gap-2 py-3">
             <div class="min-w-0">
-              <p class="font-medium text-white">{{ w.title }}</p>
+              <p class="font-medium text-slate-900 dark:text-white">{{ w.title }}</p>
               <p class="text-xs text-slate-500">{{ w.rule_id || '—' }} · {{ w.description || '' }}</p>
             </div>
             <div class="flex items-center gap-2">
@@ -64,7 +64,7 @@
       <div class="settings-card-body">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 class="text-lg font-semibold text-white">Release packages</h3>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Release packages</h3>
             <p class="text-sm text-slate-400">Version labels, checksums, and freeze — tracking only.</p>
           </div>
           <button type="button" class="btn-secondary px-3 py-1.5 text-xs" @click="showPkgForm = !showPkgForm">
@@ -81,10 +81,10 @@
         <p v-if="packagesError" class="text-sm text-amber-400">{{ packagesError }}</p>
         <p v-else-if="!packages.length" class="text-sm text-slate-500">No packages yet.</p>
         <div v-else class="space-y-3">
-          <article v-for="pkg in packages" :key="String(pkg.id)" class="rounded-xl border border-slate-700 p-3">
+          <article v-for="pkg in packages" :key="String(pkg.id)" class="rounded-xl border border-slate-200 dark:border-slate-700 p-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p class="font-semibold text-white">{{ pkg.version_label || `Package ${pkg.id}` }}</p>
+                <p class="font-semibold text-slate-900 dark:text-white">{{ pkg.version_label || `Package ${pkg.id}` }}</p>
                 <p class="text-xs text-slate-500">{{ pkg.notes || 'No notes' }}</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
@@ -127,7 +127,7 @@
       <div class="settings-card-body">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 class="text-lg font-semibold text-white">Foundry submissions</h3>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Foundry submissions</h3>
             <p class="text-sm text-slate-400">Track ticket status — does not submit to foundry MES.</p>
           </div>
           <button type="button" class="btn-secondary px-3 py-1.5 text-xs" @click="showSubForm = !showSubForm">
@@ -154,7 +154,7 @@
         <ul v-else class="divide-y divide-slate-800">
           <li v-for="s in submissions" :key="String(s.id)" class="flex flex-wrap items-center justify-between gap-2 py-3">
             <div>
-              <p class="font-medium text-white">Submission {{ s.id }}</p>
+              <p class="font-medium text-slate-900 dark:text-white">Submission {{ s.id }}</p>
               <p class="text-xs text-slate-500">Package {{ s.package_id || '—' }} · Ticket {{ s.foundry_ticket_id || '—' }}</p>
             </div>
             <div class="flex items-center gap-2">
@@ -177,7 +177,7 @@
       <div class="settings-card-body">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 class="text-lg font-semibold text-white">Fab lots</h3>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Fab lots</h3>
             <p class="text-sm text-slate-400">Post-tapeout lot tracking (wafer_start → fab_out).</p>
           </div>
           <button type="button" class="btn-secondary px-3 py-1.5 text-xs" @click="showLotForm = !showLotForm">
@@ -199,7 +199,7 @@
         <ul v-else class="divide-y divide-slate-800">
           <li v-for="lot in fabLots" :key="String(lot.id)" class="flex flex-wrap items-center justify-between gap-2 py-3">
             <div>
-              <p class="font-medium text-white">{{ lot.lot_id || lot.id }}</p>
+              <p class="font-medium text-slate-900 dark:text-white">{{ lot.lot_id || lot.id }}</p>
               <p class="text-xs text-slate-500">{{ lot.wafer_count ?? '—' }} wafers</p>
             </div>
             <select

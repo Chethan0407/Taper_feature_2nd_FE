@@ -11,7 +11,7 @@
  */
 
 <template>
-  <div class="flex items-center justify-center min-h-screen bg-dark-950">
+  <div class="flex items-center justify-center min-h-screen bg-slate-50 dark:bg-dark-950">
     <div class="text-center">
       <!-- Animated spinner -->
       <!-- WHY: Visual indicator that something is loading -->

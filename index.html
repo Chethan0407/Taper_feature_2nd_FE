@@ -60,19 +60,19 @@
       />
     </noscript>
     
-    <!-- Theme: dark-only (must match src/utils/theme.ts) -->
+    <!-- Theme: light or dark, dark by default (must match src/utils/theme.ts) -->
     <script>
       (function () {
         var root = document.documentElement
-        localStorage.theme = 'dark'
-        root.classList.add('dark')
-        root.style.backgroundColor = '#111214'
-        root.style.colorScheme = 'dark'
+        var light = localStorage.theme === 'light'
+        root.classList.toggle('dark', !light)
+        root.style.backgroundColor = light ? '#f7f8fa' : '#111214'
+        root.style.colorScheme = light ? 'light' : 'dark'
       })()
     </script>
   </head>
-  <body class="min-h-screen bg-dark-950 text-gray-100 antialiased">
-    <div id="app" class="min-h-screen bg-dark-950"></div>
+  <body class="min-h-screen bg-[#f7f8fa] text-slate-900 antialiased dark:bg-dark-950 dark:text-gray-100">
+    <div id="app" class="min-h-screen bg-[#f7f8fa] dark:bg-dark-950"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html> 
