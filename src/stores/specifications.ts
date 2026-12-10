@@ -322,7 +322,11 @@ export const useSpecificationsStore = defineStore('specifications', () => {
   }
 
   // Update specification status
-  const updateSpecificationStatus = async (id: string, status: 'approved' | 'rejected') => {
+  const updateSpecificationStatus = async (
+    id: string,
+    status: 'approved' | 'rejected',
+    overrideReason?: string,
+  ) => {
     loading.value = true
     error.value = null
     try {
@@ -339,7 +343,10 @@ export const useSpecificationsStore = defineStore('specifications', () => {
       
       // Use authenticatedFetch which automatically includes Authorization header
       const response = await authenticatedFetch(url, {
-        method: 'POST'
+        method: 'POST',
+        ...(overrideReason
+          ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ override_reason: overrideReason }) }
+          : {}),
       })
       
       console.log('📥 Specification status update response:', {
@@ -366,7 +373,9 @@ export const useSpecificationsStore = defineStore('specifications', () => {
           url
         })
         
-        throw new Error(errorMsg)
+        const err = new Error(errorMsg) as Error & { status?: number }
+        err.status = response.status
+        throw err
       }
       
       const result = await response.json()
