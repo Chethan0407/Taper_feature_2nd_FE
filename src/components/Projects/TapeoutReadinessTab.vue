@@ -49,6 +49,9 @@
               >
                 {{ pdfBusy ? 'Building PDF…' : 'Download sign-off PDF' }}
               </button>
+              <p v-if="confirmUnfreeze" class="w-full text-right text-xs text-orange-700 dark:text-orange-300">
+                Unfreezing means the design is changing: DRC, LVS, STA, IR/EM and DFT sign-offs go back to pending.
+              </p>
               <button
                 type="button"
                 class="btn-primary px-4 py-2 text-sm disabled:opacity-50"
@@ -56,7 +59,7 @@
                 data-testid="readiness-freeze-btn"
                 @click="toggleFreeze"
               >
-                {{ freezeBusy ? 'Working…' : isFrozen ? 'Unfreeze design' : 'Freeze design' }}
+                {{ freezeBusy ? 'Working…' : isFrozen ? (confirmUnfreeze ? 'Confirm: reset sign-offs' : 'Unfreeze design') : 'Freeze design' }}
               </button>
             </div>
           </div>
@@ -217,8 +220,21 @@
             <div class="settings-card-body !gap-3">
               <div class="flex items-start justify-between gap-2">
                 <h4 class="font-semibold text-slate-900 dark:text-white">{{ gateLabel(gate) }}</h4>
-                <span :class="statusBadgeClass(gate.status || 'pending')">{{ gate.status || 'pending' }}</span>
+                <span v-if="gate.is_stale" class="status-badge status-badge--warning">re-run needed</span>
+                <span v-else :class="statusBadgeClass(gate.status || 'pending')">{{ gate.status || 'pending' }}</span>
               </div>
+              <p
+                v-if="gate.is_stale"
+                class="rounded-lg border border-orange-300 bg-orange-50 px-3 py-2 text-xs text-orange-900 dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-200"
+              >
+                This {{ gate.status }} result is from before the design freeze. Re-run on the frozen design and upload the new report.
+              </p>
+              <p
+                v-else-if="gate.report_summary?.invalidated && (gate.status || 'pending') === 'pending'"
+                class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-700 dark:border-dark-600 dark:bg-dark-800 dark:text-gray-300"
+              >
+                Reset because the {{ gate.report_summary.invalidated.replace('design ', 'design was ') }} — previous result no longer counts.
+              </p>
               <p class="text-xs text-slate-500">
                 Tool: {{ gate.tool_name || '—' }}
                 <span v-if="gate.tool_version"> · {{ gate.tool_version }}</span>
@@ -483,17 +499,27 @@ async function reloadGates() {
   await loadGates()
 }
 
+const confirmUnfreeze = ref(false)
+
 async function toggleFreeze() {
+  if (isFrozen.value && !confirmUnfreeze.value) {
+    confirmUnfreeze.value = true
+    window.setTimeout(() => (confirmUnfreeze.value = false), 6000)
+    return
+  }
+  confirmUnfreeze.value = false
   freezeBusy.value = true
   try {
     if (isFrozen.value) {
-      await unfreezeProject(props.projectId)
-      flash('Design unfrozen')
+      const res: any = await unfreezeProject(props.projectId)
+      const reset: string[] = res?.reset_gates || []
+      flash(reset.length ? `Design unfrozen — ${reset.join(', ')} reset to pending` : 'Design unfrozen')
+      await loadGates()
     } else {
       await freezeProject(props.projectId)
-      flash('Design frozen')
+      flash('Design frozen — sign-offs from before now need a re-run on the frozen design')
     }
-    await loadReadiness()
+    await Promise.all([loadReadiness(), loadGates(), loadMatrix()])
   } catch (e: any) {
     flash(e?.message || 'Freeze action failed', true)
   } finally {

@@ -149,6 +149,36 @@
           <button type="submit" class="btn-primary px-3 py-2 text-sm sm:col-span-3" :disabled="busy">Create submission</button>
         </form>
 
+        <div
+          v-if="override"
+          class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm dark:border-amber-500/40 dark:bg-amber-500/10"
+          data-testid="submission-override"
+        >
+          <p class="font-semibold text-amber-900 dark:text-amber-200">Not ready for the foundry</p>
+          <p class="mt-1 text-amber-900 dark:text-amber-100">{{ override.message }}</p>
+          <p class="mt-3 text-xs text-amber-800 dark:text-amber-200/80">
+            An admin, PM or the company owner can still mark it {{ override.status }} — the reason is saved on the
+            submission and in the audit log.
+          </p>
+          <textarea
+            v-model="override.reason"
+            rows="2"
+            class="input-field mt-2 w-full text-sm"
+            placeholder="Why is it OK to go ahead? (at least 15 characters)"
+          />
+          <div class="mt-2 flex gap-2">
+            <button
+              type="button"
+              class="btn-primary px-3 py-1.5 text-xs"
+              :disabled="busy || override.reason.trim().length < 15"
+              @click="confirmOverride"
+            >
+              Mark {{ override.status }} anyway
+            </button>
+            <button type="button" class="btn-secondary px-3 py-1.5 text-xs" @click="override = null">Cancel</button>
+          </div>
+        </div>
+
         <p v-if="subsError" class="text-sm text-amber-400">{{ subsError }}</p>
         <p v-else-if="!submissions.length" class="text-sm text-slate-500">No submissions yet.</p>
         <ul v-else class="divide-y divide-slate-800">
@@ -240,6 +270,7 @@ import {
   type ReleasePackage,
   type FoundrySubmission,
   type FabLot,
+  ApiError,
 } from '@/utils/readiness-api'
 
 const props = defineProps<{ projectId: string | number }>()
@@ -411,8 +442,51 @@ async function onUploadArtifact(ev: Event, pkg: ReleasePackage) {
   }
 }
 
+type OverrideState = {
+  kind: 'create' | 'patch'
+  status: string
+  message: string
+  reason: string
+  submission?: FoundrySubmission
+}
+const override = ref<OverrideState | null>(null)
+
+function isNotReady(e: any) {
+  return e instanceof ApiError && e.status === 409
+}
+
+async function confirmOverride() {
+  const o = override.value
+  if (!o) return
+  busy.value = true
+  try {
+    if (o.kind === 'create') {
+      await createSubmission(props.projectId, {
+        package_id: subForm.package_id,
+        status: o.status,
+        foundry_ticket_id: subForm.foundry_ticket_id || undefined,
+        override_reason: o.reason.trim(),
+      })
+      showSubForm.value = false
+      subForm.package_id = ''
+      subForm.foundry_ticket_id = ''
+    } else if (o.submission) {
+      await patchSubmission(props.projectId, o.submission.id, { status: o.status, override_reason: o.reason.trim() })
+    }
+    override.value = null
+    flash(`Submission marked ${o.status} (override recorded)`)
+    await loadAll()
+    emit('changed')
+  } catch (e: any) {
+    flash(e?.message || 'Override failed', true)
+  } finally {
+    busy.value = false
+  }
+}
+
 async function onCreateSubmission() {
   busy.value = true
+  override.value = null
   try {
     await createSubmission(props.projectId, {
       package_id: subForm.package_id,
@@ -426,20 +500,30 @@ async function onCreateSubmission() {
     await loadAll()
     emit('changed')
   } catch (e: any) {
-    flash(e?.message || 'Create submission failed', true)
+    if (isNotReady(e)) {
+      override.value = { kind: 'create', status: subForm.status, message: e.message, reason: '' }
+    } else {
+      flash(e?.message || 'Create submission failed', true)
+    }
   } finally {
     busy.value = false
   }
 }
 
 async function onPatchSubmission(s: FoundrySubmission, status: string) {
+  override.value = null
   try {
     await patchSubmission(props.projectId, s.id, { status })
     flash('Submission updated')
     await loadAll()
     emit('changed')
   } catch (e: any) {
-    flash(e?.message || 'Update failed', true)
+    if (isNotReady(e)) {
+      override.value = { kind: 'patch', status, message: e.message, reason: '', submission: s }
+    } else {
+      flash(e?.message || 'Update failed', true)
+    }
+    await loadAll() // put the dropdown back to the saved status
   }
 }
 
