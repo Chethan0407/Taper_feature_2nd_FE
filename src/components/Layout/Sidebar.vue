@@ -22,21 +22,7 @@
           width="36"
           height="36"
         />
-        <div
-          v-else
-          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-neon-blue to-neon-purple"
-        >
-          <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="3" width="6" height="6" rx="1"/>
-            <rect x="15" y="3" width="6" height="6" rx="1"/>
-            <rect x="3" y="15" width="6" height="6" rx="1"/>
-            <rect x="15" y="15" width="6" height="6" rx="1"/>
-            <line x1="9" y1="6" x2="9" y2="18"/>
-            <line x1="15" y1="6" x2="15" y2="18"/>
-            <line x1="6" y1="9" x2="18" y2="9"/>
-            <line x1="6" y1="15" x2="18" y2="15"/>
-          </svg>
-        </div>
+        <AppLogo v-else :size="36" />
         <span class="min-w-0 flex-1 truncate font-display text-lg font-semibold text-slate-900 dark:text-white">{{ branding.company_name || 'TapeOutOps' }}</span>
         <button
           type="button"
@@ -125,6 +111,7 @@
 </template>
 
 <script setup lang="ts">
+import AppLogo from '@/components/Brand/AppLogo.vue'
 import { computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
