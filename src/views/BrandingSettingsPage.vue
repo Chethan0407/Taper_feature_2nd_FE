@@ -184,8 +184,8 @@ const brandingStore = useBrandingStore()
 const form = ref<BrandingSettings>({
   company_name: '',
   logo_url: '',
-  primary_color: '#3b96f7',
-  secondary_color: '#106fb7'
+  primary_color: '#10b981',
+  secondary_color: '#34d399'
 })
 
 // UI state
@@ -248,8 +248,8 @@ const fetchBrandingSettings = async () => {
     form.value = {
       company_name: data.company_name || '',
       logo_url: data.logo_url || '',
-      primary_color: data.primary_color || '#3b96f7',
-      secondary_color: data.secondary_color || '#106fb7'
+      primary_color: data.primary_color || '#10b981',
+      secondary_color: data.secondary_color || '#34d399'
     }
     
     originalValues.value = { ...form.value }

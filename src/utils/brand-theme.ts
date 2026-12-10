@@ -1,7 +1,7 @@
 /** Apply company branding colors to global CSS variables used by Tailwind accents. */
 
-export const DEFAULT_BRAND_PRIMARY = '#3b96f7'
-export const DEFAULT_BRAND_SECONDARY = '#106fb7'
+export const DEFAULT_BRAND_PRIMARY = '#10b981'
+export const DEFAULT_BRAND_SECONDARY = '#34d399'
 
 export type BrandColors = {
   primary_color?: string | null
@@ -27,6 +27,23 @@ export function hexToRgbChannels(hex: string): string {
   const g = parseInt(h.slice(2, 4), 16)
   const b = parseInt(h.slice(4, 6), 16)
   return `${r} ${g} ${b}`
+}
+
+function luminance(hex: string): number {
+  const h = normalizeHex(hex, DEFAULT_BRAND_PRIMARY).slice(1)
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const c = parseInt(h.slice(i, i + 2), 16) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** Dark or white text, whichever reads better on the given button color. */
+export function readableTextOn(hex: string): string {
+  const L = luminance(hex)
+  const contrastWhite = 1.05 / (L + 0.05)
+  const contrastDark = (L + 0.05) / 0.05
+  return contrastDark >= contrastWhite ? '#0b0f0d' : '#ffffff'
 }
 
 function darkenHex(hex: string, amount = 0.18): string {
@@ -59,6 +76,7 @@ export function applyBrandTheme(colors: BrandColors = {}) {
   root.style.setProperty('--brand-primary-hover-rgb', darkenHex(primary))
   root.style.setProperty('--primary-color', primary)
   root.style.setProperty('--secondary-color', secondary)
+  root.style.setProperty('--brand-on-primary', readableTextOn(primary))
 }
 
 export function resetBrandTheme() {

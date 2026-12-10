@@ -7,14 +7,16 @@
  * Channels are space-separated so Tailwind opacity modifiers work (bg-neon-blue/70).
  */
 :root {
-  /* Default blue on graphite; a company's saved brand colors override these */
-  --brand-primary: #3b96f7;
-  --brand-secondary: #106fb7;
-  --brand-primary-rgb: 59 150 247;
-  --brand-secondary-rgb: 16 111 183;
-  --brand-primary-hover-rgb: 48 123 203;
-  --primary-color: #3b96f7;
-  --secondary-color: #106fb7;
+  /* Default emerald on graphite; a company's saved brand colors override these */
+  --brand-primary: #10b981;
+  --brand-secondary: #34d399;
+  --brand-primary-rgb: 16 185 129;
+  --brand-secondary-rgb: 52 211 153;
+  --brand-primary-hover-rgb: 13 152 106;
+  --primary-color: #10b981;
+  --secondary-color: #34d399;
+  /* text on primary buttons — dark or white, picked for contrast by applyBrandTheme */
+  --brand-on-primary: #022c22;
 }
 
 @layer base {
@@ -75,7 +77,8 @@
   
   /* Solid brand color — a primary→secondary gradient read as muddy on dark UI */
   .btn-primary {
-    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold text-white transition-colors duration-150;
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition-colors duration-150;
+    color: var(--brand-on-primary);
     background-color: rgb(var(--brand-primary-rgb) / 1);
     box-shadow: 0 2px 8px rgb(var(--brand-primary-rgb) / 0.18);
   }
