@@ -1,7 +1,7 @@
 /** Apply company branding colors to global CSS variables used by Tailwind accents. */
 
-export const DEFAULT_BRAND_PRIMARY = '#10b981'
-export const DEFAULT_BRAND_SECONDARY = '#34d399'
+export const DEFAULT_BRAND_PRIMARY = '#3b96f7'
+export const DEFAULT_BRAND_SECONDARY = '#106fb7'
 
 export type BrandColors = {
   primary_color?: string | null
