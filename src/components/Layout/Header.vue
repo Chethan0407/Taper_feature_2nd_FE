@@ -72,6 +72,12 @@
       </div>
       <!-- Right side - Actions -->
       <div class="ml-auto flex shrink-0 items-center space-x-2 sm:space-x-4 md:ml-6">
+        <span
+          v-if="authStore.isViewer"
+          class="hidden rounded-full border border-slate-300 bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600 dark:border-dark-600 dark:bg-dark-800 dark:text-gray-300 sm:inline"
+          title="You have a free Viewer seat: you can see everything, but an admin has to give you a paid role to make changes."
+          data-testid="viewer-badge"
+        >Viewer · read-only</span>
         <!-- Light / dark switch -->
         <button
           type="button"
