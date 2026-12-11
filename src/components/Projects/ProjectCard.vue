@@ -1,70 +1,46 @@
 <template>
-  <div 
-    class="card bg-slate-50 dark:bg-dark-900/30 backdrop-blur-sm border border-slate-200 dark:border-dark-600/50 rounded-2xl p-6 shadow-lg hover:shadow-2xl hover:border-neon-blue/30 transition-all duration-300 cursor-pointer group relative"
+  <div
+    class="card group relative cursor-pointer rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-200 hover:border-neon-blue/40 hover:shadow-md dark:border-dark-600/50 dark:bg-dark-900/30"
     @click="handleCardClick"
   >
-    <!-- Header with Icon and Status -->
-    <div class="flex items-start justify-between mb-4">
-      <div class="w-12 h-12 bg-gradient-to-br from-neon-blue to-neon-purple rounded-xl flex items-center justify-center">
-        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-        </svg>
-      </div>
-      <span :class="statusBadgeClass(stage)" data-testid="project-card-status">{{ stageLabel }}</span>
+    <!-- Name + stage -->
+    <div class="flex items-start justify-between gap-3">
+      <h3 class="min-w-0 truncate text-base font-semibold text-slate-900 transition-colors group-hover:text-neon-blue dark:text-white" :title="project.name">
+        {{ project.name }}
+      </h3>
+      <span :class="statusBadgeClass(stage)" class="shrink-0" data-testid="project-card-status">{{ stageLabel }}</span>
     </div>
-    
-    <!-- Project Name -->
-    <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-neon-blue transition-colors duration-300">
-      {{ project.name }}
-    </h3>
-    
-    <!-- Description -->
-    <p v-if="project.description" class="text-gray-400 text-sm mb-4 line-clamp-2">
-      {{ project.description }}
-    </p>
-    
-    <!-- Foundry · node · PDK · tools -->
-    <p v-if="techLine" class="mb-2 text-sm font-medium text-slate-700 dark:text-gray-300">{{ techLine }}</p>
-    <p v-if="project.eda_tool || project.edaTool" class="mb-3 text-xs text-slate-500 dark:text-gray-400">
-      {{ project.eda_tool || project.edaTool }}
-    </p>
 
-    <!-- Target tapeout -->
-    <p v-if="project.target_tapeout_date" class="mb-4 text-xs" :class="countdownClass">
-      Tapeout {{ formatDate(project.target_tapeout_date) }} · {{ countdown }}
-    </p>
-    
-    <!-- Created Date -->
-    <div class="flex items-center justify-between text-sm text-gray-500">
-      <span>Created {{ formatDate(project.createdAt) }}</span>
-      <div class="flex items-center space-x-2">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
-        </svg>
-        <span>{{ getDaysAgo(project.createdAt) }}</span>
-      </div>
-    </div>
-    
-    <!-- Hover Actions -->
-    <div 
-      class="absolute inset-0 bg-gradient-to-t from-dark-900/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl flex items-end justify-end p-4 pointer-events-none"
-    >
-      <div class="flex space-x-2 pointer-events-auto">
-        <button 
+    <!-- Foundry · node · PDK -->
+    <p v-if="techLine" class="mt-1 truncate text-sm text-slate-600 dark:text-gray-300">{{ techLine }}</p>
+    <p v-else-if="project.description" class="mt-1 truncate text-sm text-slate-500 dark:text-gray-400">{{ project.description }}</p>
+
+    <!-- Footer: countdown / created + actions -->
+    <div class="mt-3 flex items-center justify-between gap-2 text-xs">
+      <span v-if="project.target_tapeout_date" :class="countdownClass" class="truncate">
+        Tapeout {{ formatDate(project.target_tapeout_date) }} · {{ countdown }}
+      </span>
+      <span v-else class="truncate text-slate-500 dark:text-gray-400">
+        No tapeout date · created {{ getDaysAgo(project.createdAt) }}
+      </span>
+      <div class="flex shrink-0 gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+        <button
+          type="button"
+          class="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-dark-700 dark:hover:text-white"
+          title="Edit project"
           @click.stop="$emit('edit', project)"
-          class="btn-secondary px-3 py-2 text-sm rounded-lg"
-          title="Edit Project"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
           </svg>
         </button>
-        <button 
+        <button
+          type="button"
+          class="rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/30"
+          title="Delete project"
           @click.stop="$emit('delete', project)"
-          class="btn-secondary px-3 py-2 text-sm rounded-lg text-red-400 hover:text-red-300"
-          title="Delete Project"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
           </svg>
         </button>
