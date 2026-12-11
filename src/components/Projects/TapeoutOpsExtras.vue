@@ -23,6 +23,10 @@
           </select>
           <input v-model="waiverForm.rule_id" class="input-field" placeholder="Rule ID (optional)" />
           <input v-model="waiverForm.description" class="input-field sm:col-span-2" placeholder="Description (optional)" />
+          <label class="text-xs text-slate-500 sm:col-span-2">
+            Expires (optional) — after this date the waiver stops counting and readiness flags it
+            <input v-model="waiverForm.expires_at" type="date" class="input-field mt-1 w-full" />
+          </label>
           <button type="submit" class="btn-primary px-3 py-2 text-sm sm:col-span-2" :disabled="busy">Create waiver</button>
         </form>
 
@@ -32,7 +36,12 @@
           <li v-for="w in waivers" :key="String(w.id)" class="flex flex-wrap items-center justify-between gap-2 py-3">
             <div class="min-w-0">
               <p class="font-medium text-slate-900 dark:text-white">{{ w.title }}</p>
-              <p class="text-xs text-slate-500">{{ w.rule_id || '—' }} · {{ w.description || '' }}</p>
+              <p class="text-xs text-slate-500">
+                {{ w.rule_id || '—' }} · {{ w.description || '' }}
+                <span v-if="(w as any).expires_at" :class="expired(w) ? 'font-medium text-red-500' : ''">
+                  · {{ expired(w) ? 'expired' : 'expires' }} {{ new Date((w as any).expires_at).toLocaleDateString() }}
+                </span>
+              </p>
             </div>
             <div class="flex items-center gap-2">
               <span :class="statusBadgeClass(w.status || 'pending')">{{ w.status || 'pending' }}</span>
@@ -286,7 +295,8 @@ const flashErr = ref(false)
 const waivers = ref<Waiver[]>([])
 const waiversError = ref('')
 const showWaiverForm = ref(false)
-const waiverForm = reactive({ title: '', severity: 'medium', rule_id: '', description: '' })
+const waiverForm = reactive({ title: '', severity: 'medium', rule_id: '', description: '', expires_at: '' })
+const expired = (w: any) => !!w.expires_at && new Date(w.expires_at).getTime() <= Date.now()
 
 const packages = ref<ReleasePackage[]>([])
 const packagesError = ref('')
@@ -355,11 +365,13 @@ async function onCreateWaiver() {
       severity: waiverForm.severity,
       rule_id: waiverForm.rule_id || undefined,
       description: waiverForm.description || undefined,
+      expires_at: waiverForm.expires_at ? new Date(`${waiverForm.expires_at}T23:59:59`).toISOString() : undefined,
     })
     showWaiverForm.value = false
     waiverForm.title = ''
     waiverForm.rule_id = ''
     waiverForm.description = ''
+    waiverForm.expires_at = ''
     flash('Waiver created')
     await loadAll()
     emit('changed')

@@ -7,8 +7,26 @@
         <div class="mb-8 page-enter">
           <h1 class="page-title-gradient mb-1">Activity audit</h1>
           <p class="page-subtitle">
-            Filterable trail from GET /activity — entity, user, action, and time window.
+            Append-only record of who changed what, the previous and new value, and why.
           </p>
+        </div>
+
+        <div class="mb-4 flex flex-wrap items-center gap-3">
+          <button type="button" class="btn-secondary px-4 py-2 text-sm" :disabled="verifying" @click="verify">
+            {{ verifying ? 'Verifying…' : 'Verify integrity' }}
+          </button>
+          <span
+            v-if="integrity"
+            data-testid="audit-integrity"
+            class="rounded-full px-3 py-1 text-xs font-medium"
+            :class="integrity.ok
+              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+              : 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'"
+          >
+            {{ integrity.ok
+              ? `Intact — ${integrity.checked} events, hash chain verified`
+              : `Tampering detected at event #${integrity.broken_at}` }}
+          </span>
         </div>
 
         <section data-testid="activity-audit" class="module-panel module-panel-accent overflow-hidden p-6">
@@ -61,6 +79,7 @@
                   <th class="py-2 pr-3">User</th>
                   <th class="py-2 pr-3">Action</th>
                   <th class="py-2 pr-3">Entity</th>
+                  <th class="py-2 pr-3">Change</th>
                   <th class="py-2">Details</th>
                 </tr>
               </thead>
@@ -76,6 +95,11 @@
                   <td class="py-2 pr-3">
                     {{ row.entity || '—' }}
                     <span v-if="row.entity_id != null" class="text-xs text-slate-400">#{{ row.entity_id }}</span>
+                  </td>
+                  <td class="py-2 pr-3 text-xs">
+                    <span v-if="changeText(row)" class="text-slate-700 dark:text-gray-300">{{ changeText(row) }}</span>
+                    <span v-else class="text-slate-400">—</span>
+                    <p v-if="row.reason" class="mt-0.5 italic text-slate-500">“{{ row.reason }}”</p>
                   </td>
                   <td class="py-2 max-w-xs truncate text-xs text-slate-500" :title="detailText(row)">
                     {{ detailText(row) }}
@@ -95,6 +119,39 @@ import { onMounted, reactive, ref } from 'vue'
 import Sidebar from '@/components/Layout/Sidebar.vue'
 import Header from '@/components/Layout/Header.vue'
 import { fetchActivity, type ActivityLogRow } from '@/api/product-surfaces'
+import { resolveApiUrl } from '@/config/api'
+import { authenticatedFetch } from '@/utils/auth-requests'
+
+type Row = ActivityLogRow & { before?: Record<string, unknown> | null; after?: Record<string, unknown> | null; reason?: string | null }
+const integrity = ref<{ ok: boolean; checked: number; broken_at?: number } | null>(null)
+const verifying = ref(false)
+
+async function verify() {
+  verifying.value = true
+  try {
+    const res = await authenticatedFetch(resolveApiUrl('/api/v1/activity/verify'))
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || res.statusText)
+    integrity.value = await res.json()
+  } catch (e: any) {
+    error.value = e?.message || 'Verification failed'
+  } finally {
+    verifying.value = false
+  }
+}
+
+const show = (v: unknown) => (v === null || v === undefined || v === '' ? '∅' : typeof v === 'object' ? JSON.stringify(v) : String(v))
+
+/** "status: approved → open; rule_id: M1 → M1.*" */
+function changeText(r: ActivityLogRow) {
+  const row = r as Row
+  const before = row.before && typeof row.before === 'object' ? row.before : {}
+  const after = row.after && typeof row.after === 'object' ? row.after : {}
+  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])]
+  return keys
+    .filter((k) => show(before[k]) !== show(after[k]))
+    .map((k) => `${k.replace(/_/g, ' ')}: ${show(before[k])} → ${show(after[k])}`)
+    .join('; ')
+}
 
 const rows = ref<ActivityLogRow[]>([])
 const loading = ref(false)
