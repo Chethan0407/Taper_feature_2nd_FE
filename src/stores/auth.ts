@@ -11,7 +11,14 @@ interface User {
   permissions?: {
     role: string
     role_label: string
+    roles?: string[]
+    org_roles?: string[]
+    licensed?: boolean
+    domains?: string[]
+    perms?: Record<string, boolean>
     is_org_admin: boolean
+    is_owner?: boolean
+    is_vendor?: boolean
     can_approve: boolean
     can_final_signoff: boolean
     can_create_projects: boolean
@@ -148,6 +155,10 @@ export const useAuthStore = defineStore('auth', () => {
   const canFinalSignoff = computed(() => perms.value?.can_final_signoff ?? true)
   const isViewer = computed(() => perms.value ? perms.value.can_edit === false : false)
   const roleLabel = computed(() => perms.value?.role_label || '')
+  /** One permission from the RBAC engine (true when the server hasn't said — it enforces anyway). */
+  const can = (perm: string) => perms.value?.perms?.[perm] ?? true
+  const isVendor = computed(() => perms.value?.is_vendor === true)
+  const canViewAudit = computed(() => can('view_audit'))
 
   function getAuthHeader(): HeadersInit | undefined {
     if (token.value && token.value !== 'undefined' && token.value !== 'null') {
@@ -614,6 +625,9 @@ export const useAuthStore = defineStore('auth', () => {
     canFinalSignoff,
     isViewer,
     roleLabel,
+    can,
+    isVendor,
+    canViewAudit,
     login,
     verifyMfa,
     loginWithGoogle,

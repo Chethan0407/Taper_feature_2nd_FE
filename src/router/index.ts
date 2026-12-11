@@ -165,6 +165,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/vendor-portal',
+      name: 'VendorPortal',
+      component: () => import('@/views/VendorPortalPage.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/activity',
       name: 'ActivityAudit',
       component: () => import('@/views/ActivityAuditPage.vue'),
@@ -286,6 +292,12 @@ router.beforeEach(async (to, from, next) => {
       // Hydrate profile in background — do not block first paint waiting on /me
       if (!authStore.user) {
         void authStore.checkAuth()
+      }
+
+      // External vendor guests only have the vendor portal (the API blocks the rest anyway).
+      if (authStore.isVendor && to.path !== '/vendor-portal' && !to.path.startsWith('/settings')) {
+        next({ path: '/vendor-portal', replace: true })
+        return
       }
 
       // Superuser-only routes need a resolved profile before we can gate

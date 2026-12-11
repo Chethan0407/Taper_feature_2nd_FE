@@ -576,7 +576,7 @@ type SettingsTab = 'account' | 'organization' | 'team' | 'security' | 'integrati
 const SETTINGS_TABS: Array<{ id: SettingsTab; label: string; adminOnly?: boolean }> = [
   { id: 'account', label: 'Account' },
   { id: 'organization', label: 'Organization' },
-  { id: 'team', label: 'Team' },
+  { id: 'team', label: 'Team & access' },
   { id: 'security', label: 'Security' },
   { id: 'integrations', label: 'Integrations' },
   { id: 'data', label: 'Data', adminOnly: true },
