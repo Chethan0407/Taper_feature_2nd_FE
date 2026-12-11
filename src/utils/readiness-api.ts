@@ -60,6 +60,7 @@ export type SignoffGate = {
   notes?: string
   report_url?: string
   report_name?: string
+  report_sha256?: string | null
   reviewed_by?: string
   reviewed_at?: string
   report_summary?: GateReportSummary | null
@@ -430,6 +431,48 @@ export async function downloadSignoffReport(projectId: string | number, projectN
     return (await tauri.invoke('save_download', { filename, data })) as string
   }
 
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 2000)
+  return null
+}
+
+export interface EvidenceFile {
+  id: number
+  project_id: number | null
+  owner_type: 'signoff_gate' | 'checklist_item' | 'package_artifact' | string
+  owner_id: number
+  file_name: string
+  size_bytes: number
+  sha256: string
+  uploaded_by: string
+  uploaded_at: string
+  superseded: boolean
+}
+
+/** Every evidence file for a project (checksummed, immutable; replaced files are kept as superseded). */
+export async function fetchProjectEvidence(projectId: string | number): Promise<EvidenceFile[]> {
+  const res = await authenticatedFetch(`/api/v1/evidence/projects/${projectId}`)
+  if (!res.ok) throw new Error(await readError(res, 'Failed to load evidence'))
+  return res.json()
+}
+
+/** Download a stored file. The server checks it against its SHA-256 first (409 if it was altered). */
+export async function downloadEvidence(ev: Pick<EvidenceFile, 'id' | 'file_name'>): Promise<string | null> {
+  const res = await authenticatedFetch(`/api/v1/evidence/${ev.id}/download`)
+  if (!res.ok) throw new Error(await readError(res, 'Failed to download evidence'))
+  const blob = await res.blob()
+  const filename = ev.file_name || `evidence_${ev.id}`
+  const tauri = (window as any).__TAURI_INTERNALS__
+  if (tauri?.invoke) {
+    const data = Array.from(new Uint8Array(await blob.arrayBuffer()))
+    return (await tauri.invoke('save_download', { filename, data })) as string
+  }
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url

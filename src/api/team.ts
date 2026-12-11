@@ -45,7 +45,7 @@ export type TeamInvite = {
   status: string
   invited_by: string
   expires_at: string
-  link: string
+  link: string | null
   email_sent?: boolean
 }
 
@@ -148,6 +148,8 @@ export const bulkInvite = (body: { text: string; roles: Role[]; all_projects: bo
     json('POST', body),
   )
 export const revokeInvite = (id: number) => call<{ ok: boolean }>(`/invites/${id}`, json('DELETE'))
+/** Invite tokens are stored hashed, so a link can only be shown when it's made: this makes a new one. */
+export const newInviteLink = (id: number) => call<TeamInvite>(`/invites/${id}/link`, json('POST'))
 
 export const fetchProjectAccess = (projectId: number) => call<ProjectAccess>(`/projects/${projectId}/access`)
 export const setProjectAccess = (

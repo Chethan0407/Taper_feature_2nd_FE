@@ -283,7 +283,16 @@
                   </li>
                 </ul>
                 <p class="mt-1 text-xs opacity-75">
-                  <span v-if="gate.report_name">{{ gate.report_name }} · </span>
+                  <template v-if="gateEvidence(gate.id)">
+                    <button
+                      type="button"
+                      class="underline decoration-dotted hover:opacity-100"
+                      :title="`SHA-256 ${gateEvidence(gate.id)!.sha256}`"
+                      @click="onDownloadEvidence(gate.id)"
+                    >{{ gate.report_name || gateEvidence(gate.id)!.file_name }}</button>
+                    <span class="font-mono"> · {{ gateEvidence(gate.id)!.sha256.slice(0, 10) }}</span> ·
+                  </template>
+                  <span v-else-if="gate.report_name">{{ gate.report_name }} · </span>
                   {{ gate.reviewed_by === AUTO_REVIEWER ? 'Status read from report' : gate.reviewed_by ? `Set by ${gate.reviewed_by}` : 'Not reviewed' }}
                 </p>
               </div>
@@ -347,6 +356,9 @@ import {
   patchSignoffGate,
   uploadSignoffGateReport,
   downloadSignoffReport,
+  fetchProjectEvidence,
+  downloadEvidence,
+  type EvidenceFile,
   type ProjectReadiness,
   type ProjectGap,
   type SignoffGate,
@@ -478,8 +490,25 @@ async function loadGaps() {
   }
 }
 
+const evidence = ref<EvidenceFile[]>([])
+
+function gateEvidence(gateId: number): EvidenceFile | undefined {
+  return evidence.value.find((e) => e.owner_type === 'signoff_gate' && e.owner_id === gateId && !e.superseded)
+}
+
+async function onDownloadEvidence(gateId: number) {
+  const ev = gateEvidence(gateId)
+  if (!ev) return
+  try {
+    await downloadEvidence(ev)
+  } catch (e: any) {
+    gatesError.value = e?.message || 'Download failed'
+  }
+}
+
 async function loadGates() {
   gatesError.value = ''
+  fetchProjectEvidence(props.projectId).then((r) => (evidence.value = r)).catch(() => (evidence.value = []))
   try {
     gates.value = await fetchSignoffGates(props.projectId)
   } catch (e: any) {

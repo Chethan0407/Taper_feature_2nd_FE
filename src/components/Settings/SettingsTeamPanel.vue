@@ -156,7 +156,7 @@
                 <span class="ml-1 text-xs text-slate-400">{{ i.all_projects ? 'all projects' : `${i.project_ids.length} project(s)` }}</span>
               </span>
               <span class="flex gap-2">
-                <button type="button" class="btn-secondary px-2 py-1 text-xs" @click="copy(i.link)">Copy link</button>
+                <button type="button" class="btn-secondary px-2 py-1 text-xs" :disabled="busy" title="Makes a fresh link (the old one stops working) and re-sends the email" @click="onNewLink(i)">New link</button>
                 <button type="button" class="btn-secondary px-2 py-1 text-xs" @click="act(() => revokeInvite(i.id), 'Invite revoked')">Revoke</button>
               </span>
             </li>
@@ -356,6 +356,7 @@ import {
   fetchTeam,
   listProjects,
   listVendors,
+  newInviteLink,
   reactivateMember,
   resetProjectAccess,
   revokeInvite,
@@ -591,13 +592,27 @@ async function onInvite() {
       eng_domains: inv.eng_domains,
       vendor_id: inv.roles.includes('vendor') ? inv.vendor_id : null,
     })
-    lastLink.value = out.link
+    lastLink.value = out.link || ''
     lastLinkSent.value = !!out.email_sent
     inv.email = ''
     say(`Invited ${out.email} as ${out.role_labels.join(', ')}`)
     await load()
   } catch (e: any) {
     say(e?.message || 'Invite failed', true)
+  } finally {
+    busy.value = false
+  }
+}
+
+async function onNewLink(i: TeamInvite) {
+  busy.value = true
+  try {
+    const out = await newInviteLink(i.id)
+    lastLink.value = out.link || ''
+    lastLinkSent.value = !!out.email_sent
+    say(`New link for ${i.email}${out.email_sent ? ' — emailed' : ''}`)
+  } catch (e: any) {
+    say(e?.message || 'Could not make a new link', true)
   } finally {
     busy.value = false
   }
