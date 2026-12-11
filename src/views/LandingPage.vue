@@ -929,8 +929,8 @@ const demoVideoFailed = ref(false)
 const demoVideo = computed(() =>
   demoVideoFailed.value
     ? null
-    : resolveDemoVideo(import.meta.env.VITE_DEMO_VIDEO_URL as string | undefined,
-                       import.meta.env.VITE_DEMO_VIDEO_POSTER as string | undefined),
+    : resolveDemoVideo((import.meta.env.VITE_DEMO_VIDEO_URL as string | undefined) || '/product/demo.mp4',
+                       (import.meta.env.VITE_DEMO_VIDEO_POSTER as string | undefined) || '/product/demo-poster.jpg'),
 )
 const gifReady = reactive({
   speclint: false,
