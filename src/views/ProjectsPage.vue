@@ -56,7 +56,7 @@
         </div>
 
         <!-- Projects Grid -->
-        <div v-else-if="filteredProjects.length > 0" class="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        <div v-else-if="filteredProjects.length > 0" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           <ProjectCard 
             v-for="project in filteredProjects" 
             :key="project.id" 

@@ -1,6 +1,6 @@
 <template>
   <div
-    class="card group relative cursor-pointer rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-200 hover:border-neon-blue/40 hover:shadow-md dark:border-dark-600/50 dark:bg-dark-900/30"
+    class="card group relative flex h-full cursor-pointer flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-200 hover:border-neon-blue/40 hover:shadow-md dark:border-dark-600/50 dark:bg-dark-900/30"
     @click="handleCardClick"
   >
     <!-- Name + stage -->
@@ -13,10 +13,10 @@
 
     <!-- Foundry · node · PDK -->
     <p v-if="techLine" class="mt-1 truncate text-sm text-slate-600 dark:text-gray-300">{{ techLine }}</p>
-    <p v-else-if="project.description" class="mt-1 truncate text-sm text-slate-500 dark:text-gray-400">{{ project.description }}</p>
+    <p v-else class="mt-1 truncate text-sm text-slate-500 dark:text-gray-400">{{ project.description || 'No foundry / node set' }}</p>
 
     <!-- Footer: countdown / created + actions -->
-    <div class="mt-3 flex items-center justify-between gap-2 text-xs">
+    <div class="mt-auto flex items-center justify-between gap-2 pt-3 text-xs">
       <span v-if="project.target_tapeout_date" :class="countdownClass" class="truncate">
         Tapeout {{ formatDate(project.target_tapeout_date) }} · {{ countdown }}
       </span>
