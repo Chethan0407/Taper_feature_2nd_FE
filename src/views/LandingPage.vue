@@ -66,6 +66,16 @@
             </svg>
           </button>
           <button
+            v-if="demoVideo"
+            data-testid="landing-watch-demo"
+            @click="scrollToSection('demo-video')"
+            class="px-8 py-4 text-lg font-semibold bg-dark-800 text-gray-300 border border-dark-700 rounded-xl hover:bg-dark-700 transition-colors flex items-center space-x-2"
+          >
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <span>Watch the demo</span>
+          </button>
+          <button
+            v-else
             @click="scrollToSection('demo')"
             class="px-8 py-4 text-lg font-semibold bg-dark-800 text-gray-300 border border-dark-700 rounded-xl hover:bg-dark-700 transition-colors"
           >
@@ -159,8 +169,8 @@
             <p class="text-gray-400">Siloed staging for foundry / OSAT partners under NDA-scoped API access.</p>
           </div>
           <div class="glass-effect rounded-2xl p-6 border border-dark-700 hover:border-neon-blue/50 transition-all">
-            <h3 class="text-xl font-semibold text-white mb-2">Immutable Gate Audit Trails</h3>
-            <p class="text-gray-400">Who signed which tapeout gate, when—compliance-ready activity history.</p>
+            <h3 class="text-xl font-semibold text-white mb-2">Tamper-Evident Audit Trails</h3>
+            <p class="text-gray-400">Who signed which gate, when, what changed and why—hash-chained so edits to history are detectable.</p>
           </div>
           <div class="glass-effect rounded-2xl p-6 border border-dark-700 hover:border-neon-blue/50 transition-all">
             <h3 class="text-xl font-semibold text-white mb-2">Enterprise Access Control</h3>
@@ -177,6 +187,38 @@
           <h2 class="text-4xl md:text-5xl font-bold text-white mb-4">See the workflow</h2>
           <p class="text-xl text-gray-400 max-w-2xl mx-auto">
             Live product clips of SpecLint, gate approvals, and vendor handoff—not vaporware mockups
+          </p>
+        </div>
+
+        <!-- Demo video (VITE_DEMO_VIDEO_URL); hidden until one is set -->
+        <div v-if="demoVideo" id="demo-video" class="mx-auto mb-16 max-w-5xl scroll-mt-28" data-testid="landing-demo-video">
+          <div class="glass-effect overflow-hidden rounded-2xl border border-dark-700 shadow-2xl shadow-neon-blue/20">
+            <div class="relative aspect-video bg-dark-950">
+              <iframe
+                v-if="demoVideo.kind === 'embed'"
+                :src="demoVideo.src"
+                title="TapeOutOps product demo"
+                class="absolute inset-0 h-full w-full"
+                loading="lazy"
+                allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+                allowfullscreen
+                referrerpolicy="strict-origin-when-cross-origin"
+              />
+              <video
+                v-else
+                :src="demoVideo.src"
+                :poster="demoVideo.poster"
+                class="absolute inset-0 h-full w-full bg-black object-contain"
+                controls
+                playsinline
+                preload="metadata"
+                @error="demoVideoFailed = true"
+              />
+            </div>
+          </div>
+          <p class="mt-4 text-center text-sm text-gray-400">
+            Real product, sanitized sample data: a failing Calibre DRC report, waivers, separation of duties,
+            an expired waiver blocking tape-out, a tampered file caught by its checksum, and the audit trail.
           </p>
         </div>
 
@@ -611,7 +653,7 @@
             <p class="text-gray-400 leading-relaxed mb-4">
               Semiconductor tapeout workflows are fragmented across email and spreadsheets—while foundry NDAs
               demand isolation. TapeOutOps is gated workflow infrastructure for sign-off matrices, SpecLint,
-              and secure foundry/OSAT handovers with an immutable audit trail.
+              and secure foundry/OSAT handovers with a tamper-evident audit trail.
             </p>
             <p class="text-gray-400 leading-relaxed grow">
               We never ask you to park GDSII or PDK crown jewels behind a free self-serve signup. Pilots are
@@ -726,6 +768,7 @@ import { resolveApiUrl } from '@/config/api'
 import { fetchPublicCapabilities, fetchPublicIntegrations } from '@/api/public-claims'
 import type { CapabilityClaim, IntegrationItem } from '@/api/public-claims'
 import { fetchPublicSecurity } from '@/api/security'
+import { resolveDemoVideo } from '@/utils/demo-video'
 import type { PublicSecurityOverview, SecurityControlItem, SecurityStatus } from '@/types/security'
 import { isSecurityStatus } from '@/types/security'
 import { fetchSignoffMatrix, type SignoffMatrixRow } from '@/api/product-surfaces'
@@ -882,6 +925,13 @@ const demoForm = reactive({
 const demoSubmitting = ref(false)
 const demoError = ref('')
 const demoSuccess = ref('')
+const demoVideoFailed = ref(false)
+const demoVideo = computed(() =>
+  demoVideoFailed.value
+    ? null
+    : resolveDemoVideo(import.meta.env.VITE_DEMO_VIDEO_URL as string | undefined,
+                       import.meta.env.VITE_DEMO_VIDEO_POSTER as string | undefined),
+)
 const gifReady = reactive({
   speclint: false,
   checklist: false,
