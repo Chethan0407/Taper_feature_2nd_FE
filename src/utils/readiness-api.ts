@@ -266,7 +266,7 @@ export async function fetchWaivers(projectId: string | number): Promise<Waiver[]
 
 export async function createWaiver(
   projectId: string | number,
-  body: { title: string; rule_id?: string; severity: string; description?: string },
+  body: { title: string; rule_id?: string; severity: string; description?: string; expires_at?: string },
 ): Promise<Waiver> {
   const res = await authenticatedFetch(`${projectBase(projectId)}/waivers`, {
     method: 'POST',

@@ -168,7 +168,7 @@
                         class="ml-auto rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/30 dark:hover:text-red-400"
                         @click="confirmDeleteChecklist(checklist)"
                         :disabled="deleting === checklist.id"
-                        title="Delete checklist"
+                        title="Archive checklist"
                       >
                         <svg v-if="deleting === checklist.id" class="h-4 w-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -284,16 +284,16 @@
                 </svg>
               </div>
               <div class="flex-1">
-                <h3 class="text-xl font-bold text-gray-900 dark:text-white">Delete Checklist</h3>
-                <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">This action cannot be undone</p>
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white">Archive Checklist</h3>
+                <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">It leaves your lists; its history is kept</p>
               </div>
             </div>
             <p class="text-gray-700 dark:text-gray-300 mb-6">
-              Are you sure you want to delete 
+              Archive 
               <span class="font-semibold text-gray-900 dark:text-white">
                 {{ checklistToDelete?.template_name || checklistToDelete?.name || checklistToDelete?.title || `Checklist ${checklistToDelete?.id}` }}
               </span>?
-              This will permanently delete the checklist, all its items, comments, and evidence files.
+              Items, approvals, comments and evidence stay in the audit trail — nothing that backs a sign-off is ever deleted.
             </p>
             <div v-if="deleteError" class="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
               <p class="text-sm text-red-600 dark:text-red-400">{{ deleteError }}</p>
