@@ -47,7 +47,7 @@
               <span :class="statusBadgeClass(w.status || 'pending')">{{ w.status || 'pending' }}</span>
               <span v-if="w.severity" :class="severityBadgeClass(String(w.severity))">{{ w.severity }}</span>
               <button
-                v-if="String(w.status || '').toLowerCase() !== 'approved'"
+                v-if="canDecideWaivers && String(w.status || '').toLowerCase() !== 'approved'"
                 type="button"
                 class="text-xs font-medium text-emerald-400 hover:underline"
                 @click="setWaiverStatus(w, 'approved')"
@@ -55,7 +55,7 @@
                 Approve
               </button>
               <button
-                v-if="String(w.status || '').toLowerCase() !== 'rejected'"
+                v-if="canDecideWaivers && String(w.status || '').toLowerCase() !== 'rejected'"
                 type="button"
                 class="text-xs font-medium text-red-400 hover:underline"
                 @click="setWaiverStatus(w, 'rejected')"
@@ -253,12 +253,22 @@
       </div>
     </section>
 
-    <p v-if="flashMsg" class="text-sm" :class="flashErr ? 'text-red-400' : 'text-emerald-400'">{{ flashMsg }}</p>
+    <!-- Toast: the actions above can be far down the page, so the result has to be visible wherever you are -->
+    <p
+      v-if="flashMsg"
+      role="status"
+      data-testid="readiness-toast"
+      class="fixed bottom-6 left-1/2 z-50 max-w-xl -translate-x-1/2 rounded-xl border px-4 py-3 text-sm font-medium shadow-2xl backdrop-blur"
+      :class="flashErr ? 'border-red-500/40 bg-red-950/90 text-red-200' : 'border-emerald-500/40 bg-emerald-950/90 text-emerald-200'"
+    >
+      {{ flashMsg }}
+    </p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useAuthStore } from '@/stores/auth'
 import { statusBadgeClass, severityBadgeClass } from '@/utils/status-badge'
 import {
   fetchWaivers,
@@ -290,6 +300,9 @@ const fabStatuses = ['wafer_start', 'in_fab', 'fab_out', 'hold', 'scrapped']
 
 const busy = ref(false)
 const flashMsg = ref('')
+const auth = useAuthStore()
+/** Only Sign-off Authority decides waivers; the server enforces it, this just hides dead buttons. */
+const canDecideWaivers = computed(() => auth.can('approve_waiver'))
 const flashErr = ref(false)
 
 const waivers = ref<Waiver[]>([])
