@@ -167,8 +167,11 @@ const navSections = computed(() => {
   if (authStore.isSuperuser === true) {
     admin.push({ name: 'System Usage', path: '/admin/usage', icon: BarChart3 })
   }
+  if (authStore.isVendor) {
+    return [{ label: 'Vendor', items: [{ name: 'Shared with you', path: '/vendor-portal', icon: FileText }] }]
+  }
   return [
-    { label: 'Workspace', items: workspaceItems },
+    { label: 'Workspace', items: authStore.canViewAudit ? workspaceItems : workspaceItems.filter((i) => i.path !== '/activity') },
     { label: 'Tapeout', items: tapeoutItems },
     { label: 'Admin', items: admin },
   ]
