@@ -22,7 +22,12 @@
             >
               {{ sampleBusy ? 'Setting up…' : 'Try sample project' }}
             </button>
-            <button v-if="!showCreateForm" class="btn-primary" @click="handleOpenCreate">
+            <button
+              v-if="!showCreateForm && authStore.canCreateProjects"
+              class="btn-primary"
+              title="Project leads and admins create projects"
+              @click="handleOpenCreate"
+            >
               + New Project
             </button>
           </div>
@@ -119,6 +124,7 @@
 import Sidebar from '@/components/Layout/Sidebar.vue'
 import Header from '@/components/Layout/Header.vue'
 import CreateProjectInline from '@/components/Projects/CreateProjectInline.vue'
+import { useAuthStore } from '@/stores/auth'
 import ProjectCard from '@/components/Projects/ProjectCard.vue'
 import ProjectEditModal from '@/components/Projects/ProjectEditModal.vue'
 import { onMounted, ref, computed } from 'vue'
@@ -126,6 +132,7 @@ import { useRouter } from 'vue-router'
 import { useProjectsStore, type Project } from '@/stores/projects'
 import { createSampleProject } from '@/utils/readiness-api'
 
+const authStore = useAuthStore()
 const router = useRouter()
 
 const SAMPLE_PREFIX = 'Demo · 28nm Edge-AI SoC'

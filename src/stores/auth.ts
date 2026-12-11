@@ -6,7 +6,17 @@ interface User {
   id: string
   email: string
   name: string
-  role: 'admin' | 'lead' | 'engineer' | 'manager'
+  role: 'lead' | 'engineer' | 'approver' | 'viewer' | 'admin' | 'pm'
+  /** From /auth/me — what the app should let this person do (server enforces it). */
+  permissions?: {
+    role: string
+    role_label: string
+    is_org_admin: boolean
+    can_approve: boolean
+    can_final_signoff: boolean
+    can_create_projects: boolean
+    can_edit: boolean
+  } | null
   /** Canonical profile photo URL (from avatar_url || avatar on /me). */
   avatar?: string
   avatar_url?: string
@@ -127,8 +137,17 @@ export const useAuthStore = defineStore('auth', () => {
   const canManageDataTransfer = computed(() => {
     if (!user.value) return false
     if (user.value.is_superuser === true) return true
+    if (user.value.permissions) return user.value.permissions.is_org_admin === true
     return String(user.value.role || '').toLowerCase().trim() === 'admin'
   })
+
+  /** Role-based UI hints; unknown (old payload) = allow and let the server decide. */
+  const perms = computed(() => user.value?.permissions || null)
+  const canCreateProjects = computed(() => perms.value?.can_create_projects ?? true)
+  const canApprove = computed(() => perms.value?.can_approve ?? true)
+  const canFinalSignoff = computed(() => perms.value?.can_final_signoff ?? true)
+  const isViewer = computed(() => perms.value ? perms.value.can_edit === false : false)
+  const roleLabel = computed(() => perms.value?.role_label || '')
 
   function getAuthHeader(): HeadersInit | undefined {
     if (token.value && token.value !== 'undefined' && token.value !== 'null') {
@@ -590,6 +609,11 @@ export const useAuthStore = defineStore('auth', () => {
     isAdmin,
     isSuperuser,
     canManageDataTransfer,
+    canCreateProjects,
+    canApprove,
+    canFinalSignoff,
+    isViewer,
+    roleLabel,
     login,
     verifyMfa,
     loginWithGoogle,

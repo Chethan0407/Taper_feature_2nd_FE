@@ -114,7 +114,7 @@
                 <div>
                   <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-gray-300">Role</label>
                   <p class="rounded-lg bg-slate-50 px-3 py-2.5 text-sm text-slate-700 dark:bg-dark-800 dark:text-gray-300">
-                    {{ ({ admin: 'Admin', pm: 'PM', engineer: 'Engineer' } as Record<string, string>)[profile.role] || profile.role || '—' }}
+                    {{ authStore.roleLabel || ({ lead: 'Project lead', engineer: 'Engineer', approver: 'Approver', viewer: 'Viewer', admin: 'Project lead', pm: 'Project lead' } as Record<string, string>)[profile.role] || profile.role || '—' }}<template v-if="authStore.user?.permissions?.is_org_admin"> · Admin</template><template v-if="authStore.user?.permissions?.can_final_signoff"> · Final sign-off</template>
                     <span class="text-xs text-slate-500 dark:text-gray-400">· an admin changes roles under Team</span>
                   </p>
                 </div>
@@ -907,15 +907,9 @@ const updateProfile = async () => {
     profileError.value = ''
     profileSuccess.value = false
 
-    // Validate role
-    const allowedRoles = ['admin', 'engineer', 'pm']
-    if (!allowedRoles.includes(profile.value.role)) {
-      throw new Error('Invalid role. Must be admin, engineer, or pm')
-    }
-
+    // Roles are changed by an admin under Team, never from your own profile.
     const body: any = {}
     if (profile.value.name) body.name = profile.value.name
-    if (profile.value.role) body.role = profile.value.role
 
     const res = await apiClient('/users/user/profile', {
       method: 'PUT',
