@@ -1,13 +1,22 @@
 <template>
   <div
-    class="card group relative flex h-full cursor-pointer flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-200 hover:border-neon-blue/40 hover:shadow-md dark:border-dark-600/50 dark:bg-dark-900/30"
+    class="card group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border bg-gradient-to-br p-4 pl-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+    :class="[accent.card]"
     @click="handleCardClick"
   >
+    <!-- Stage colour bar -->
+    <span class="absolute inset-y-0 left-0 w-1.5" :class="accent.bar" aria-hidden="true"></span>
+
     <!-- Name + stage -->
     <div class="flex items-start justify-between gap-3">
-      <h3 class="min-w-0 truncate text-base font-semibold text-slate-900 transition-colors group-hover:text-neon-blue dark:text-white" :title="project.name">
-        {{ project.name }}
-      </h3>
+      <div class="flex min-w-0 items-center gap-2.5">
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold text-white shadow-sm" :class="accent.chip">
+          {{ (project.name || '?').trim().charAt(0).toUpperCase() }}
+        </span>
+        <h3 class="min-w-0 truncate text-base font-semibold text-slate-900 dark:text-white" :title="project.name">
+          {{ project.name }}
+        </h3>
+      </div>
       <span :class="statusBadgeClass(stage)" class="shrink-0" data-testid="project-card-status">{{ stageLabel }}</span>
     </div>
 
@@ -94,6 +103,50 @@ const STAGE_LABELS: Record<string, string> = {
   done: 'Done',
 }
 const stage = computed(() => (props.project.tapeout_status || 'planning').toLowerCase())
+
+/** Colour per tapeout stage; late projects turn red. */
+const ACCENTS: Record<string, { card: string; bar: string; chip: string }> = {
+  blue: {
+    card: 'border-blue-200 from-blue-50 to-white dark:border-blue-500/30 dark:from-blue-500/15 dark:to-dark-900/40',
+    bar: 'bg-blue-500',
+    chip: 'bg-gradient-to-br from-blue-500 to-indigo-500',
+  },
+  amber: {
+    card: 'border-amber-200 from-amber-50 to-white dark:border-amber-500/30 dark:from-amber-500/15 dark:to-dark-900/40',
+    bar: 'bg-amber-500',
+    chip: 'bg-gradient-to-br from-amber-500 to-orange-500',
+  },
+  violet: {
+    card: 'border-violet-200 from-violet-50 to-white dark:border-violet-500/30 dark:from-violet-500/15 dark:to-dark-900/40',
+    bar: 'bg-violet-500',
+    chip: 'bg-gradient-to-br from-violet-500 to-fuchsia-500',
+  },
+  sky: {
+    card: 'border-sky-200 from-sky-50 to-white dark:border-sky-500/30 dark:from-sky-500/15 dark:to-dark-900/40',
+    bar: 'bg-sky-500',
+    chip: 'bg-gradient-to-br from-sky-500 to-cyan-500',
+  },
+  emerald: {
+    card: 'border-emerald-200 from-emerald-50 to-white dark:border-emerald-500/30 dark:from-emerald-500/15 dark:to-dark-900/40',
+    bar: 'bg-emerald-500',
+    chip: 'bg-gradient-to-br from-emerald-500 to-teal-500',
+  },
+  red: {
+    card: 'border-red-300 from-red-50 to-white dark:border-red-500/40 dark:from-red-500/15 dark:to-dark-900/40',
+    bar: 'bg-red-500',
+    chip: 'bg-gradient-to-br from-red-500 to-rose-500',
+  },
+}
+const STAGE_TONE: Record<string, string> = {
+  planning: 'blue',
+  in_progress: 'amber',
+  frozen: 'violet',
+  submitted: 'sky',
+  under_review: 'sky',
+  accepted: 'emerald',
+  in_fab: 'emerald',
+  done: 'emerald',
+}
 const stageLabel = computed(() => STAGE_LABELS[stage.value] || stage.value.replace(/_/g, ' '))
 const techLine = computed(() =>
   [props.project.foundry, props.project.process_node, props.project.pdk_version && `PDK ${props.project.pdk_version}`]
@@ -112,6 +165,10 @@ const countdown = computed(() => {
   if (n < 0) return `${-n} day${n === -1 ? '' : 's'} late`
   if (n === 0) return 'today'
   return `${n} day${n === 1 ? '' : 's'} left`
+})
+const accent = computed(() => {
+  const late = (daysLeft.value ?? 1) < 0 && countdown.value !== 'taped out'
+  return ACCENTS[late ? 'red' : STAGE_TONE[stage.value] || 'blue']
 })
 const countdownClass = computed(() => {
   const n = daysLeft.value

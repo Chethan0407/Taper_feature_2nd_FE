@@ -61,7 +61,6 @@
             v-for="project in filteredProjects" 
             :key="project.id" 
             :project="project"
-            class="module-panel module-panel-accent live-card"
             @click="handleProjectClick"
             @edit="handleProjectEdit"
             @delete="handleProjectDelete"
