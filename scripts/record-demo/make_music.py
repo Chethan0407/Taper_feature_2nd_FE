@@ -4,8 +4,8 @@ questions. Calm, confident electronic bed: Am–F–C–G at 96 BPM.
 
   python3 scripts/record-demo/make_music.py <seconds> <out.wav>
 
-Structure (follows the video): pads under the title card, arpeggio when the product appears,
-soft drums from ~0:30, lighter middle, drums out and a long fade over the end card.
+Structure (follows the video): pads under the opening cards, arpeggio when the product appears,
+soft drums once the story is moving, drums out and a long fade over the end card.
 Needs only numpy.
 """
 import sys
@@ -77,10 +77,16 @@ CHORDS = [
 bars = int(dur / BAR) + 1
 
 # intensity per section (seconds): pad / arp / drums / bass
+# Section boundaries scale with the video: pads under the opening cards, drums once the story
+# is moving (0:30 in the 2-minute cut, ~0:12 in the 1-minute cut), quiet over the end card.
+INTRO = 6.4 if dur < 90 else 7.6
+DRUMS_AT = min(30.0, max(12.0, dur * 0.22))
+
+
 def level(t):
-    if t < 5:
+    if t < INTRO:
         return dict(pad=1.0, arp=0.0, drums=0.0, bass=0.4)
-    if t < 30:
+    if t < DRUMS_AT:
         return dict(pad=0.9, arp=0.8, drums=0.0, bass=0.8)
     if t < dur - 9:
         return dict(pad=0.8, arp=0.9, drums=1.0, bass=1.0)
