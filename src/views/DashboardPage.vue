@@ -90,7 +90,7 @@
                   <ReadinessRing :value="Number(p.readiness?.readiness_score ?? 0)" :size="64" />
                 </div>
               </div>
-              <GateStrip v-if="p.gates.length" class="mt-4" :gates="p.gates" :link-to="`/projects/${p.id}?tab=readiness`" />
+              <GateStrip v-if="p.gates.length" class="mt-4" :gates="p.gates" :link-to="`/projects/${p.id}?tab=signoffs`" />
             </article>
           </section>
 
@@ -108,7 +108,7 @@
                     <p class="text-sm text-zinc-800 dark:text-zinc-100">{{ n.title }}</p>
                     <p class="mt-0.5 truncate text-xs text-zinc-500">{{ n.detail }}<span v-if="live.length > 1"> · {{ n.projectName }}</span></p>
                   </div>
-                  <button type="button" class="shrink-0 rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800" @click="openProject(n.projectId)">
+                  <button type="button" class="shrink-0 rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800" @click="openProject(n.projectId, n.tab)">
                     {{ n.action }}
                   </button>
                 </li>
@@ -228,8 +228,8 @@ async function trySample() {
   }
 }
 
-function openProject(id: string | number) {
-  router.push({ path: `/projects/${id}`, query: { tab: 'readiness' } })
+function openProject(id: string | number, tab?: string) {
+  router.push({ path: `/projects/${id}`, query: tab && tab !== 'readiness' ? { tab } : {} })
 }
 
 async function load() {

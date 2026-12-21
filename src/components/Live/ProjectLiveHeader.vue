@@ -30,7 +30,7 @@
 
       <GateStrip v-if="gates.length" class="mt-4" :gates="gates" />
 
-      <div v-if="blockers.length" class="mt-4 border-t border-zinc-100 pt-3 dark:border-zinc-800">
+      <div v-if="blockers.length" class="mt-4 border-t border-zinc-100 pt-3 dark:border-zinc-800" data-testid="readiness-blockers">
         <p class="mb-1.5 text-xs font-semibold text-zinc-500">Blocking tape-out</p>
         <ul class="space-y-1">
           <li v-for="b in blockers.slice(0, showAll ? blockers.length : 3)" :key="b" class="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-300">
@@ -51,7 +51,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import ReadinessRing from '@/components/Live/ReadinessRing.vue'
 import GateStrip from '@/components/Live/GateStrip.vue'
 import { fetchProjectReadiness, type ProjectReadiness, type SignoffGate } from '@/utils/readiness-api'
-import { daysUntil, gateLabel, relativeTime, shortDate } from '@/utils/tapeout-live'
+import { daysUntil, gateLabel, gateTone, liveCounts, relativeTime, shortDate } from '@/utils/tapeout-live'
 
 const props = defineProps<{ projectId: string | number; targetDate?: string | null }>()
 
@@ -88,6 +88,11 @@ async function load() {
   try {
     readiness.value = await fetchProjectReadiness(props.projectId)
     lastUpdated.value = Date.now()
+    const r = readiness.value
+    liveCounts.projectId = String(props.projectId)
+    liveCounts.openGates = ((r?.gates as SignoffGate[] | undefined) || []).filter((g) => !['pass', 'waived'].includes(gateTone(g))).length
+    liveCounts.openWaivers = Number((r?.waivers_summary as Record<string, unknown> | undefined)?.open || 0)
+    liveCounts.expiredWaivers = ((r?.blockers as unknown[] | undefined) || []).filter((b) => /expired/i.test(String(typeof b === 'string' ? b : (b as any)?.title || ''))).length
   } catch {
     /* keep the last good data; the next tick retries */
   } finally {
