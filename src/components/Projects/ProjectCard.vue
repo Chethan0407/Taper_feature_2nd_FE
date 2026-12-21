@@ -1,18 +1,12 @@
 <template>
   <div
-    class="card group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border bg-gradient-to-br p-4 pl-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
-    :class="[accent.card]"
+    class="card group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+    :class="isLate ? 'border-red-300 bg-white dark:border-red-500/40 dark:bg-zinc-900/70' : 'border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/70 dark:hover:border-zinc-700'"
     @click="handleCardClick"
   >
-    <!-- Stage colour bar -->
-    <span class="absolute inset-y-0 left-0 w-1.5" :class="accent.bar" aria-hidden="true"></span>
-
     <!-- Name + stage -->
     <div class="flex items-start justify-between gap-3">
       <div class="flex min-w-0 items-center gap-2.5">
-        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold text-white shadow-sm" :class="accent.chip">
-          {{ (project.name || '?').trim().charAt(0).toUpperCase() }}
-        </span>
         <h3 class="min-w-0 truncate text-base font-semibold text-slate-900 dark:text-white" :title="project.name">
           {{ project.name }}
         </h3>
@@ -23,6 +17,17 @@
     <!-- Foundry · node · PDK -->
     <p v-if="techLine" class="mt-1 truncate text-sm text-slate-600 dark:text-gray-300">{{ techLine }}</p>
     <p v-else class="mt-1 truncate text-sm text-slate-500 dark:text-gray-400">{{ project.description || 'No foundry / node set' }}</p>
+
+    <!-- Readiness -->
+    <div v-if="score !== null" class="mt-3" :title="`Tape-out readiness ${score}%`">
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-zinc-500">Readiness</span>
+        <span class="font-semibold tabular-nums text-zinc-700 dark:text-zinc-200">{{ score }}%</span>
+      </div>
+      <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+        <div class="h-full rounded-full transition-all duration-700" :class="score >= 90 ? 'bg-emerald-500' : score >= 50 ? 'bg-amber-500' : 'bg-red-500'" :style="{ width: `${barWidth}%` }" />
+      </div>
+    </div>
 
     <!-- Footer: countdown / created + actions -->
     <div class="mt-auto flex items-center justify-between gap-2 pt-3 text-xs">
@@ -59,9 +64,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { type Project } from '@/stores/projects'
 import { statusBadgeClass } from '@/utils/status-badge'
+import { fetchProjectReadiness } from '@/utils/readiness-api'
 
 interface Props {
   project: Project
@@ -104,49 +110,6 @@ const STAGE_LABELS: Record<string, string> = {
 }
 const stage = computed(() => (props.project.tapeout_status || 'planning').toLowerCase())
 
-/** Colour per tapeout stage; late projects turn red. */
-const ACCENTS: Record<string, { card: string; bar: string; chip: string }> = {
-  blue: {
-    card: 'border-blue-200 from-blue-50 to-white dark:border-blue-500/30 dark:from-blue-500/15 dark:to-dark-900/40',
-    bar: 'bg-blue-500',
-    chip: 'bg-gradient-to-br from-blue-500 to-indigo-500',
-  },
-  amber: {
-    card: 'border-amber-200 from-amber-50 to-white dark:border-amber-500/30 dark:from-amber-500/15 dark:to-dark-900/40',
-    bar: 'bg-amber-500',
-    chip: 'bg-gradient-to-br from-amber-500 to-orange-500',
-  },
-  violet: {
-    card: 'border-violet-200 from-violet-50 to-white dark:border-violet-500/30 dark:from-violet-500/15 dark:to-dark-900/40',
-    bar: 'bg-violet-500',
-    chip: 'bg-gradient-to-br from-violet-500 to-fuchsia-500',
-  },
-  sky: {
-    card: 'border-sky-200 from-sky-50 to-white dark:border-sky-500/30 dark:from-sky-500/15 dark:to-dark-900/40',
-    bar: 'bg-sky-500',
-    chip: 'bg-gradient-to-br from-sky-500 to-cyan-500',
-  },
-  emerald: {
-    card: 'border-emerald-200 from-emerald-50 to-white dark:border-emerald-500/30 dark:from-emerald-500/15 dark:to-dark-900/40',
-    bar: 'bg-emerald-500',
-    chip: 'bg-gradient-to-br from-emerald-500 to-teal-500',
-  },
-  red: {
-    card: 'border-red-300 from-red-50 to-white dark:border-red-500/40 dark:from-red-500/15 dark:to-dark-900/40',
-    bar: 'bg-red-500',
-    chip: 'bg-gradient-to-br from-red-500 to-rose-500',
-  },
-}
-const STAGE_TONE: Record<string, string> = {
-  planning: 'blue',
-  in_progress: 'amber',
-  frozen: 'violet',
-  submitted: 'sky',
-  under_review: 'sky',
-  accepted: 'emerald',
-  in_fab: 'emerald',
-  done: 'emerald',
-}
 const stageLabel = computed(() => STAGE_LABELS[stage.value] || stage.value.replace(/_/g, ' '))
 const techLine = computed(() =>
   [props.project.foundry, props.project.process_node, props.project.pdk_version && `PDK ${props.project.pdk_version}`]
@@ -166,9 +129,19 @@ const countdown = computed(() => {
   if (n === 0) return 'today'
   return `${n} day${n === 1 ? '' : 's'} left`
 })
-const accent = computed(() => {
-  const late = (daysLeft.value ?? 1) < 0 && countdown.value !== 'taped out'
-  return ACCENTS[late ? 'red' : STAGE_TONE[stage.value] || 'blue']
+const isLate = computed(() => (daysLeft.value ?? 1) < 0 && countdown.value !== 'taped out')
+
+// Readiness score, fetched per card so the list shows progress at a glance.
+const score = ref<number | null>(null)
+const barWidth = ref(0)
+onMounted(async () => {
+  try {
+    const r = await fetchProjectReadiness(props.project.id)
+    score.value = Math.round(Number(r.readiness_score ?? 0))
+    requestAnimationFrame(() => (barWidth.value = score.value ?? 0))
+  } catch {
+    score.value = null
+  }
 })
 const countdownClass = computed(() => {
   const n = daysLeft.value

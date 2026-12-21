@@ -5,57 +5,36 @@ export class DashboardPage extends AppShellPage {
   readonly path = '/dashboard'
 
   title(): Locator {
-    return this.heading(/workspace|dashboard|tapeout program/i)
+    return this.heading(/good (morning|afternoon|evening)/i)
   }
 
-  openProjects(): Locator {
-    return this.button(/open projects/i)
+  liveStatus(): Locator {
+    return this.page.getByTestId('live-status')
   }
 
-  viewStats(): Locator {
-    return this.button(/view stats/i)
+  tapeouts(): Locator {
+    return this.page.getByTestId('tapeouts')
   }
 
-  /** @deprecated use openProjects */
-  getStarted(): Locator {
-    return this.openProjects()
+  emptyState(): Locator {
+    return this.page.getByText(/start your first tape-out/i).first()
   }
 
-  entryCard(name: string | RegExp): Locator {
-    return this.page.getByRole('button', { name }).first()
+  needsYou(): Locator {
+    return this.page.getByTestId('needs-you')
   }
 
-  trySpecLint(): Locator {
-    return this.page.getByRole('button', { name: /run speclint/i }).first()
+  activity(): Locator {
+    return this.page.getByTestId('activity')
   }
 
-  createChecklist(): Locator {
-    return this.page.getByRole('button', { name: /open checklists/i }).first()
-  }
-
-  browseSpecsEntry(): Locator {
-    return this.page.getByRole('button', { name: /browse specs/i }).first()
-  }
-
-  openStatsEntry(): Locator {
-    return this.page.getByRole('button', { name: /open stats/i }).first()
-  }
-
-  /** Stats KPIs must not appear on the entry Dashboard. */
-  async expectNoLiveKpis() {
-    await expect(this.page.getByRole('heading', { name: /^stats$/i, level: 1 })).toHaveCount(0)
-    await expect(this.page.getByText(/^approved$/i)).toHaveCount(0)
-    await expect(this.page.getByText(/^live$/i)).toHaveCount(0)
-  }
-
-  emptyOrZeroHint(): Locator {
-    return this.page
-      .getByText(/no |0 |get started|create your first|nothing yet|start from here/i)
-      .first()
+  /** Either the live tape-out cards or the first-project empty state. */
+  async expectContent() {
+    await expect(this.tapeouts().or(this.emptyState())).toBeVisible({ timeout: 15_000 })
   }
 
   adminNotice(): Locator {
-    return this.page.getByText(/system usage is (admin|superuser)-only/i).first()
+    return this.page.getByText(/system usage is (for )?(admin|superuser)/i).first()
   }
 
   dismissNotice(): Locator {
@@ -67,16 +46,5 @@ export class DashboardPage extends AppShellPage {
     await this.expectVisible(this.title())
   }
 
-  async expectPrimaryCtas() {
-    await this.expectVisible(this.openProjects())
-    const stats = await this.viewStats().isVisible().catch(() => false)
-    const speclint = await this.trySpecLint().isVisible().catch(() => false)
-    const checklist = await this.createChecklist().isVisible().catch(() => false)
-    expect(stats || speclint || checklist).toBeTruthy()
-  }
 
-  async goToChecklistsViaCta() {
-    await this.createChecklist().click()
-    await this.page.waitForURL(/\/checklists/)
-  }
 }

@@ -33,10 +33,11 @@
             </svg>
           </div>
           <input
+            ref="searchInput"
             v-model="searchQuery"
             type="text"
             class="input-field w-full py-2 pl-10 pr-4 text-sm"
-            placeholder="Search companies by name..."
+            placeholder="Search projects and companies…"
             @focus="showDropdown = !!(searchResults?.length)"
             @blur="handleSearchBlur"
             @keydown="handleKeydown"
@@ -53,17 +54,20 @@
           >
             <div v-if="searchLoading" class="p-4 text-gray-500 dark:text-gray-400">Searching...</div>
             <div v-else-if="searchError" class="p-4 text-red-600 dark:text-red-400">{{ searchError }}</div>
-            <div v-else-if="!searchResults?.length" class="p-4 text-gray-500 dark:text-gray-400">No companies found</div>
+            <div v-else-if="!searchResults?.length" class="p-4 text-sm text-gray-500 dark:text-gray-400">Nothing matches “{{ searchQuery }}”</div>
             <div v-else>
               <ul>
-                <li v-for="(item, idx) in (searchResults || [])" :key="item.id"
-                  class="flex cursor-pointer flex-col p-3 hover:bg-gray-100 dark:hover:bg-dark-800"
+                <li v-for="(item, idx) in (searchResults || [])" :key="`${item.kind}-${item.id}`"
+                  class="flex cursor-pointer items-center justify-between gap-3 px-3 py-2.5 hover:bg-gray-100 dark:hover:bg-dark-800"
                   :class="{ 'bg-gray-100 dark:bg-dark-700': idx === highlightedIndex }"
                   @mousedown.prevent="handleResultClick(item)"
                   @mouseenter="handleResultMouseEnter(idx)"
                 >
-                  <span class="font-medium text-gray-900 dark:text-white">{{ item.name }}</span>
-                  <!-- Removed description, createdBy, and status -->
+                  <span class="min-w-0">
+                    <span class="block truncate text-sm font-medium text-gray-900 dark:text-white">{{ item.name }}</span>
+                    <span v-if="item.sub" class="block truncate text-xs text-gray-500">{{ item.sub }}</span>
+                  </span>
+                  <span class="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-[10.5px] font-medium text-gray-500 dark:bg-dark-800 dark:text-gray-400">{{ item.kind === 'project' ? 'Project' : 'Company' }}</span>
                 </li>
               </ul>
             </div>
@@ -218,11 +222,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, onBeforeUnmount, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useBrandingStore } from '@/stores/branding'
 import { useAuthStore } from '@/stores/auth'
 import { useCompaniesStore } from '@/stores/companies'
+import { useProjectsStore } from '@/stores/projects'
 import NotificationBell from './NotificationBell.vue'
 import { currentTheme, toggleTheme } from '@/utils/theme'
 import { toggleSidebar } from '@/utils/sidebarState'
@@ -233,6 +238,7 @@ import { statusBadgeClass } from '@/utils/status-badge'
 const router = useRouter()
 const authStore = useAuthStore()
 const companiesStore = useCompaniesStore()
+const projectsStore = useProjectsStore()
 
 const searchQuery = ref('')
 const profileDropdownRef = ref<HTMLElement | null>(null)
@@ -284,26 +290,30 @@ async function doCompanySearch(query: string) {
   searchLoading.value = true
   searchError.value = ''
   showDropdown.value = true
+  const normalized = query.trim().toLowerCase()
   try {
-    // If you want to support status filter, pass it as the second argument
-    // const companies = await companiesStore.searchCompanies(query, statusFilter.value)
-    const companies = await companiesStore.searchCompanies(query)
-    const list = Array.isArray(companies) ? companies : []
-
-    // Extra client-side guard: only show results whose NAME (or domain) visibly matches the query
-    const normalized = query.trim().toLowerCase()
-    const filtered = list.filter((c: any) => {
-      const name = (c.name || c.company_name || '').toLowerCase()
-      const domain = (c.domain || c.website || '').toLowerCase()
-      return (
-        (name && name.includes(normalized)) ||
-        (domain && domain.includes(normalized))
-      )
-    })
-
-    searchResults.value = filtered
+    if (!projectsStore.projects.length) await projectsStore.loadProjects().catch(() => undefined)
+    const projects = projectsStore.projects
+      .filter((p) => [p.name, p.foundry, p.process_node].some((v) => String(v || '').toLowerCase().includes(normalized)))
+      .slice(0, 6)
+      .map((p) => ({ kind: 'project', id: p.id, name: p.name, sub: [p.foundry, p.process_node].filter(Boolean).join(' '), to: `/projects/${p.id}` }))
+    let companies: any[] = []
+    try {
+      const list = await companiesStore.searchCompanies(query)
+      companies = (Array.isArray(list) ? list : [])
+        .filter((c: any) => {
+          const name = (c.name || c.company_name || '').toLowerCase()
+          const domain = (c.domain || c.website || '').toLowerCase()
+          return (name && name.includes(normalized)) || (domain && domain.includes(normalized))
+        })
+        .slice(0, 5)
+        .map((c: any) => ({ kind: 'company', id: c.id, name: c.name || c.company_name, sub: c.domain || '', to: `/companies/${c.id}` }))
+    } catch {
+      /* company search is admin-only for some roles; projects still show */
+    }
+    searchResults.value = [...projects, ...companies]
   } catch (e) {
-    searchError.value = 'Failed to search'
+    searchError.value = 'Search failed. Try again.'
     searchResults.value = []
   } finally {
     searchLoading.value = false
@@ -311,19 +321,38 @@ async function doCompanySearch(query: string) {
 }
 
 function handleResultClick(item: any) {
-  // Instead of navigating to company details, route to Companies page with search param
-  router.push({ path: '/companies', query: { search: searchQuery.value } })
+  router.push(item.to)
   showDropdown.value = false
+  searchQuery.value = ''
 }
 
 function handleKeydown(e: KeyboardEvent) {
-  if (!showDropdown.value || searchResults.value.length === 0) return
-  if (e.key === 'Enter') {
-    router.push({ path: '/companies', query: { search: searchQuery.value } })
+  if (e.key === 'Escape') {
     showDropdown.value = false
+    ;(e.target as HTMLInputElement).blur()
+    return
   }
-  // Remove arrow navigation and dropdown highlight logic
+  if (!showDropdown.value || searchResults.value.length === 0) return
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault()
+    const n = searchResults.value.length
+    highlightedIndex.value = (highlightedIndex.value + (e.key === 'ArrowDown' ? 1 : -1) + n) % n
+  } else if (e.key === 'Enter') {
+    const item = searchResults.value[Math.max(0, highlightedIndex.value)]
+    if (item) handleResultClick(item)
+  }
 }
+
+const searchInput = ref<HTMLInputElement | null>(null)
+function onGlobalKey(e: KeyboardEvent) {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault()
+    searchInput.value?.focus()
+    searchInput.value?.select()
+  }
+}
+onMounted(() => window.addEventListener('keydown', onGlobalKey))
+onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKey))
 
 function handleResultMouseEnter(idx: number) {
   highlightedIndex.value = idx

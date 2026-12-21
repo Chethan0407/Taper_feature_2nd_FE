@@ -9,8 +9,9 @@ export class ProjectDetailsPage extends AppShellPage {
     await this.page.goto(`${this.path}/${id}`)
   }
 
+  /** The project tabs render once the page has mounted (the old quality-score heading is gone). */
   qualityHeading(): Locator {
-    return this.heading(/quality score breakdown/i)
+    return this.page.getByTestId('project-detail-tabs')
   }
 
   errorHeading(): Locator {
@@ -43,7 +44,7 @@ export class ProjectDetailsPage extends AppShellPage {
 
   async expectLoaded() {
     await this.page.waitForURL(/\/projects\/.+/, { timeout: 15_000 })
-    // Quality section OR error OR still loading — any means the page mounted
+    // Project tabs OR error OR still loading — any means the page mounted
     const quality = this.qualityHeading()
     const err = this.errorHeading()
     const loading = this.page.getByText(/loading project/i)

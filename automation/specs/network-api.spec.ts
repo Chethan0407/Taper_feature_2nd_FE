@@ -25,7 +25,7 @@ test.describe('API & network UI validations @network @regression', () => {
     page,
   }) => {
     void authenticated
-    await failApi(page, /\/projects\/101/, { status: 500, body: { detail: 'boom' }, times: 3 })
+    await failApi(page, /\/projects\/101\/?(\?.*)?$/, { status: 500, body: { detail: 'boom' }, times: 3 })
     await projectDetailsPage.gotoId(101)
     await projectDetailsPage.expectErrorState()
     await expect(page.getByText(/boom|failed|error/i).first()).toBeVisible()
