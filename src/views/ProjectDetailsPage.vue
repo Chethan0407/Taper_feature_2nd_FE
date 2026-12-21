@@ -67,23 +67,18 @@
           >
             <span v-if="project?.foundry" class="status-badge status-badge--neutral">{{ project.foundry }}</span>
             <span v-if="project?.process_node" class="status-badge status-badge--neutral">{{ project.process_node }}</span>
-            <span v-if="project?.tapeout_status" class="status-badge status-badge--info">{{ String(project.tapeout_status).replace(/_/g, ' ') }}</span>
+            <span v-if="project?.tapeout_status" class="status-badge status-badge--info">{{ stageName(project.tapeout_status) }}</span>
           </div>
         </div>
 
+        <ProjectLiveHeader
+          v-if="project?.id"
+          :project-id="String(project.id)"
+          :target-date="project?.target_tapeout_date || null"
+        />
+
         <!-- Tabs -->
         <div class="mb-6 flex flex-wrap gap-2 border-b border-slate-200 dark:border-dark-700" data-testid="project-detail-tabs">
-          <button
-            type="button"
-            class="border-b-2 px-4 py-2.5 text-sm font-semibold transition"
-            :class="activeProjectTab === 'overview'
-              ? 'border-neon-blue text-neon-blue'
-              : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-gray-200'"
-            data-testid="project-tab-overview"
-            @click="activeProjectTab = 'overview'"
-          >
-            Overview
-          </button>
           <button
             type="button"
             class="border-b-2 px-4 py-2.5 text-sm font-semibold transition"
@@ -93,7 +88,18 @@
             data-testid="project-tab-readiness"
             @click="activeProjectTab = 'readiness'"
           >
-            Tapeout Readiness
+            Readiness
+          </button>
+          <button
+            type="button"
+            class="border-b-2 px-4 py-2.5 text-sm font-semibold transition"
+            :class="activeProjectTab === 'overview'
+              ? 'border-neon-blue text-neon-blue'
+              : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-gray-200'"
+            data-testid="project-tab-overview"
+            @click="activeProjectTab = 'overview'"
+          >
+            Specs and checklists
           </button>
         </div>
 
@@ -108,70 +114,33 @@
         />
 
         <div v-show="activeProjectTab === 'overview'">
-        <!-- Quality Score Breakdown at the very top -->
-        <div class="card bg-white dark:bg-dark-900 border border-gray-200 dark:border-dark-700 rounded-2xl shadow-lg p-6 mb-8">
-          <div class="flex items-center justify-between mb-6">
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Quality Score Breakdown</h2>
-            <button 
-              @click="refreshQualityScore"
-              class="px-3 py-2 text-sm bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors flex items-center space-x-2"
-              :disabled="qualityScoreLoading"
-              title="Refresh quality score"
-            >
-              <svg class="w-4 h-4" :class="{ 'animate-spin': qualityScoreLoading }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-              </svg>
-              <span>{{ qualityScoreLoading ? 'Refreshing...' : 'Refresh' }}</span>
-            </button>
-          </div>
-          <!-- Debug info (remove in production) -->
-          <div v-if="!qualityScoreLoading && qualityScoreFetchedOnce && dashboardData.qualityScore === null" class="text-sm text-yellow-500 mb-2">
-            ⚠️ Quality score not loaded yet or API returned error
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-            <div class="text-center">
-              <div class="text-3xl font-bold text-slate-900 dark:text-white mb-2">
-                {{ dashboardData.qualityScore ? dashboardData.qualityScore.spec_approval_rate.toFixed(1) : '0.0' }}%
-              </div>
-              <div class="text-gray-400">Approval Rate</div>
+        <!-- Spec and checklist quality (only once there is something to measure) -->
+        <div
+          v-if="dashboardData.qualityScore && (dashboardData.qualityScore.overall_score || dashboardData.qualityScore.checklist_completion_rate || dashboardData.qualityScore.spec_approval_rate || dashboardData.qualityScore.lint_pass_rate)"
+          class="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4"
+        >
+          <div v-for="m in qualityMetrics" :key="m.label" class="rounded-xl border border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900/70">
+            <p class="text-xs text-zinc-500">{{ m.label }}</p>
+            <p class="mt-1 text-xl font-semibold tabular-nums text-zinc-900 dark:text-white">{{ m.value.toFixed(0) }}<span class="text-sm text-zinc-400">%</span></p>
+            <div class="mt-2 h-1 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+              <div class="h-full rounded-full bg-emerald-500 transition-all duration-700" :style="{ width: `${Math.min(100, m.value)}%` }" />
             </div>
-            <div class="text-center">
-              <div class="text-3xl font-bold text-slate-900 dark:text-white mb-2">
-                {{ dashboardData.qualityScore ? dashboardData.qualityScore.checklist_completion_rate.toFixed(1) : '0.0' }}%
-              </div>
-              <div class="text-gray-400">Completion Rate</div>
-            </div>
-            <div class="text-center">
-              <div class="text-3xl font-bold text-slate-900 dark:text-white mb-2">
-                {{ dashboardData.qualityScore ? dashboardData.qualityScore.lint_pass_rate.toFixed(1) : '0.0' }}%
-              </div>
-              <div class="text-gray-400">Pass Rate</div>
-            </div>
-            <div class="text-center">
-              <div class="text-3xl font-bold text-slate-900 dark:text-white mb-2">
-                {{ dashboardData.qualityScore ? dashboardData.qualityScore.overall_score.toFixed(1) : '0.0' }}%
           </div>
-              <div class="text-gray-400">Overall Score</div>
         </div>
-        </div>
-        </div>
-        <!-- Manage Project Content -->
-          <h2 class="text-2xl font-bold mb-6 text-gray-900 dark:text-white">Manage Project Content</h2>
           <!-- Project Specifications (add/list) -->
           <div class="card bg-white dark:bg-dark-900 border border-gray-200 dark:border-dark-700 rounded-2xl shadow-lg p-6 mb-8">
             <div class="flex items-center justify-between mb-6">
-              <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Project Specifications</h2>
+              <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Specifications</h2>
               <div class="flex items-center space-x-2">
                 <button 
                   @click="loadLinkedContent" 
-                  class="px-3 py-2 text-sm bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors flex items-center space-x-2"
+                  class="rounded-lg p-2 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
                   :disabled="linkedContentLoading"
                   title="Refresh specs list"
                 >
                   <svg class="w-4 h-4" :class="{ 'animate-spin': linkedContentLoading }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                   </svg>
-                  <span>{{ linkedContentLoading ? 'Refreshing...' : 'Refresh' }}</span>
                 </button>
                 <button @click="navigateToSpecsWithContext" class="btn-primary">
                   <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -250,7 +219,7 @@
           <!-- Linked Checklists Section -->
           <div class="card bg-white dark:bg-dark-900 border border-gray-200 dark:border-dark-700 rounded-2xl shadow-lg p-6 mb-8">
             <div class="flex items-center justify-between mb-6">
-              <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Linked Checklists</h2>
+              <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Linked checklists</h2>
               <button 
                 @click="openLinkModal('checklist')" 
                 class="btn-primary px-4 py-2 text-sm flex items-center space-x-2"
@@ -448,18 +417,17 @@
           <!-- Linked Spec Lints Section -->
           <div class="card bg-white dark:bg-dark-900 border border-gray-200 dark:border-dark-700 rounded-2xl shadow-lg p-6 mb-8">
             <div class="flex items-center justify-between mb-6">
-              <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Linked Spec Lints</h2>
+              <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Linked spec lints</h2>
               <div class="flex items-center space-x-2">
                 <button 
                   @click="loadLinkedContent" 
-                  class="px-3 py-2 text-sm bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors flex items-center space-x-2"
+                  class="rounded-lg p-2 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
                   :disabled="linkedContentLoading"
                   title="Refresh lint results"
                 >
                   <svg class="w-4 h-4" :class="{ 'animate-spin': linkedContentLoading }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                   </svg>
-                  <span>{{ linkedContentLoading ? 'Refreshing...' : 'Refresh' }}</span>
                 </button>
                 <button 
                   @click="openLinkLintModal" 
@@ -1075,6 +1043,7 @@ import { onMounted, onBeforeUnmount, onActivated, ref, computed, nextTick, watch
 import { useRoute, useRouter } from 'vue-router'
 import { useProjectsStore, type Project as BaseProject } from '@/stores/projects'
 import ProjectEditModal from '@/components/Projects/ProjectEditModal.vue'
+import ProjectLiveHeader from '@/components/Live/ProjectLiveHeader.vue'
 import TapeoutReadinessTab from '@/components/Projects/TapeoutReadinessTab.vue'
 import { useMetadataStore } from '@/stores/metadata'
 import { useAuthStore } from '@/stores/auth'
@@ -1088,7 +1057,7 @@ import { statusBadgeClass, severityBadgeClass } from '@/utils/status-badge'
 
 const route = useRoute()
 const router = useRouter()
-const activeProjectTab = ref<'overview' | 'readiness'>(route.query.tab === 'readiness' ? 'readiness' : 'overview')
+const activeProjectTab = ref<'overview' | 'readiness'>(route.query.tab === 'overview' ? 'overview' : 'readiness')
 const projectsStore = useProjectsStore()
 const metadataStore = useMetadataStore()
 const authStore = useAuthStore()
@@ -1153,6 +1122,16 @@ const dashboardError = ref<string | null>(null)
 const qualityScoreLoading = ref(false)
 // Track that we attempted at least one fetch; prevents warning on first render
 const qualityScoreFetchedOnce = ref(false)
+const qualityMetrics = computed(() => {
+  const q = dashboardData.value.qualityScore
+  if (!q) return []
+  return [
+    { label: 'Specs approved', value: Number(q.spec_approval_rate || 0) },
+    { label: 'Checklists complete', value: Number(q.checklist_completion_rate || 0) },
+    { label: 'Lint pass rate', value: Number(q.lint_pass_rate || 0) },
+    { label: 'Overall', value: Number(q.overall_score || 0) },
+  ]
+})
 
 // Auto-refresh timer
 const autoRefreshTimer = ref<number | null>(null)
@@ -2008,6 +1987,14 @@ const getStatusColor = (status: string) => {
   }
 }
 
+const STAGE_NAMES: Record<string, string> = {
+  planning: 'Planning', in_progress: 'In progress', frozen: 'Design frozen', submitted: 'Submitted',
+  under_review: 'Foundry review', accepted: 'Foundry accepted', in_fab: 'In fab', done: 'Done',
+}
+const stageName = (s: unknown) => {
+  const k = String(s || '').toLowerCase()
+  return STAGE_NAMES[k] || k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())
+}
 const getChecklistStatusBadgeClass = (status: string) => statusBadgeClass(status)
 
 const getLintStatusBadge = (status: string) => statusBadgeClass(status)

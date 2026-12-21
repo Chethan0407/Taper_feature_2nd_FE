@@ -3,29 +3,29 @@ import { Tags } from '../config'
 import { seedFeatureData } from '../fixtures/seed'
 
 test.describe('Dashboard — user entry @authenticated', () => {
-  test('loads shell and primary CTAs', async ({ authenticated, dashboardPage }) => {
+  test('loads greeting and live status', async ({ authenticated, dashboardPage }) => {
     void authenticated
     await dashboardPage.goto()
     await dashboardPage.expectLoaded()
-    await expect(dashboardPage.openProjects()).toBeVisible()
-    await expect(dashboardPage.viewStats()).toBeVisible()
+    await expect(dashboardPage.liveStatus()).toBeVisible()
+    await expect(dashboardPage.liveStatus()).toContainText(/live|connecting|retrying/i, { timeout: 15_000 })
   })
 
-  test('is entry workspace — no Stats KPI strip', async ({ authenticated, dashboardPage }) => {
+  test('shows tape-outs or the first-project empty state', async ({ authenticated, dashboardPage }) => {
     void authenticated
     await dashboardPage.goto()
     await dashboardPage.expectLoaded()
-    await dashboardPage.expectNoLiveKpis()
+    await dashboardPage.expectContent()
   })
 
-  test('Run SpecLint entry navigates', async ({ authenticated, dashboardPage, page }) => {
+  test('with projects, shows Needs you and Activity', async ({ authenticated, dashboardPage }) => {
     void authenticated
     await dashboardPage.goto()
     await dashboardPage.expectLoaded()
-    const cta = dashboardPage.trySpecLint()
-    if (await cta.isVisible().catch(() => false)) {
-      await cta.click()
-      await expect(page).toHaveURL(/\/speclint/)
+    await dashboardPage.expectContent()
+    if (await dashboardPage.tapeouts().isVisible()) {
+      await expect(dashboardPage.needsYou()).toBeVisible()
+      await expect(dashboardPage.activity()).toBeVisible()
     }
   })
 
@@ -33,59 +33,10 @@ test.describe('Dashboard — user entry @authenticated', () => {
     void authenticated
     await page.goto('/dashboard?notice=admin_required')
     const notice = dashboardPage.adminNotice()
-    if (await notice.isVisible({ timeout: 5_000 }).catch(() => false)) {
+    if (await notice.isVisible().catch(() => false)) {
       await dashboardPage.dismissNotice().click()
+      await expect(page).toHaveURL(/\/dashboard$/)
     }
-  })
-
-  test('entry CTAs present', async ({ authenticated, dashboardPage }) => {
-    void authenticated
-    await dashboardPage.goto()
-    await dashboardPage.expectLoaded()
-    await dashboardPage.expectPrimaryCtas()
-  })
-
-  test('Open Checklists entry navigates', async ({ authenticated, dashboardPage, page }) => {
-    void authenticated
-    await dashboardPage.goto()
-    await dashboardPage.expectLoaded()
-    const cta = dashboardPage.createChecklist()
-    if (await cta.isVisible().catch(() => false)) {
-      await cta.click()
-      await expect(page).toHaveURL(/\/checklists/)
-    }
-  })
-
-  test('Browse Specs entry navigates', async ({ authenticated, dashboardPage, page }) => {
-    void authenticated
-    await dashboardPage.goto()
-    await dashboardPage.expectLoaded()
-    await dashboardPage.browseSpecsEntry().click()
-    await expect(page).toHaveURL(/\/specs/)
-  })
-
-  test('Open Stats entry card navigates', async ({ authenticated, dashboardPage, page }) => {
-    void authenticated
-    await dashboardPage.goto()
-    await dashboardPage.expectLoaded()
-    await dashboardPage.openStatsEntry().click()
-    await expect(page).toHaveURL(/\/stats/)
-  })
-
-  test('View Stats navigates to /stats', async ({ authenticated, dashboardPage, page }) => {
-    void authenticated
-    await dashboardPage.goto()
-    await dashboardPage.expectLoaded()
-    await dashboardPage.viewStats().click()
-    await expect(page).toHaveURL(/\/stats/)
-  })
-
-  test('Open Projects CTA navigates', async ({ authenticated, dashboardPage, page }) => {
-    void authenticated
-    await dashboardPage.goto()
-    await dashboardPage.expectLoaded()
-    await dashboardPage.openProjects().click()
-    await expect(page).toHaveURL(/\/projects/)
   })
 
   test('sidebar nav from dashboard to projects', async ({ authenticated, dashboardPage, page }) => {

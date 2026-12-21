@@ -17,29 +17,11 @@
       <!-- Header strip -->
       <section class="settings-card">
         <div class="settings-card-body !gap-6">
-          <div class="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Tapeout readiness</p>
-              <h2 class="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
-                Score
-                <span class="text-neon-blue">{{ scoreLabel }}</span>
-              </h2>
-              <p class="mt-1 text-sm text-slate-500 dark:text-gray-400">
-                Upload DRC / LVS / STA reports and TapeOutOps reads the result for you. Tools like Calibre run outside TapeOutOps.
-              </p>
-            </div>
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <p class="text-sm text-slate-500 dark:text-gray-400">
+              Upload DRC, LVS and STA reports and TapeOutOps reads the result. The tools themselves run outside TapeOutOps.
+            </p>
             <div class="flex flex-wrap items-center gap-2">
-              <span :class="statusBadgeClass(readiness?.tapeout_status || projectTapeoutStatus || 'planning')">
-                {{ String(readiness?.tapeout_status || projectTapeoutStatus || 'planning').replace(/_/g, ' ') }}
-              </span>
-              <span
-                class="rounded-full border px-3 py-1 text-xs font-semibold"
-                :class="isFrozen
-                  ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-400/50 dark:bg-amber-500/15 dark:text-amber-200'
-                  : 'border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300'"
-              >
-                {{ isFrozen ? 'Design frozen' : 'Design open' }}
-              </span>
               <button
                 type="button"
                 class="btn-secondary px-4 py-2 text-sm disabled:opacity-50"
@@ -64,44 +46,13 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <div class="rounded-xl border border-slate-200 px-3 py-2 dark:border-dark-600">
-              <p class="text-xs uppercase tracking-wide text-slate-500">Foundry</p>
-              <p class="mt-0.5 font-medium text-slate-900 dark:text-white">{{ profile.foundry || '—' }}</p>
-            </div>
-            <div class="rounded-xl border border-slate-200 px-3 py-2 dark:border-dark-600">
-              <p class="text-xs uppercase tracking-wide text-slate-500">Node</p>
-              <p class="mt-0.5 font-medium text-slate-900 dark:text-white">{{ profile.node || '—' }}</p>
-            </div>
-            <div class="rounded-xl border border-slate-200 px-3 py-2 dark:border-dark-600">
-              <p class="text-xs uppercase tracking-wide text-slate-500">PDK</p>
-              <p class="mt-0.5 font-medium text-slate-900 dark:text-white">{{ profile.pdk || '—' }}</p>
-            </div>
-            <div class="rounded-xl border border-slate-200 px-3 py-2 dark:border-dark-600">
-              <p class="text-xs uppercase tracking-wide text-slate-500">Blockers</p>
-              <p class="mt-0.5 font-medium text-slate-900 dark:text-white">{{ blockers.length }}</p>
-            </div>
-          </div>
         </div>
       </section>
-
-      <!-- Next step -->
-      <div
-        v-if="readiness?.next_step"
-        class="flex items-center gap-3 rounded-xl border px-4 py-3 text-sm"
-        :class="blockers.length
-          ? 'border-slate-200 bg-white text-slate-800 dark:border-dark-600 dark:bg-dark-900 dark:text-gray-200'
-          : 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200'"
-        data-testid="readiness-next-step"
-      >
-        <span class="text-xs font-semibold uppercase tracking-wide opacity-70">Next step</span>
-        <span class="font-medium">{{ readiness.next_step }}</span>
-      </div>
 
       <!-- Blockers -->
       <section class="settings-card" data-testid="readiness-blockers">
         <div class="settings-card-body">
-          <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Blockers</h3>
+          <h3 class="text-lg font-semibold text-slate-900 dark:text-white">All blockers</h3>
           <p v-if="!blockers.length" class="text-sm text-slate-500 dark:text-gray-400">No blockers reported.</p>
           <ul v-else class="divide-y divide-slate-200 dark:divide-dark-700">
             <li v-for="(b, idx) in blockers" :key="b.id ?? idx" class="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
@@ -455,10 +406,18 @@ function gateLabel(gate: SignoffGate) {
 }
 
 /** Blockers/gaps come back either as plain strings or as {title, message} objects. */
+function tidyBlocker(t: string): string {
+  return t
+    .replace(/\bIR_EM\b/g, 'IR/EM')
+    .replace(/\bPACKAGING\b/g, 'Packaging')
+    .replace(/\bFOUNDRY\b/g, 'Foundry')
+    .replace(/^(.+?) gate is pending$/, '$1 has no report yet')
+    .replace(/(\d+) (\w+)\(s\)/g, (_, n, w) => `${n} ${w}${Number(n) === 1 ? '' : 's'}`)
+}
 function itemText(item: unknown): string {
-  if (typeof item === 'string') return item
+  if (typeof item === 'string') return tidyBlocker(item)
   const o = (item || {}) as Record<string, unknown>
-  return String(o.title || o.message || o.description || o.code || '—')
+  return tidyBlocker(String(o.title || o.message || o.description || o.code || '—'))
 }
 function itemDetail(item: unknown): string {
   if (typeof item === 'string') return ''
@@ -478,6 +437,8 @@ function flash(msg: string, isError = false) {
 
 async function loadReadiness() {
   readiness.value = await fetchProjectReadiness(props.projectId)
+  // Lets the live header above the tabs pick up gate and waiver changes made here.
+  window.dispatchEvent(new Event('readiness-updated'))
 }
 
 async function loadGaps() {
