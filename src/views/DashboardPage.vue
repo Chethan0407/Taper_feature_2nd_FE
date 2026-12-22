@@ -59,7 +59,7 @@
             <article
               v-for="p in sortedLive"
               :key="p.id"
-              class="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/70 dark:hover:border-zinc-700"
+              style="--accent: #10b981" class="tone rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/70 dark:hover:border-zinc-700"
             >
               <div class="flex flex-wrap items-start justify-between gap-4">
                 <div class="min-w-0 flex-1">
@@ -96,7 +96,7 @@
 
           <div class="grid gap-4 lg:grid-cols-5">
             <!-- Needs you -->
-            <section class="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm lg:col-span-3 dark:border-zinc-800 dark:bg-zinc-900/70" data-testid="needs-you">
+            <section style="--accent: #f59e0b" class="tone rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm lg:col-span-3 dark:border-zinc-800 dark:bg-zinc-900/70" data-testid="needs-you">
               <div class="mb-2 flex items-center justify-between">
                 <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">Needs you</h2>
                 <span v-if="needs.length" class="rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums" :class="criticalCount ? 'bg-red-500/10 text-red-600 dark:text-red-300' : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'">{{ needs.length }}</span>
@@ -123,7 +123,7 @@
             </section>
 
             <!-- Activity -->
-            <section class="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm lg:col-span-2 dark:border-zinc-800 dark:bg-zinc-900/70" data-testid="activity">
+            <section style="--accent: #0ea5e9" class="tone rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm lg:col-span-2 dark:border-zinc-800 dark:bg-zinc-900/70" data-testid="activity">
               <div class="mb-2 flex items-center justify-between">
                 <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">Activity</h2>
                 <router-link to="/activity" class="text-xs font-medium text-zinc-500 hover:text-neon-blue">Audit log</router-link>

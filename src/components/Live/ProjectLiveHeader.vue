@@ -1,6 +1,6 @@
 <template>
   <section
-    class="mb-6 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/70"
+    style="--accent: #10b981" class="tone mb-6 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/70"
     data-testid="project-live-header"
   >
     <div v-if="!readiness && loading" class="h-24 animate-pulse rounded-xl bg-zinc-200/60 dark:bg-zinc-800/50" />

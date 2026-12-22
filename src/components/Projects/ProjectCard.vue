@@ -1,6 +1,7 @@
 <template>
   <div
-    class="card group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+    :style="{ '--accent': cardAccent }"
+    class="tone card group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
     :class="isLate ? 'border-red-300 bg-white dark:border-red-500/40 dark:bg-zinc-900/70' : 'border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/70 dark:hover:border-zinc-700'"
     @click="handleCardClick"
   >
@@ -74,6 +75,9 @@ interface Props {
 }
 
 const props = defineProps<Props>()
+const ACCENTS = ['#10b981', '#0ea5e9', '#8b5cf6', '#f59e0b', '#d946ef', '#14b8a6']
+/** Each project keeps its own colour; late projects go red. */
+const cardAccent = computed(() => (isLate.value ? '#ef4444' : ACCENTS[Math.abs(Number(props.project?.id) || 0) % ACCENTS.length]))
 
 
 const emit = defineEmits<{

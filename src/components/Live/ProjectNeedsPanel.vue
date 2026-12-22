@@ -1,7 +1,7 @@
 <template>
   <div class="grid gap-4 lg:grid-cols-5" data-testid="project-needs">
     <!-- What this tape-out needs from people -->
-    <section class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/60 lg:col-span-3">
+    <section style="--accent: #f59e0b" class="tone rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/60 lg:col-span-3">
       <div class="mb-1 flex items-center justify-between">
         <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">Waiting on someone</h2>
         <span v-if="needs.length" class="text-xs tabular-nums text-zinc-400">{{ needs.length }}</span>
@@ -26,7 +26,7 @@
     </section>
 
     <!-- What happened on this tape-out -->
-    <section class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/60 lg:col-span-2">
+    <section style="--accent: #0ea5e9" class="tone rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/60 lg:col-span-2">
       <div class="mb-1 flex items-center justify-between">
         <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">Recent</h2>
         <router-link to="/activity" class="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white">All activity →</router-link>
