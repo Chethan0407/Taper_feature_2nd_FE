@@ -28,11 +28,9 @@
           <!-- Customer branding keeps our name visible too -->
           <span
             v-if="isCustomBrand"
-            class="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-gray-400"
+            class="mt-0.5 block truncate text-[11px] tracking-wide text-slate-400 dark:text-zinc-500"
             data-testid="powered-by"
-          >
-            on <AppLogo :size="12" /> <span class="text-slate-700 dark:text-gray-200">TapeOut<span class="text-emerald-600 dark:text-emerald-400">Ops</span></span>
-          </span>
+          >Powered by <span class="font-medium text-slate-500 dark:text-zinc-400">TapeOutOps</span></span>
         </span>
         <button
           type="button"
