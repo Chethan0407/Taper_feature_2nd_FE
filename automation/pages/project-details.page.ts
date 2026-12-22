@@ -69,8 +69,18 @@ export class ProjectDetailsPage extends AppShellPage {
     await expect(this.qualityHeading()).toBeVisible({ timeout: 15_000 })
   }
 
+  /** "Specs and checklists" tab (was called Overview before the top-bar tabs). */
   overviewTab(): Locator {
-    return this.page.getByTestId('project-tab-overview')
+    return this.page.getByTestId('project-tab-specs')
+  }
+
+  tab(key: 'readiness' | 'signoffs' | 'waivers' | 'foundry' | 'specs'): Locator {
+    return this.page.getByTestId(`project-tab-${key}`)
+  }
+
+  async openTab(key: 'readiness' | 'signoffs' | 'waivers' | 'foundry' | 'specs') {
+    await this.tab(key).click()
+    await expect(this.tab(key)).toHaveAttribute('aria-current', 'page')
   }
 
   readinessTab(): Locator {
@@ -86,13 +96,12 @@ export class ProjectDetailsPage extends AppShellPage {
     await expect(this.readinessPanel()).toBeVisible({ timeout: 15_000 })
   }
 
+  /** Overview tab: live readiness header, gaps and the freeze control. */
   async expectReadinessBoard() {
     await expect(this.readinessPanel()).toBeVisible({ timeout: 15_000 })
     await expect(this.page.getByTestId('readiness-blockers')).toBeVisible()
     await expect(this.page.getByTestId('readiness-gaps')).toBeVisible()
-    await expect(this.page.getByTestId('readiness-gates')).toBeVisible()
     await expect(this.page.getByTestId('readiness-freeze-btn')).toBeVisible()
-    await expect(this.page.getByTestId('tapeout-ops-extras')).toBeVisible()
   }
 
   linkModal(): Locator {

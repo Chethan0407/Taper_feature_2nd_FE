@@ -1,5 +1,6 @@
 <template>
   <div class="min-h-screen app-page">
+    
     <Sidebar />
     
     <div class="lg:ml-64">
@@ -188,27 +189,27 @@
 
         <!-- Statistics Section -->
         <div class="mx-auto grid max-w-7xl grid-cols-2 gap-3 md:grid-cols-4">
-          <div class="stat-tile !text-left !p-4 border-sky-500/30 bg-sky-500/5">
-            <p class="text-xs font-medium uppercase tracking-wide text-sky-400">Total Templates</p>
-            <p class="mt-1 font-display text-2xl font-bold text-sky-300">
+          <div class="stat-tile !text-left !p-4">
+            <p class="text-xs text-zinc-500">Total Templates</p>
+            <p class="mt-1 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white">
               {{ checklistsStore.stats?.total_templates ?? (checklistsStore.statsLoading ? '…' : checklistsStore.list.length) }}
             </p>
           </div>
-          <div class="stat-tile !text-left !p-4 border-violet-500/30 bg-violet-500/5">
-            <p class="text-xs font-medium uppercase tracking-wide text-violet-400">Active Checklists</p>
-            <p class="mt-1 font-display text-2xl font-bold text-violet-300">
+          <div class="stat-tile !text-left !p-4">
+            <p class="text-xs text-zinc-500">Active Checklists</p>
+            <p class="mt-1 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white">
               {{ checklistsStore.stats?.active_checklists ?? (checklistsStore.statsLoading ? '…' : activeChecklists.length) }}
             </p>
           </div>
-          <div class="stat-tile !text-left !p-4 border-emerald-500/30 bg-emerald-500/5">
-            <p class="text-xs font-medium uppercase tracking-wide text-emerald-400">Approved</p>
-            <p class="mt-1 font-display text-2xl font-bold text-emerald-300">
+          <div class="stat-tile !text-left !p-4">
+            <p class="text-xs text-zinc-500">Approved</p>
+            <p class="mt-1 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white">
               {{ checklistsStore.stats?.approved_checklists ?? (checklistsStore.statsLoading ? '…' : approvedCount) }}
             </p>
           </div>
-          <div class="stat-tile !text-left !p-4 border-amber-500/30 bg-amber-500/5">
-            <p class="text-xs font-medium uppercase tracking-wide text-amber-400">Avg. Completion</p>
-            <p class="mt-1 font-display text-2xl font-bold text-amber-300">
+          <div class="stat-tile !text-left !p-4">
+            <p class="text-xs text-zinc-500">Avg. Completion</p>
+            <p class="mt-1 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white">
               {{ checklistsStore.stats ? `${Math.round(checklistsStore.stats.avg_completion_rate)}%` : (checklistsStore.statsLoading ? '…' : `${averageCompletion}%`) }}
             </p>
           </div>

@@ -15,7 +15,7 @@
 
     <template v-else>
       <!-- Header strip -->
-      <section class="settings-card">
+      <section v-if="show('readiness', 'signoffs')" class="settings-card">
         <div class="settings-card-body !gap-6">
           <div class="flex flex-wrap items-center justify-between gap-4">
             <p class="text-sm text-slate-500 dark:text-gray-400">
@@ -50,7 +50,7 @@
       </section>
 
       <!-- Blockers -->
-      <section class="settings-card" data-testid="readiness-blockers">
+      <section v-if="section === 'all'" class="settings-card" data-testid="readiness-blockers">
         <div class="settings-card-body">
           <h3 class="text-lg font-semibold text-slate-900 dark:text-white">All blockers</h3>
           <p v-if="!blockers.length" class="text-sm text-slate-500 dark:text-gray-400">No blockers reported.</p>
@@ -70,7 +70,7 @@
       </section>
 
       <!-- Gaps -->
-      <section v-if="extraGaps.length || gapsError" class="settings-card" data-testid="readiness-gaps">
+      <section v-if="show('readiness') && (extraGaps.length || gapsError)" class="settings-card" data-testid="readiness-gaps">
         <div class="settings-card-body">
           <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Other gaps</h3>
           <p class="text-sm text-slate-500 dark:text-gray-400">Not blocking, but still incomplete.</p>
@@ -95,7 +95,7 @@
       </section>
 
       <!-- Sign-off matrix (GET /projects/{id}/signoff-matrix) -->
-      <section data-testid="signoff-matrix" class="settings-card">
+      <section v-if="show('signoffs')" data-testid="signoff-matrix" class="settings-card">
         <div class="settings-card-body">
           <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -159,7 +159,7 @@
       </section>
 
       <!-- Gate cards -->
-      <section data-testid="readiness-gates">
+      <section v-if="show('signoffs')" data-testid="readiness-gates">
         <div class="mb-4 flex items-end justify-between gap-3">
           <div>
             <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Signoff gates</h3>
@@ -286,8 +286,9 @@
     </template>
 
     <TapeoutOpsExtras
-      v-if="!loading"
-      class="mt-8"
+      v-if="!loading && extrasParts.length"
+      :class="section === 'all' ? 'mt-8' : ''"
+      :parts="extrasParts"
       :project-id="projectId"
       @changed="onExtrasChanged"
     />
@@ -328,7 +329,20 @@ const props = defineProps<{
   pdkVersion?: string
   projectTapeoutStatus?: string
   projectName?: string
+  /** Which part of the board to show; each tape-out tab shows one. */
+  section?: 'all' | 'readiness' | 'signoffs' | 'waivers' | 'foundry'
 }>()
+
+const section = computed(() => props.section || 'all')
+function show(...parts: string[]) {
+  return section.value === 'all' || parts.includes(section.value)
+}
+const extrasParts = computed<string[]>(() => {
+  if (section.value === 'all') return ['waivers', 'packages', 'submissions', 'fab-lots']
+  if (section.value === 'waivers') return ['waivers']
+  if (section.value === 'foundry') return ['packages', 'submissions', 'fab-lots']
+  return []
+})
 
 const loading = ref(true)
 const fatalError = ref('')

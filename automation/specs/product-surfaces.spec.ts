@@ -37,14 +37,14 @@ test.describe('Landing honesty from public APIs @smoke', () => {
 })
 
 test.describe('Product surfaces from live APIs @authenticated @smoke', () => {
-  test('sign-off matrix on readiness tab', {
+  test('sign-off matrix on sign-offs tab', {
     tag: [Tags.smoke, Tags.critical],
   }, async ({ authenticated, projectDetailsPage, page }) => {
     void authenticated
     await seedFeatureData(page)
     await projectDetailsPage.gotoId(101)
     await projectDetailsPage.expectLoaded()
-    await projectDetailsPage.openReadinessTab()
+    await projectDetailsPage.openTab('signoffs')
     await expect(page.getByTestId('signoff-matrix')).toBeVisible({ timeout: 15_000 })
     await expect(page.getByTestId('signoff-matrix').getByText(/^DRC$/i)).toBeVisible()
     await expect(page.getByTestId('signoff-matrix').getByRole('button', { name: /^Approve$/i }).first()).toBeVisible()
@@ -62,7 +62,8 @@ test.describe('Product surfaces from live APIs @authenticated @smoke', () => {
     void authenticated
     await page.goto('/activity')
     await expect(page.getByTestId('activity-audit')).toBeVisible({ timeout: 15_000 })
-    await expect(page.getByText(/vendor\.acknowledged|signoff\.approved/i).first()).toBeVisible()
+    await expect(page.getByText(/vendor\.acknowledged|signoff\.approved|vendor acknowledged|signoff approved/i).first()).toBeVisible()
+    await page.getByRole('button', { name: /more filters/i }).click()
     await page.getByPlaceholder(/project, vendor/i).fill('vendor')
     await page.getByRole('button', { name: /apply filters/i }).click()
     await expect(page.getByTestId('activity-audit')).toBeVisible()

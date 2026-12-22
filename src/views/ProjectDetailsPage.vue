@@ -1,5 +1,6 @@
 <template>
   <div class="min-h-screen app-page">
+    
     <Sidebar />
     
     <div class="lg:ml-64">
@@ -53,58 +54,56 @@
         <!-- Project Content - Show if project exists OR if we have route params (fallback) -->
         <template v-if="project || route.params.id">
         <!-- Project header -->
-        <div class="mb-6" data-testid="project-detail-header">
-          <nav class="mb-2 flex items-center gap-1.5 text-sm text-slate-500 dark:text-gray-400" aria-label="Breadcrumb">
-            <router-link to="/projects" class="hover:text-slate-900 dark:hover:text-white">Projects</router-link>
+        <div class="mb-5" data-testid="project-detail-header">
+          <nav class="mb-2 flex items-center gap-1.5 text-sm text-zinc-500" aria-label="Breadcrumb">
+            <router-link to="/projects" class="hover:text-zinc-900 dark:hover:text-white">Projects</router-link>
             <span aria-hidden="true">/</span>
-            <span class="truncate text-slate-700 dark:text-gray-300">{{ project?.name || 'Project' }}</span>
+            <span class="truncate text-zinc-700 dark:text-zinc-300">{{ project?.name || 'Project' }}</span>
           </nav>
-          <h1 class="page-title truncate">{{ project?.name || 'Project' }}</h1>
-          <p v-if="project?.description" class="page-subtitle">{{ project.description }}</p>
-          <div
-            v-if="project?.foundry || project?.process_node || project?.tapeout_status"
-            class="mt-3 flex flex-wrap gap-2"
-          >
-            <span v-if="project?.foundry" class="status-badge status-badge--neutral">{{ project.foundry }}</span>
-            <span v-if="project?.process_node" class="status-badge status-badge--neutral">{{ project.process_node }}</span>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h1 class="page-title truncate">{{ project?.name || 'Project' }}</h1>
+            <span v-if="project?.foundry || project?.process_node" class="status-badge status-badge--neutral">{{ [project?.foundry, project?.process_node].filter(Boolean).join(' ') }}</span>
             <span v-if="project?.tapeout_status" class="status-badge status-badge--info">{{ stageName(project.tapeout_status) }}</span>
           </div>
+          <p v-if="project?.description" class="page-subtitle max-w-3xl">{{ project.description }}</p>
         </div>
 
+        <!-- Tabs -->
+        <nav class="no-scrollbar mb-6 flex gap-1 overflow-x-auto border-b border-zinc-200 dark:border-zinc-800" data-testid="project-detail-tabs" aria-label="Tape-out">
+          <router-link
+            v-for="t in projectTabs"
+            :key="t.key"
+            :to="{ path: route.path, query: t.key === 'readiness' ? {} : { tab: t.key } }"
+            class="relative -mb-px flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm transition-colors"
+            :class="activeProjectTab === t.key
+              ? 'border-zinc-900 font-medium text-zinc-900 dark:border-white dark:text-white'
+              : 'border-transparent text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'"
+            :aria-current="activeProjectTab === t.key ? 'page' : undefined"
+            :data-testid="`project-tab-${t.key}`"
+          >
+            {{ t.label }}
+            <span v-if="t.count" class="rounded px-1 text-[11px] tabular-nums" :class="t.hot ? 'bg-red-500/10 text-red-600 dark:text-red-400' : 'text-zinc-400'">{{ t.count }}</span>
+          </router-link>
+        </nav>
+
         <ProjectLiveHeader
-          v-if="project?.id"
+          v-if="project?.id && activeProjectTab === 'readiness'"
           :project-id="String(project.id)"
           :target-date="project?.target_tapeout_date || null"
         />
 
-        <!-- Tabs -->
-        <div class="mb-6 flex flex-wrap gap-2 border-b border-slate-200 dark:border-dark-700" data-testid="project-detail-tabs">
-          <button
-            type="button"
-            class="border-b-2 px-4 py-2.5 text-sm font-semibold transition"
-            :class="activeProjectTab === 'readiness'
-              ? 'border-neon-blue text-neon-blue'
-              : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-gray-200'"
-            data-testid="project-tab-readiness"
-            @click="activeProjectTab = 'readiness'"
-          >
-            Readiness
-          </button>
-          <button
-            type="button"
-            class="border-b-2 px-4 py-2.5 text-sm font-semibold transition"
-            :class="activeProjectTab === 'overview'
-              ? 'border-neon-blue text-neon-blue'
-              : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-gray-200'"
-            data-testid="project-tab-overview"
-            @click="activeProjectTab = 'overview'"
-          >
-            Specs and checklists
-          </button>
-        </div>
+        <ProjectNeedsPanel
+          v-if="project?.id && activeProjectTab === 'readiness'"
+          class="mb-6"
+          :project-id="String(project.id)"
+          :project-name="project?.name"
+          :target-date="project?.target_tapeout_date || null"
+        />
 
         <TapeoutReadinessTab
-          v-if="activeProjectTab === 'readiness'"
+          v-if="activeProjectTab !== 'specs'"
+          :key="activeProjectTab"
+          :section="activeProjectTab"
           :project-id="String(project?.id || route.params.id)"
           :foundry="project?.foundry"
           :process-node="project?.process_node"
@@ -113,7 +112,7 @@
           :project-name="project?.name"
         />
 
-        <div v-show="activeProjectTab === 'overview'">
+        <div v-show="activeProjectTab === 'specs'">
         <!-- Spec and checklist quality (only once there is something to measure) -->
         <div
           v-if="dashboardData.qualityScore && (dashboardData.qualityScore.overall_score || dashboardData.qualityScore.checklist_completion_rate || dashboardData.qualityScore.spec_approval_rate || dashboardData.qualityScore.lint_pass_rate)"
@@ -1043,6 +1042,9 @@ import { onMounted, onBeforeUnmount, onActivated, ref, computed, nextTick, watch
 import { useRoute, useRouter } from 'vue-router'
 import { useProjectsStore, type Project as BaseProject } from '@/stores/projects'
 import ProjectEditModal from '@/components/Projects/ProjectEditModal.vue'
+import { gateTone, liveCounts } from '@/utils/tapeout-live'
+import { fetchProjectReadiness, type SignoffGate } from '@/utils/readiness-api'
+import ProjectNeedsPanel from '@/components/Live/ProjectNeedsPanel.vue'
 import ProjectLiveHeader from '@/components/Live/ProjectLiveHeader.vue'
 import TapeoutReadinessTab from '@/components/Projects/TapeoutReadinessTab.vue'
 import { useMetadataStore } from '@/stores/metadata'
@@ -1057,7 +1059,43 @@ import { statusBadgeClass, severityBadgeClass } from '@/utils/status-badge'
 
 const route = useRoute()
 const router = useRouter()
-const activeProjectTab = ref<'overview' | 'readiness'>(route.query.tab === 'overview' ? 'overview' : 'readiness')
+type ProjectTab = 'readiness' | 'signoffs' | 'waivers' | 'foundry' | 'specs'
+const PROJECT_TAB_KEYS: ProjectTab[] = ['readiness', 'signoffs', 'waivers', 'foundry', 'specs']
+/** The tab lives in the URL (?tab=…) so the top bar's tabs and links can drive it. */
+const projectTabs = computed(() => {
+  const c = liveCounts.projectId === String(route.params.id) ? liveCounts : null
+  return [
+    { key: 'readiness', label: 'Overview' },
+    { key: 'signoffs', label: 'Sign-offs', count: c?.openGates || 0 },
+    { key: 'waivers', label: 'Waivers', count: c?.openWaivers || 0, hot: !!c?.expiredWaivers },
+    { key: 'foundry', label: 'Foundry' },
+    { key: 'specs', label: 'Specs and checklists' },
+  ] as Array<{ key: ProjectTab; label: string; count?: number; hot?: boolean }>
+})
+async function refreshTabCounts() {
+  const id = String(route.params.id || '')
+  if (!id) return
+  try {
+    const r = await fetchProjectReadiness(id)
+    if (id !== String(route.params.id || '')) return
+    liveCounts.projectId = id
+    liveCounts.openGates = ((r?.gates as SignoffGate[] | undefined) || []).filter((g) => !['pass', 'waived'].includes(gateTone(g))).length
+    liveCounts.openWaivers = Number((r?.waivers_summary as Record<string, unknown> | undefined)?.open || 0)
+    liveCounts.expiredWaivers = ((r?.blockers as unknown[] | undefined) || []).filter((b) => /expired/i.test(String(typeof b === 'string' ? b : (b as any)?.title || ''))).length
+  } catch {
+    /* counts are optional */
+  }
+}
+watch(() => route.params.id, () => void refreshTabCounts(), { immediate: true })
+const onTabCountsChanged = () => void refreshTabCounts()
+onMounted(() => window.addEventListener('readiness-updated', onTabCountsChanged))
+onBeforeUnmount(() => window.removeEventListener('readiness-updated', onTabCountsChanged))
+
+const activeProjectTab = computed<ProjectTab>(() => {
+  const t = String(route.query.tab || '')
+  if (t === 'overview') return 'specs'
+  return (PROJECT_TAB_KEYS as string[]).includes(t) ? (t as ProjectTab) : 'readiness'
+})
 const projectsStore = useProjectsStore()
 const metadataStore = useMetadataStore()
 const authStore = useAuthStore()

@@ -1,6 +1,10 @@
 // Shared helpers for the live views (dashboard, project header): gate labels and tones,
 // tape-out countdowns, relative times, and the "Needs you" list derived from real project data.
+import { reactive } from 'vue'
 import type { ProjectReadiness, SignoffGate, Waiver } from '@/utils/readiness-api'
+
+/** Counts for the open tape-out's tabs (filled by ProjectLiveHeader, read by the top bar). */
+export const liveCounts = reactive({ projectId: '', openGates: 0, openWaivers: 0, expiredWaivers: 0 })
 
 const GATE_LABELS: Record<string, string> = {
   IR_EM: 'IR/EM',
@@ -97,6 +101,8 @@ export type NeedItem = {
   action: string
   projectId: string | number
   projectName: string
+  /** Which tape-out tab handles it. */
+  tab?: 'readiness' | 'signoffs' | 'waivers'
 }
 
 export type ProjectLive = {
@@ -124,12 +130,12 @@ export function needsYou(projects: ProjectLive[], now = Date.now()): NeedItem[] 
       const d = daysUntil(exp, now)
       const owner = (w.owner_email || w.created_by) as string | undefined
       if (status === 'approved' && d !== null && d < 0) {
-        items.push({ ...base, key: `${p.id}-w${w.id}-exp`, severity: 'critical', title: `Waiver “${w.title || w.rule_id}” expired ${relativeTime(exp, now)}`, detail: `Blocks tape-out${owner ? ` · raised by ${personName(owner)}` : ''}`, action: 'Review' })
+        items.push({ ...base, key: `${p.id}-w${w.id}-exp`, tab: 'waivers', severity: 'critical', title: `Waiver “${w.title || w.rule_id}” expired ${relativeTime(exp, now)}`, detail: `Blocks tape-out${owner ? ` · raised by ${personName(owner)}` : ''}`, action: 'Review' })
       } else if (status === 'approved' && d !== null && d <= 14) {
-        items.push({ ...base, key: `${p.id}-w${w.id}-soon`, severity: 'warning', title: `Waiver “${w.title || w.rule_id}” expires ${d === 0 ? 'today' : `in ${d} days`}`, detail: 'Renew it or fix the violation', action: 'Review' })
+        items.push({ ...base, key: `${p.id}-w${w.id}-soon`, tab: 'waivers', severity: 'warning', title: `Waiver “${w.title || w.rule_id}” expires ${d === 0 ? 'today' : `in ${d} days`}`, detail: 'Renew it or fix the violation', action: 'Review' })
       } else if (status === 'open') {
         const blocker = String(w.severity || '').toLowerCase() === 'blocker'
-        items.push({ ...base, key: `${p.id}-w${w.id}-open`, severity: blocker ? 'critical' : 'warning', title: `Waiver “${w.title || w.rule_id}” awaits review`, detail: `${blocker ? 'Blocker' : 'Raised'}${owner ? ` by ${personName(owner)}` : ''}`, action: 'Review' })
+        items.push({ ...base, key: `${p.id}-w${w.id}-open`, tab: 'waivers', severity: blocker ? 'critical' : 'warning', title: `Waiver “${w.title || w.rule_id}” awaits review`, detail: `${blocker ? 'Blocker' : 'Raised'}${owner ? ` by ${personName(owner)}` : ''}`, action: 'Review' })
       }
     }
     const noReport: string[] = []
@@ -138,11 +144,11 @@ export function needsYou(projects: ProjectLive[], now = Date.now()): NeedItem[] 
       const name = gateLabel(g)
       if (tone === 'fail') {
         const head = g.report_summary?.headline
-        items.push({ ...base, key: `${p.id}-g${g.id}-fail`, severity: 'critical', title: `${name} failed`, detail: head || 'Fix and upload a new report', action: 'Open' })
+        items.push({ ...base, key: `${p.id}-g${g.id}-fail`, tab: 'signoffs', severity: 'critical', title: `${name} failed`, detail: head || 'Fix and upload a new report', action: 'Open' })
       } else if (tone === 'stale') {
-        items.push({ ...base, key: `${p.id}-g${g.id}-stale`, severity: 'warning', title: `${name} sign-off predates the design freeze`, detail: 'Re-run it on the frozen design', action: 'Open' })
+        items.push({ ...base, key: `${p.id}-g${g.id}-stale`, tab: 'signoffs', severity: 'warning', title: `${name} sign-off predates the design freeze`, detail: 'Re-run it on the frozen design', action: 'Open' })
       } else if (tone === 'review') {
-        items.push({ ...base, key: `${p.id}-g${g.id}-review`, severity: 'warning', title: `Review the ${name} report`, detail: `Uploaded${g.uploaded_by ? ` by ${personName(g.uploaded_by as string)}` : ''}${g.updated_at ? ` · ${relativeTime(g.updated_at, now)}` : ''}`, action: 'Review' })
+        items.push({ ...base, key: `${p.id}-g${g.id}-review`, tab: 'signoffs', severity: 'warning', title: `Review the ${name} report`, detail: `Uploaded${g.uploaded_by ? ` by ${personName(g.uploaded_by as string)}` : ''}${g.updated_at ? ` · ${relativeTime(g.updated_at, now)}` : ''}`, action: 'Review' })
       } else if (tone === 'pending') {
         noReport.push(name)
       }

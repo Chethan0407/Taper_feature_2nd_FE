@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-8" data-testid="tapeout-ops-extras">
     <!-- Waivers -->
-    <section class="settings-card" data-testid="readiness-waivers">
+    <section v-if="parts.includes('waivers')" class="settings-card" data-testid="readiness-waivers">
       <div class="settings-card-body">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -69,7 +69,7 @@
     </section>
 
     <!-- Packages -->
-    <section class="settings-card" data-testid="readiness-packages">
+    <section v-if="parts.includes('packages')" class="settings-card" data-testid="readiness-packages">
       <div class="settings-card-body">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -132,7 +132,7 @@
     </section>
 
     <!-- Submissions -->
-    <section class="settings-card" data-testid="readiness-submissions">
+    <section v-if="parts.includes('submissions')" class="settings-card" data-testid="readiness-submissions">
       <div class="settings-card-body">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -212,7 +212,7 @@
     </section>
 
     <!-- Fab lots -->
-    <section class="settings-card" data-testid="readiness-fab-lots">
+    <section v-if="parts.includes('fab-lots')" class="settings-card" data-testid="readiness-fab-lots">
       <div class="settings-card-body">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -292,7 +292,9 @@ import {
   ApiError,
 } from '@/utils/readiness-api'
 
-const props = defineProps<{ projectId: string | number }>()
+const props = withDefaults(defineProps<{ projectId: string | number; parts?: string[] }>(), {
+  parts: () => ['waivers', 'packages', 'submissions', 'fab-lots'],
+})
 const emit = defineEmits<{ (e: 'changed'): void }>()
 
 const submissionStatuses = ['draft', 'submitted', 'under_review', 'accepted', 'rejected', 'resubmit']

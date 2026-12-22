@@ -57,7 +57,7 @@
             >
               <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Approved</p>
               <p v-if="loadingStats && stats.approved_specs == null" class="mt-2 h-8 w-12 animate-pulse rounded bg-slate-700/60" />
-              <p v-else class="mt-1 font-display text-3xl font-bold text-emerald-400">{{ stats.approved_specs ?? 0 }}</p>
+              <p v-else class="mt-1 text-3xl font-semibold tabular-nums text-zinc-900 dark:text-white">{{ stats.approved_specs ?? 0 }}</p>
             </button>
             <button
               type="button"
@@ -67,7 +67,7 @@
             >
               <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Pending</p>
               <p v-if="loadingStats && stats.pending_specs == null" class="mt-2 h-8 w-12 animate-pulse rounded bg-slate-700/60" />
-              <p v-else class="mt-1 font-display text-3xl font-bold text-amber-300">{{ stats.pending_specs ?? 0 }}</p>
+              <p v-else class="mt-1 text-3xl font-semibold tabular-nums text-zinc-900 dark:text-white">{{ stats.pending_specs ?? 0 }}</p>
             </button>
             <button
               type="button"
@@ -77,17 +77,17 @@
             >
               <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Rejected</p>
               <p v-if="loadingStats && stats.rejected_specs == null" class="mt-2 h-8 w-12 animate-pulse rounded bg-slate-700/60" />
-              <p v-else class="mt-1 font-display text-3xl font-bold text-red-400">{{ stats.rejected_specs ?? 0 }}</p>
+              <p v-else class="mt-1 text-3xl font-semibold tabular-nums text-zinc-900 dark:text-white">{{ stats.rejected_specs ?? 0 }}</p>
             </button>
             <button type="button" class="stat-tile !text-left transition hover:border-sky-400/40" @click="router.push('/vendors')">
               <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Vendors</p>
               <p v-if="loadingStats && stats.vendor_partners == null" class="mt-2 h-8 w-12 animate-pulse rounded bg-slate-700/60" />
-              <p v-else class="mt-1 font-display text-3xl font-bold text-sky-300">{{ stats.vendor_partners ?? 0 }}</p>
+              <p v-else class="mt-1 text-3xl font-semibold tabular-nums text-zinc-900 dark:text-white">{{ stats.vendor_partners ?? 0 }}</p>
             </button>
             <div class="stat-tile !text-left" title="Share of your specs that are approved">
               <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Specs approved</p>
               <p v-if="loadingStats && stats.quality_score == null" class="mt-2 h-8 w-16 animate-pulse rounded bg-slate-700/60" />
-              <p v-else class="mt-1 font-display text-3xl font-bold text-fuchsia-700 dark:text-fuchsia-300">{{ stats.quality_score ?? 0 }}%</p>
+              <p v-else class="mt-1 text-3xl font-semibold tabular-nums text-zinc-900 dark:text-white">{{ stats.quality_score ?? 0 }}%</p>
             </div>
           </div>
         </section>
@@ -102,27 +102,27 @@
             <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               <div class="stat-tile !text-left">
                 <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Sign-offs cleared</p>
-                <p class="mt-1 font-display text-2xl font-bold text-emerald-600 dark:text-emerald-400">{{ rd.gates_cleared }}<span class="text-base text-slate-500">/{{ rd.gates_total }}</span></p>
+                <p class="mt-1 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white">{{ rd.gates_cleared }}<span class="text-base text-slate-500">/{{ rd.gates_total }}</span></p>
               </div>
               <div class="stat-tile !text-left">
                 <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Failing</p>
-                <p class="mt-1 font-display text-2xl font-bold" :class="rd.gates_failing ? 'text-red-600 dark:text-red-400' : 'text-slate-500'">{{ rd.gates_failing }}</p>
+                <p class="mt-1 text-2xl font-semibold tabular-nums" :class="rd.gates_failing ? 'text-red-600 dark:text-red-400' : 'text-zinc-900 dark:text-white'">{{ rd.gates_failing }}</p>
               </div>
               <div class="stat-tile !text-left" title="Passed before the design freeze — need a re-run">
                 <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Re-run needed</p>
-                <p class="mt-1 font-display text-2xl font-bold" :class="rd.gates_stale ? 'text-orange-600 dark:text-orange-400' : 'text-slate-500'">{{ rd.gates_stale }}</p>
+                <p class="mt-1 text-2xl font-semibold tabular-nums" :class="rd.gates_stale ? 'text-orange-600 dark:text-orange-400' : 'text-zinc-900 dark:text-white'">{{ rd.gates_stale }}</p>
               </div>
               <div class="stat-tile !text-left">
                 <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Open blocker waivers</p>
-                <p class="mt-1 font-display text-2xl font-bold" :class="rd.open_blocker_waivers ? 'text-red-600 dark:text-red-400' : 'text-slate-500'">{{ rd.open_blocker_waivers }}</p>
+                <p class="mt-1 text-2xl font-semibold tabular-nums" :class="rd.open_blocker_waivers ? 'text-red-600 dark:text-red-400' : 'text-zinc-900 dark:text-white'">{{ rd.open_blocker_waivers }}</p>
               </div>
               <div class="stat-tile !text-left">
                 <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Checklists open</p>
-                <p class="mt-1 font-display text-2xl font-bold text-amber-600 dark:text-amber-300">{{ rd.checklists_open }}</p>
+                <p class="mt-1 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white">{{ rd.checklists_open }}</p>
               </div>
               <div class="stat-tile !text-left">
                 <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Checklists approved</p>
-                <p class="mt-1 font-display text-2xl font-bold text-emerald-600 dark:text-emerald-400">{{ rd.checklists_approved }}</p>
+                <p class="mt-1 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white">{{ rd.checklists_approved }}</p>
               </div>
             </div>
             <ul v-if="rd.project_rows.length" class="mt-5 divide-y divide-slate-200 dark:divide-dark-700">
@@ -179,7 +179,7 @@
 
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-sky-400">Platform</p>
+                <p class="mb-2 text-xs font-medium text-zinc-500">Platform</p>
                 <div class="flex flex-wrap gap-1.5">
                   <button
                     v-for="platform in metadataStore.platforms"
@@ -196,7 +196,7 @@
                 </div>
               </div>
               <div>
-                <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-emerald-400">EDA tool</p>
+                <p class="mb-2 text-xs font-medium text-zinc-500">EDA tool</p>
                 <div class="flex flex-wrap gap-1.5">
                   <button
                     v-for="edaTool in metadataStore.edaTools"
@@ -213,7 +213,7 @@
                 </div>
               </div>
               <div>
-                <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-violet-400">Type</p>
+                <p class="mb-2 text-xs font-medium text-zinc-500">Type</p>
                 <div class="flex flex-wrap gap-1.5">
                   <button
                     v-for="type in metadataStore.types"
@@ -230,7 +230,7 @@
                 </div>
               </div>
               <div>
-                <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-amber-400">Status</p>
+                <p class="mb-2 text-xs font-medium text-zinc-500">Status</p>
                 <div class="flex flex-wrap gap-1.5">
                   <button
                     v-for="status in ['Approved', 'Pending', 'Rejected']"

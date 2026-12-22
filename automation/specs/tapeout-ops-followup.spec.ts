@@ -3,18 +3,18 @@ import { Tags } from '../config'
 import { seedFeatureData } from '../fixtures/seed'
 
 test.describe('Tapeout ops follow-up @regression', () => {
-  test('readiness tab shows waivers packages submissions fab lots', {
+  test('waivers and foundry tabs show waivers, packages, submissions, fab lots', {
     tag: [Tags.regression, Tags.critical],
   }, async ({ authenticated, projectDetailsPage, page }) => {
     void authenticated
     await seedFeatureData(page)
     await projectDetailsPage.gotoId(101)
     await projectDetailsPage.expectLoaded()
-    await projectDetailsPage.openReadinessTab()
+    await projectDetailsPage.openTab('waivers')
+    await expect(page.getByTestId('readiness-waivers')).toBeVisible({ timeout: 15_000 })
 
-    await expect(page.getByTestId('tapeout-ops-extras')).toBeVisible({ timeout: 15_000 })
-    await expect(page.getByTestId('readiness-waivers')).toBeVisible()
-    await expect(page.getByTestId('readiness-packages')).toBeVisible()
+    await projectDetailsPage.openTab('foundry')
+    await expect(page.getByTestId('readiness-packages')).toBeVisible({ timeout: 15_000 })
     await expect(page.getByTestId('readiness-submissions')).toBeVisible()
     await expect(page.getByTestId('readiness-fab-lots')).toBeVisible()
   })
