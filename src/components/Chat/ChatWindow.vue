@@ -19,6 +19,18 @@
         <span class="block truncate text-sm font-medium" :class="unread && minimized ? '' : 'text-zinc-900 dark:text-zinc-100'">{{ name }}</span>
         <span v-if="!minimized && subtitle" class="block truncate text-[11px] text-zinc-500">{{ subtitle }}</span>
       </span>
+      <button
+        v-if="!minimized"
+        type="button"
+        class="rounded p-1 opacity-70 hover:bg-black/5 hover:opacity-100 disabled:opacity-30 dark:hover:bg-white/10"
+        :aria-label="`Voice call ${name}`"
+        :title="isOnline ? `Voice call ${firstName}` : `${firstName} is offline — they'll see a missed call`"
+        :disabled="call.inCall"
+        :data-testid="`chat-call-${userId}`"
+        @click.stop="call.startCall(userId)"
+      >
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      </button>
       <span v-if="unread && minimized" class="rounded-full bg-white/25 px-1.5 text-[11px] font-semibold tabular-nums">{{ unread }}</span>
       <button
         type="button"
@@ -109,10 +121,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useChatStore } from '@/stores/chat'
+import { useCallStore } from '@/stores/call'
 import { avatarTone, clockTime, dayLabel, initials } from './chatFormat'
 
 const props = defineProps<{ userId: number; minimized: boolean }>()
 const chat = useChatStore()
+const call = useCallStore()
 
 const scroller = ref<HTMLElement | null>(null)
 const input = ref<HTMLTextAreaElement | null>(null)

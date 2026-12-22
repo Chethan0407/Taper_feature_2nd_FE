@@ -1,4 +1,5 @@
 <template>
+  <CallPanel />
   <div class="pointer-events-none fixed bottom-0 right-4 z-40 flex flex-row-reverse items-end gap-3" data-testid="chat-dock">
     <!-- Teammates list / launcher -->
     <div
@@ -117,6 +118,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useChatStore } from '@/stores/chat'
 import ChatWindow from './ChatWindow.vue'
+import CallPanel from './CallPanel.vue'
 import { avatarTone, initials, shortAgo } from './chatFormat'
 
 const chat = useChatStore()
