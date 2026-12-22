@@ -11,15 +11,35 @@
       </div>
     </div>
     <router-view v-else />
+    <ChatDock v-if="!error && showChat" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onErrorCaptured } from 'vue'
+import { computed, ref, onMounted, onErrorCaptured, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import ChatDock from '@/components/Chat/ChatDock.vue'
+import { useAuthStore } from '@/stores/auth'
+import { useChatStore } from '@/stores/chat'
 import { useBrandingStore } from '@/stores/branding'
 import { applyBrandTheme } from '@/utils/brand-theme'
 
 const error = ref<string | null>(null)
+const route = useRoute()
+const auth = useAuthStore()
+const chat = useChatStore()
+
+// Team chat sits on every signed-in page (not the public site, not vendor guests).
+const showChat = computed(
+  () => auth.isAuthenticated && route.meta?.requiresAuth !== false && !auth.isVendor && !!route.name,
+)
+// Signing out (or switching accounts) clears the previous person's chats.
+watch(
+  () => auth.user?.id,
+  (id, prev) => {
+    if (prev && id !== prev) chat.reset()
+  },
+)
 
 onErrorCaptured((err: any) => {
   console.error('🚨 App error captured:', err)
