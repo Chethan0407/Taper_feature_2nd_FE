@@ -24,33 +24,27 @@
           </div>
         </div>
 
-        <!-- Colourful summary: click a card to filter -->
-        <div class="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" data-testid="activity-summary">
+        <!-- Quick filters: calm chips with a colour dot and count -->
+        <div class="mb-2 flex flex-wrap items-center gap-2" data-testid="activity-summary">
           <button
             v-for="k in KINDS"
             :key="k.key"
             type="button"
             role="tab"
             :aria-selected="kind === k.key"
-            class="stat-tile !p-4 !text-left"
-            :style="{ '--accent': k.color, outline: kind === k.key ? `2px solid ${k.color}` : 'none', outlineOffset: '2px' }"
+            class="flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors"
+            :class="kind === k.key
+              ? 'border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-zinc-900'
+              : 'border-zinc-200 text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100'"
             @click="kind = k.key"
           >
-            <span class="flex items-center gap-2">
-              <span class="tone-icon flex h-7 w-7 items-center justify-center rounded-lg">
-                <component :is="k.icon" class="h-4 w-4" />
-              </span>
-              <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">{{ k.label }}</span>
-            </span>
-            <span class="mt-2 block font-display text-2xl font-bold tabular-nums" :style="{ color: k.color }">{{ counts[k.key] }}</span>
+            <span class="h-2 w-2 rounded-full" :style="{ background: k.color }"></span>
+            {{ k.label }}
+            <span class="tabular-nums" :class="kind === k.key ? 'opacity-70' : 'text-zinc-400 dark:text-zinc-500'">{{ counts[k.key] }}</span>
           </button>
-        </div>
-
-        <!-- Quick filters -->
-        <div class="mb-2 flex flex-wrap items-center gap-2">
           <label class="ml-auto flex cursor-pointer items-center gap-2 text-sm text-zinc-500">
             <input v-model="showNoise" type="checkbox" class="rounded border-zinc-300 dark:border-zinc-700" />
-            Show sign-ins &amp; site visits
+            Show sign-ins &amp; website activity
           </label>
           <button type="button" class="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white" @click="showMore = !showMore">
             {{ showMore ? 'Fewer filters' : 'More filters' }}
@@ -98,7 +92,7 @@
           </div>
           <div v-else-if="!visible.length" class="rounded-xl border border-dashed border-zinc-300 py-12 text-center text-sm text-zinc-500 dark:border-zinc-800">
             {{ rows.length ? 'Nothing of this kind yet.' : 'No activity matches these filters.' }}
-            <button v-if="rows.length && !showNoise && hiddenNoise" type="button" class="ml-1 text-zinc-900 underline dark:text-white" @click="showNoise = true">Show {{ hiddenNoise }} sign-ins &amp; site visits</button>
+            <button v-if="rows.length && !showNoise && hiddenNoise" type="button" class="ml-1 text-zinc-900 underline dark:text-white" @click="showNoise = true">Show {{ hiddenNoise }} sign-ins &amp; website events</button>
           </div>
           <div v-else class="space-y-5">
             <div v-for="group in grouped" :key="group.day" class="surface-card overflow-hidden rounded-xl">
@@ -111,7 +105,6 @@
                 :key="String(item.row.id)"
                 class="group relative flex items-start gap-3 border-b border-zinc-100 px-4 py-2.5 transition-colors last:border-0 hover:bg-zinc-50 dark:border-zinc-800/60 dark:hover:bg-white/[0.02]"
               >
-                <span class="absolute inset-y-2 left-0 w-[3px] rounded-r" :style="{ background: kindMeta(item.row).color }" />
                 <span class="relative mt-0.5 shrink-0">
                   <span class="flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-semibold text-zinc-900" :style="{ background: avatarColor(item.row.user) }">{{ initials(item.row.user) }}</span>
                   <span
@@ -249,8 +242,9 @@ function kindOf(r: ActivityLogRow): Kind {
   if (/user|member|invite|role|mfa|access|auth|company/i.test(t)) return 'people'
   return 'all'
 }
-/** Site visits from the public landing page — useful for marketing, noise here. */
-const isVisit = (r: ActivityLogRow) => /landing|page.?view|site.?visit/i.test(`${r.action || ''} ${r.entity || ''}`) || /^anonymous$/i.test(String(r.user || ''))
+/** Public-website events (landing visits, signup leads): marketing data, noise here. */
+const isVisit = (r: ActivityLogRow) =>
+  /landing|page.?view|site.?visit|signup|email.?lead/i.test(`${r.action || ''} ${r.entity || ''}`) || /^anonymous$/i.test(String(r.user || ''))
 const isNoise = (r: ActivityLogRow) => isLogin(r) || isVisit(r)
 const hiddenNoise = computed(() => rows.value.filter(isNoise).length)
 const base = computed(() => rows.value.filter((r) => showNoise.value || !isNoise(r)))
