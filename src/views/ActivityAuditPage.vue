@@ -24,23 +24,33 @@
           </div>
         </div>
 
+        <!-- Colourful summary: click a card to filter -->
+        <div class="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" data-testid="activity-summary">
+          <button
+            v-for="k in KINDS"
+            :key="k.key"
+            type="button"
+            role="tab"
+            :aria-selected="kind === k.key"
+            class="stat-tile !p-4 !text-left"
+            :style="{ '--accent': k.color, outline: kind === k.key ? `2px solid ${k.color}` : 'none', outlineOffset: '2px' }"
+            @click="kind = k.key"
+          >
+            <span class="flex items-center gap-2">
+              <span class="tone-icon flex h-7 w-7 items-center justify-center rounded-lg">
+                <component :is="k.icon" class="h-4 w-4" />
+              </span>
+              <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">{{ k.label }}</span>
+            </span>
+            <span class="mt-2 block font-display text-2xl font-bold tabular-nums" :style="{ color: k.color }">{{ counts[k.key] }}</span>
+          </button>
+        </div>
+
         <!-- Quick filters -->
         <div class="mb-2 flex flex-wrap items-center gap-2">
-          <div class="flex overflow-hidden rounded-md border border-zinc-200 text-sm dark:border-zinc-800" role="tablist">
-            <button
-              v-for="k in KINDS"
-              :key="k.key"
-              type="button"
-              role="tab"
-              class="px-3 py-1.5 transition-colors"
-              :class="kind === k.key ? 'bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-white' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'"
-              :aria-selected="kind === k.key"
-              @click="kind = k.key"
-            >{{ k.label }}</button>
-          </div>
           <label class="ml-auto flex cursor-pointer items-center gap-2 text-sm text-zinc-500">
-            <input v-model="showLogins" type="checkbox" class="rounded border-zinc-300 dark:border-zinc-700" />
-            Show sign-ins
+            <input v-model="showNoise" type="checkbox" class="rounded border-zinc-300 dark:border-zinc-700" />
+            Show sign-ins &amp; site visits
           </label>
           <button type="button" class="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white" @click="showMore = !showMore">
             {{ showMore ? 'Fewer filters' : 'More filters' }}
@@ -88,30 +98,53 @@
           </div>
           <div v-else-if="!visible.length" class="rounded-xl border border-dashed border-zinc-300 py-12 text-center text-sm text-zinc-500 dark:border-zinc-800">
             {{ rows.length ? 'Nothing of this kind yet.' : 'No activity matches these filters.' }}
-            <button v-if="rows.length && !showLogins && hiddenLogins" type="button" class="ml-1 text-zinc-900 underline dark:text-white" @click="showLogins = true">Show {{ hiddenLogins }} sign-ins</button>
+            <button v-if="rows.length && !showNoise && hiddenNoise" type="button" class="ml-1 text-zinc-900 underline dark:text-white" @click="showNoise = true">Show {{ hiddenNoise }} sign-ins &amp; site visits</button>
           </div>
-          <div v-else>
-            <div v-for="group in grouped" :key="group.day">
-              <p class="pb-1 pt-5 text-xs text-zinc-500 first:pt-0">{{ group.day }}</p>
+          <div v-else class="space-y-5">
+            <div v-for="group in grouped" :key="group.day" class="surface-card overflow-hidden rounded-xl">
+              <div class="flex items-center justify-between border-b border-zinc-100 px-4 py-2.5 dark:border-zinc-800/80">
+                <p class="text-sm font-semibold text-zinc-900 dark:text-white">{{ group.day }}</p>
+                <p class="text-xs text-zinc-500">{{ group.total }} {{ group.total === 1 ? 'event' : 'events' }}</p>
+              </div>
               <div
-                v-for="row in group.rows"
-                :key="String(row.id)"
-                class="group flex gap-3 border-b border-zinc-100 py-3 last:border-0 dark:border-zinc-800/70"
+                v-for="item in group.items"
+                :key="String(item.row.id)"
+                class="group relative flex items-start gap-3 border-b border-zinc-100 px-4 py-2.5 transition-colors last:border-0 hover:bg-zinc-50 dark:border-zinc-800/60 dark:hover:bg-white/[0.02]"
               >
-                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold text-zinc-900" :style="{ background: avatarColor(row.user) }">{{ initials(row.user) }}</span>
+                <span class="absolute inset-y-2 left-0 w-[3px] rounded-r" :style="{ background: kindMeta(item.row).color }" />
+                <span class="relative mt-0.5 shrink-0">
+                  <span class="flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-semibold text-zinc-900" :style="{ background: avatarColor(item.row.user) }">{{ initials(item.row.user) }}</span>
+                  <span
+                    class="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full ring-2 ring-white dark:ring-[#111113]"
+                    :style="{ background: kindMeta(item.row).color }"
+                  >
+                    <component :is="kindMeta(item.row).icon" class="h-2.5 w-2.5 text-white" />
+                  </span>
+                </span>
                 <div class="min-w-0 flex-1">
-                  <p class="text-sm text-zinc-600 dark:text-zinc-400">
-                    <span class="font-medium text-zinc-900 dark:text-white">{{ who(row.user) }}</span>
-                    {{ ' ' }}{{ sentence(row) }}
+                  <p class="text-sm leading-6 text-zinc-600 dark:text-zinc-400">
+                    <span class="font-medium text-zinc-900 dark:text-white">{{ who(item.row.user) }}</span>
+                    {{ ' ' }}{{ sentence(item.row) }}
+                    <span
+                      v-if="item.count > 1"
+                      class="ml-1 rounded-full bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+                      :title="`${item.count} times, ${timeOf(item.last)}–${timeOf(item.row.timestamp)}`"
+                    >×{{ item.count }}</span>
                   </p>
-                  <p v-if="changeText(row)" class="mt-0.5 text-xs text-zinc-500">{{ changeText(row) }}</p>
-                  <p v-if="(row as any).reason" class="mt-0.5 text-xs italic text-zinc-500">“{{ (row as any).reason }}”</p>
-                  <details v-if="hasDetails(row)" class="mt-1 text-xs text-zinc-500">
-                    <summary class="cursor-pointer select-none opacity-0 transition-opacity hover:text-zinc-900 group-hover:opacity-100 dark:hover:text-white">Details</summary>
-                    <pre class="mt-1 overflow-x-auto rounded-md bg-zinc-50 p-2 font-mono text-[11px] dark:bg-zinc-900">{{ detailPretty(row) }}</pre>
-                  </details>
+                  <p v-if="changeText(item.row)" class="text-xs text-zinc-500">{{ changeText(item.row) }}</p>
+                  <p v-if="(item.row as any).reason" class="text-xs italic text-zinc-500">“{{ (item.row as any).reason }}”</p>
+                  <pre v-if="open[String(item.row.id)]" class="mt-1.5 overflow-x-auto rounded-md bg-zinc-50 p-2 font-mono text-[11px] text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">{{ detailPretty(item.row) }}</pre>
                 </div>
-                <span class="shrink-0 text-xs tabular-nums text-zinc-400" :title="formatWhen(row.timestamp)">{{ timeOf(row.timestamp) }}</span>
+                <div class="flex shrink-0 items-center gap-2">
+                  <button
+                    v-if="hasDetails(item.row)"
+                    type="button"
+                    class="rounded px-1.5 text-xs text-zinc-400 opacity-0 transition-opacity hover:text-zinc-900 focus:opacity-100 group-hover:opacity-100 dark:hover:text-white"
+                    :class="open[String(item.row.id)] ? '!opacity-100' : ''"
+                    @click="open[String(item.row.id)] = !open[String(item.row.id)]"
+                  >{{ open[String(item.row.id)] ? 'Hide' : 'Details' }}</button>
+                  <span class="text-xs tabular-nums text-zinc-400" :title="formatWhen(item.row.timestamp)">{{ timeOf(item.row.timestamp) }}</span>
+                </div>
               </div>
             </div>
           </div>
@@ -124,6 +157,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { personName } from '@/utils/tapeout-live'
+import { Activity, FileText, FileWarning, Globe, LogIn, ShieldCheck, Users } from 'lucide-vue-next'
 import Sidebar from '@/components/Layout/Sidebar.vue'
 import Header from '@/components/Layout/Header.vue'
 import { fetchActivity, type ActivityLogRow } from '@/api/product-surfaces'
@@ -194,15 +228,16 @@ function detailText(row: ActivityLogRow) {
 
 // ── Feed presentation ──
 const KINDS = [
-  { key: 'all', label: 'Everything' },
-  { key: 'signoffs', label: 'Sign-offs' },
-  { key: 'waivers', label: 'Waivers' },
-  { key: 'specs', label: 'Specs' },
-  { key: 'people', label: 'People' },
+  { key: 'all', label: 'Everything', color: '#0ea5e9', icon: Activity },
+  { key: 'signoffs', label: 'Sign-offs', color: '#10b981', icon: ShieldCheck },
+  { key: 'waivers', label: 'Waivers', color: '#f59e0b', icon: FileWarning },
+  { key: 'specs', label: 'Specs', color: '#8b5cf6', icon: FileText },
+  { key: 'people', label: 'People', color: '#d946ef', icon: Users },
 ] as const
 type Kind = (typeof KINDS)[number]['key']
 const kind = ref<Kind>('all')
-const showLogins = ref(false)
+const showNoise = ref(false)
+const open = reactive<Record<string, boolean>>({})
 const showMore = ref(false)
 
 const isLogin = (r: ActivityLogRow) => /login|logout|sign.?in|session/i.test(`${r.action || ''}`) || r.entity === 'auth'
@@ -214,17 +249,47 @@ function kindOf(r: ActivityLogRow): Kind {
   if (/user|member|invite|role|mfa|access|auth|company/i.test(t)) return 'people'
   return 'all'
 }
-const hiddenLogins = computed(() => rows.value.filter(isLogin).length)
-const visible = computed(() =>
-  rows.value.filter((r) => (showLogins.value || !isLogin(r)) && (kind.value === 'all' || kindOf(r) === kind.value)),
-)
+/** Site visits from the public landing page — useful for marketing, noise here. */
+const isVisit = (r: ActivityLogRow) => /landing|page.?view|site.?visit/i.test(`${r.action || ''} ${r.entity || ''}`) || /^anonymous$/i.test(String(r.user || ''))
+const isNoise = (r: ActivityLogRow) => isLogin(r) || isVisit(r)
+const hiddenNoise = computed(() => rows.value.filter(isNoise).length)
+const base = computed(() => rows.value.filter((r) => showNoise.value || !isNoise(r)))
+const counts = computed(() => {
+  const c: Record<string, number> = { all: base.value.length, signoffs: 0, waivers: 0, specs: 0, people: 0 }
+  for (const r of base.value) {
+    const k = kindOf(r)
+    if (k !== 'all') c[k]++
+  }
+  return c
+})
+const visible = computed(() => base.value.filter((r) => kind.value === 'all' || kindOf(r) === kind.value))
+
+function kindMeta(r: ActivityLogRow) {
+  if (isVisit(r)) return { color: '#71717a', icon: Globe }
+  if (isLogin(r)) return { color: '#71717a', icon: LogIn }
+  const k = kindOf(r)
+  return KINDS.find((x) => x.key === k) || KINDS[0]
+}
+
+type FeedItem = { row: ActivityLogRow; count: number; last: string | null | undefined }
 const grouped = computed(() => {
-  const out: Array<{ day: string; rows: ActivityLogRow[] }> = []
+  const out: Array<{ day: string; items: FeedItem[]; total: number }> = []
   for (const r of visible.value) {
     const day = dayLabel(r.timestamp)
-    const last = out[out.length - 1]
-    if (last && last.day === day) last.rows.push(r)
-    else out.push({ day, rows: [r] })
+    let g = out[out.length - 1]
+    if (!g || g.day !== day) {
+      g = { day, items: [], total: 0 }
+      out.push(g)
+    }
+    g.total++
+    // Same person doing the same thing back to back → one row "×N"
+    const prev = g.items[g.items.length - 1]
+    if (prev && prev.row.user === r.user && sentence(prev.row) === sentence(r) && !changeText(r) && !(r as Row).reason) {
+      prev.count++
+      prev.last = r.timestamp
+    } else {
+      g.items.push({ row: r, count: 1, last: r.timestamp })
+    }
   }
   return out
 })
