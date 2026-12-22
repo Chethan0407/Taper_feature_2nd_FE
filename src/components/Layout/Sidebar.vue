@@ -23,7 +23,17 @@
           height="36"
         />
         <AppLogo v-else :size="36" />
-        <span class="min-w-0 flex-1 truncate font-display text-lg font-semibold text-slate-900 dark:text-white">{{ branding.company_name || 'TapeOutOps' }}</span>
+        <span class="min-w-0 flex-1 leading-tight">
+          <span class="block truncate font-display text-lg font-semibold text-slate-900 dark:text-white">{{ branding.company_name || 'TapeOutOps' }}</span>
+          <!-- Customer branding keeps our name visible too -->
+          <span
+            v-if="isCustomBrand"
+            class="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-gray-400"
+            data-testid="powered-by"
+          >
+            on <AppLogo :size="12" /> <span class="text-slate-700 dark:text-gray-200">TapeOut<span class="text-emerald-600 dark:text-emerald-400">Ops</span></span>
+          </span>
+        </span>
         <button
           type="button"
           class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200 hover:text-slate-900 dark:text-gray-400 dark:hover:bg-dark-800 dark:hover:text-white lg:hidden"
@@ -143,6 +153,10 @@ const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 const branding = useBrandingStore()
+const isCustomBrand = computed(() => {
+  const n = (branding.company_name || '').trim().toLowerCase().replace(/\s+/g, '')
+  return !!n && n !== 'tapeoutops'
+})
 const chat = useChatStore()
 /** Not a page: opens the chat dock at the bottom of the screen. */
 const CHAT = '#chat'
