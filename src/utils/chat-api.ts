@@ -32,6 +32,19 @@ export type ChatPoll = {
   /** newest message of mine each person has read, by their id */
   seen?: Record<string, number>
   online: number[]
+  /** call signals sent to me since sig_after */
+  signals?: CallSignal[]
+  sig_latest?: number
+}
+
+export type CallSignalKind = 'ring' | 'accept' | 'decline' | 'busy' | 'offer' | 'answer' | 'ice' | 'hangup'
+export type CallSignal = {
+  id: number
+  call_id: string
+  from_id: number
+  kind: CallSignalKind
+  data: string | null
+  created_at: string | null
 }
 
 const BASE = '/api/v1/chat'
@@ -74,7 +87,24 @@ export async function markChatRead(userId: number): Promise<void> {
   await authenticatedFetch(`${BASE}/with/${userId}/read`, { method: 'POST' })
 }
 
-export async function pollChat(afterId: number | null): Promise<ChatPoll> {
-  const q = afterId != null ? `?after_id=${afterId}` : ''
+export async function pollChat(afterId: number | null, sigAfter: number | null = null): Promise<ChatPoll> {
+  const p = new URLSearchParams()
+  if (afterId != null) p.set('after_id', String(afterId))
+  if (sigAfter != null) p.set('sig_after', String(sigAfter))
+  const q = p.toString() ? `?${p}` : ''
   return json<ChatPoll>(await authenticatedFetch(`${BASE}/poll${q}`))
+}
+
+export async function sendCallSignal(userId: number, callId: string, kind: CallSignalKind, data?: string) {
+  await json<{ id: number }>(
+    await authenticatedFetch(`${BASE}/call/${userId}/signal`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ call_id: callId, kind, data: data ?? null }),
+    }),
+  )
+}
+
+export async function fetchCallSignals(afterId: number): Promise<{ latest_id: number; signals: CallSignal[] }> {
+  return json(await authenticatedFetch(`${BASE}/call/signals?after_id=${afterId}`))
 }

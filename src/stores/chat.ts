@@ -9,6 +9,7 @@ import {
   type ChatContact,
   type ChatMessage,
 } from '@/utils/chat-api'
+import { useCallStore } from '@/stores/call'
 
 const OPEN_KEY = 'tapeout_chat_open'
 const MAX_WINDOWS = 3
@@ -234,7 +235,10 @@ export const useChatStore = defineStore('chat', () => {
 
   async function tick() {
     try {
-      const r = await pollChat(latestId)
+      const call = useCallStore()
+      const r = await pollChat(latestId, call.getSigAfter())
+      if (call.getSigAfter() == null) call.setSigAfter(r.sig_latest ?? 0)
+      else call.handleSignals(r.signals)
       const first = latestId == null
       latestId = Math.max(latestId ?? 0, r.latest_id)
       online.value = new Set(r.online)
@@ -306,6 +310,7 @@ export const useChatStore = defineStore('chat', () => {
   async function start() {
     if (running) return
     running = true
+    useCallStore().setChatPoster((userId, body) => void send(userId, body).catch(() => undefined))
     await loadContacts()
     await tick()
     for (const w of windows.value) if (!loaded[w.userId]) void loadConversation(w.userId).catch(() => undefined)
@@ -322,6 +327,7 @@ export const useChatStore = defineStore('chat', () => {
 
   function reset() {
     stop()
+    useCallStore().reset()
     contacts.value = []
     windows.value = []
     latestId = null
