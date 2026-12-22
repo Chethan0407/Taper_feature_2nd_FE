@@ -51,43 +51,43 @@
           <div v-else class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
             <button
               type="button"
-              class="stat-tile !text-left transition hover:border-emerald-400/50"
+              style="--accent: #10b981" class="stat-tile tone !text-left transition hover:border-emerald-400/50"
               :class="{ 'ring-2 ring-emerald-400/40': isFilterSelected('status', 'Approved') }"
               @click="handleFilter('status', 'Approved')"
             >
               <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Approved</p>
               <p v-if="loadingStats && stats.approved_specs == null" class="mt-2 h-8 w-12 animate-pulse rounded bg-slate-700/60" />
-              <p v-else class="mt-1 text-3xl font-semibold tabular-nums text-zinc-900 dark:text-white">{{ stats.approved_specs ?? 0 }}</p>
+              <p v-else class="mt-1 font-display text-3xl font-bold text-emerald-600 dark:text-emerald-400">{{ stats.approved_specs ?? 0 }}</p>
             </button>
             <button
               type="button"
-              class="stat-tile !text-left transition hover:border-amber-400/50"
+              style="--accent: #f59e0b" class="stat-tile tone !text-left transition hover:border-amber-400/50"
               :class="{ 'ring-2 ring-amber-400/40': isFilterSelected('status', 'Pending') }"
               @click="handleFilter('status', 'Pending')"
             >
               <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Pending</p>
               <p v-if="loadingStats && stats.pending_specs == null" class="mt-2 h-8 w-12 animate-pulse rounded bg-slate-700/60" />
-              <p v-else class="mt-1 text-3xl font-semibold tabular-nums text-zinc-900 dark:text-white">{{ stats.pending_specs ?? 0 }}</p>
+              <p v-else class="mt-1 font-display text-3xl font-bold text-amber-600 dark:text-amber-300">{{ stats.pending_specs ?? 0 }}</p>
             </button>
             <button
               type="button"
-              class="stat-tile !text-left transition hover:border-red-400/50"
+              style="--accent: #ef4444" class="stat-tile tone !text-left transition hover:border-red-400/50"
               :class="{ 'ring-2 ring-red-400/40': isFilterSelected('status', 'Rejected') }"
               @click="handleFilter('status', 'Rejected')"
             >
               <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Rejected</p>
               <p v-if="loadingStats && stats.rejected_specs == null" class="mt-2 h-8 w-12 animate-pulse rounded bg-slate-700/60" />
-              <p v-else class="mt-1 text-3xl font-semibold tabular-nums text-zinc-900 dark:text-white">{{ stats.rejected_specs ?? 0 }}</p>
+              <p v-else class="mt-1 font-display text-3xl font-bold text-red-600 dark:text-red-400">{{ stats.rejected_specs ?? 0 }}</p>
             </button>
-            <button type="button" class="stat-tile !text-left transition hover:border-sky-400/40" @click="router.push('/vendors')">
+            <button type="button" style="--accent: #0ea5e9" class="stat-tile tone !text-left transition hover:border-sky-400/40" @click="router.push('/vendors')">
               <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Vendors</p>
               <p v-if="loadingStats && stats.vendor_partners == null" class="mt-2 h-8 w-12 animate-pulse rounded bg-slate-700/60" />
-              <p v-else class="mt-1 text-3xl font-semibold tabular-nums text-zinc-900 dark:text-white">{{ stats.vendor_partners ?? 0 }}</p>
+              <p v-else class="mt-1 font-display text-3xl font-bold text-sky-600 dark:text-sky-300">{{ stats.vendor_partners ?? 0 }}</p>
             </button>
-            <div class="stat-tile !text-left" title="Share of your specs that are approved">
+            <div style="--accent: #d946ef" class="stat-tile tone !text-left" title="Share of your specs that are approved">
               <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Specs approved</p>
               <p v-if="loadingStats && stats.quality_score == null" class="mt-2 h-8 w-16 animate-pulse rounded bg-slate-700/60" />
-              <p v-else class="mt-1 text-3xl font-semibold tabular-nums text-zinc-900 dark:text-white">{{ stats.quality_score ?? 0 }}%</p>
+              <p v-else class="mt-1 font-display text-3xl font-bold text-fuchsia-700 dark:text-fuchsia-300">{{ stats.quality_score ?? 0 }}%</p>
             </div>
           </div>
         </section>
@@ -100,29 +100,29 @@
               <p class="text-xs text-slate-500">{{ rd.projects }} project{{ rd.projects === 1 ? '' : 's' }} · {{ rd.frozen_projects }} frozen · {{ rd.with_foundry }} with the foundry</p>
             </div>
             <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              <div class="stat-tile !text-left">
+              <div style="--accent: #10b981" class="stat-tile tone !text-left">
                 <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Sign-offs cleared</p>
-                <p class="mt-1 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white">{{ rd.gates_cleared }}<span class="text-base text-slate-500">/{{ rd.gates_total }}</span></p>
+                <p class="mt-1 font-display text-2xl font-bold text-emerald-600 dark:text-emerald-400">{{ rd.gates_cleared }}<span class="text-base text-slate-500">/{{ rd.gates_total }}</span></p>
               </div>
-              <div class="stat-tile !text-left">
+              <div style="--accent: #ef4444" class="stat-tile tone !text-left">
                 <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Failing</p>
-                <p class="mt-1 text-2xl font-semibold tabular-nums" :class="rd.gates_failing ? 'text-red-600 dark:text-red-400' : 'text-zinc-900 dark:text-white'">{{ rd.gates_failing }}</p>
+                <p class="mt-1 font-display text-2xl font-bold" :class="rd.gates_failing ? 'text-red-600 dark:text-red-400' : 'text-slate-500'">{{ rd.gates_failing }}</p>
               </div>
-              <div class="stat-tile !text-left" title="Passed before the design freeze — need a re-run">
+              <div style="--accent: #f97316" class="stat-tile tone !text-left" title="Passed before the design freeze — need a re-run">
                 <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Re-run needed</p>
-                <p class="mt-1 text-2xl font-semibold tabular-nums" :class="rd.gates_stale ? 'text-orange-600 dark:text-orange-400' : 'text-zinc-900 dark:text-white'">{{ rd.gates_stale }}</p>
+                <p class="mt-1 font-display text-2xl font-bold" :class="rd.gates_stale ? 'text-orange-600 dark:text-orange-400' : 'text-slate-500'">{{ rd.gates_stale }}</p>
               </div>
-              <div class="stat-tile !text-left">
+              <div style="--accent: #ef4444" class="stat-tile tone !text-left">
                 <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Open blocker waivers</p>
-                <p class="mt-1 text-2xl font-semibold tabular-nums" :class="rd.open_blocker_waivers ? 'text-red-600 dark:text-red-400' : 'text-zinc-900 dark:text-white'">{{ rd.open_blocker_waivers }}</p>
+                <p class="mt-1 font-display text-2xl font-bold" :class="rd.open_blocker_waivers ? 'text-red-600 dark:text-red-400' : 'text-slate-500'">{{ rd.open_blocker_waivers }}</p>
               </div>
-              <div class="stat-tile !text-left">
+              <div style="--accent: #f59e0b" class="stat-tile tone !text-left">
                 <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Checklists open</p>
-                <p class="mt-1 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white">{{ rd.checklists_open }}</p>
+                <p class="mt-1 font-display text-2xl font-bold text-amber-600 dark:text-amber-300">{{ rd.checklists_open }}</p>
               </div>
-              <div class="stat-tile !text-left">
+              <div style="--accent: #10b981" class="stat-tile tone !text-left">
                 <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Checklists approved</p>
-                <p class="mt-1 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white">{{ rd.checklists_approved }}</p>
+                <p class="mt-1 font-display text-2xl font-bold text-emerald-600 dark:text-emerald-400">{{ rd.checklists_approved }}</p>
               </div>
             </div>
             <ul v-if="rd.project_rows.length" class="mt-5 divide-y divide-slate-200 dark:divide-dark-700">
@@ -148,11 +148,17 @@
             v-for="link in quickLinks"
             :key="link.to"
             :to="link.to"
-            class="group rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-dark-900/80 px-4 py-3 transition hover:border-transparent"
-            :class="link.hover"
+            :style="{ '--accent': link.accent }"
+            class="tone group flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 dark:border-slate-700"
           >
-            <p class="text-sm font-semibold text-slate-900 dark:text-white" :class="link.text">{{ link.label }}</p>
-            <p class="mt-0.5 text-xs text-slate-400">{{ link.hint }}</p>
+            <span class="tone-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-lg">
+              <component :is="link.icon" class="h-[18px] w-[18px]" />
+            </span>
+            <span class="min-w-0">
+              <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ link.label }}</p>
+              <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{{ link.hint }}</p>
+            </span>
+            <span class="ml-auto text-slate-400 transition-transform group-hover:translate-x-0.5">→</span>
           </router-link>
         </section>
 
@@ -179,7 +185,7 @@
 
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <p class="mb-2 text-xs font-medium text-zinc-500">Platform</p>
+                <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-sky-600 dark:text-sky-400">Platform</p>
                 <div class="flex flex-wrap gap-1.5">
                   <button
                     v-for="platform in metadataStore.platforms"
@@ -196,7 +202,7 @@
                 </div>
               </div>
               <div>
-                <p class="mb-2 text-xs font-medium text-zinc-500">EDA tool</p>
+                <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">EDA tool</p>
                 <div class="flex flex-wrap gap-1.5">
                   <button
                     v-for="edaTool in metadataStore.edaTools"
@@ -213,7 +219,7 @@
                 </div>
               </div>
               <div>
-                <p class="mb-2 text-xs font-medium text-zinc-500">Type</p>
+                <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-violet-600 dark:text-violet-400">Type</p>
                 <div class="flex flex-wrap gap-1.5">
                   <button
                     v-for="type in metadataStore.types"
@@ -230,7 +236,7 @@
                 </div>
               </div>
               <div>
-                <p class="mb-2 text-xs font-medium text-zinc-500">Status</p>
+                <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-400">Status</p>
                 <div class="flex flex-wrap gap-1.5">
                   <button
                     v-for="status in ['Approved', 'Pending', 'Rejected']"
@@ -315,6 +321,7 @@
 import { onMounted, ref, onUnmounted, computed } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useRoute, useRouter } from 'vue-router'
+import { CheckSquare, FileText, Folder, Search, Users } from 'lucide-vue-next'
 import Sidebar from '@/components/Layout/Sidebar.vue'
 import Header from '@/components/Layout/Header.vue'
 import { useMetadataStore } from '@/stores/metadata'
@@ -345,11 +352,11 @@ const goToProjects = () => {
 }
 
 const quickLinks = [
-  { label: 'Projects', to: '/projects', hint: 'Browse & create', text: 'group-hover:text-sky-300', hover: 'hover:bg-sky-500/10' },
-  { label: 'Specifications', to: '/specs', hint: 'Review pipeline', text: 'group-hover:text-emerald-300', hover: 'hover:bg-emerald-500/10' },
-  { label: 'Vendors', to: '/vendors', hint: 'Partner network', text: 'group-hover:text-violet-300', hover: 'hover:bg-violet-500/10' },
-  { label: 'Checklists', to: '/checklists', hint: 'Active work', text: 'group-hover:text-amber-300', hover: 'hover:bg-amber-500/10' },
-  { label: 'SpecLint', to: '/speclint', hint: 'Validate docs', text: 'group-hover:text-fuchsia-300', hover: 'hover:bg-fuchsia-500/10' },
+  { label: 'Projects', icon: Folder, accent: '#0ea5e9', to: '/projects', hint: 'Browse & create', text: 'group-hover:text-sky-300', hover: 'hover:bg-sky-500/10' },
+  { label: 'Specifications', icon: FileText, accent: '#10b981', to: '/specs', hint: 'Review pipeline', text: 'group-hover:text-emerald-300', hover: 'hover:bg-emerald-500/10' },
+  { label: 'Vendors', icon: Users, accent: '#8b5cf6', to: '/vendors', hint: 'Partner network', text: 'group-hover:text-violet-300', hover: 'hover:bg-violet-500/10' },
+  { label: 'Checklists', icon: CheckSquare, accent: '#f59e0b', to: '/checklists', hint: 'Active work', text: 'group-hover:text-amber-300', hover: 'hover:bg-amber-500/10' },
+  { label: 'SpecLint', icon: Search, accent: '#d946ef', to: '/speclint', hint: 'Validate docs', text: 'group-hover:text-fuchsia-300', hover: 'hover:bg-fuchsia-500/10' },
 ] as const
 
 type SpecPreview = {
