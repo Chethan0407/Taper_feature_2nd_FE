@@ -4,6 +4,10 @@ export type ChatContact = {
   id: number
   name: string
   email: string
+  /** company name, or "TapeOutOps support" */
+  company?: string
+  same_company?: boolean
+  support?: boolean
   avatar_url?: string | null
   online: boolean
   unread: number

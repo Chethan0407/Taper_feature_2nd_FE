@@ -28,6 +28,17 @@ export const useChatStore = defineStore('chat', () => {
   const online = ref<Set<number>>(new Set())
   const windows = ref<ChatWindow[]>(readOpen())
   const listOpen = ref(false)
+  /** X on the chat box hides it until Chat is clicked again (sidebar), or a message arrives. */
+  const dockHidden = ref(localStorage.getItem('tapeout_chat_hidden') === '1')
+  function setHidden(v: boolean) {
+    dockHidden.value = v
+    if (v) listOpen.value = false
+    try {
+      localStorage.setItem('tapeout_chat_hidden', v ? '1' : '0')
+    } catch {
+      /* ignore */
+    }
+  }
   const error = ref<string | null>(null)
   let latestId: number | null = null
   let timer: ReturnType<typeof setTimeout> | null = null
@@ -46,6 +57,72 @@ export const useChatStore = defineStore('chat', () => {
   function saveOpen() {
     try {
       sessionStorage.setItem(OPEN_KEY, JSON.stringify(windows.value))
+    } catch {
+      /* ignore */
+    }
+  }
+
+  function toggleList(open?: boolean) {
+    listOpen.value = open ?? (dockHidden.value ? true : !listOpen.value)
+    if (listOpen.value) {
+      setHidden(false)
+      void loadContacts()
+      askNotificationPermission()
+    }
+  }
+
+  /** Asked once, on a click, so the browser allows it. */
+  function askNotificationPermission() {
+    try {
+      if ('Notification' in window && Notification.permission === 'default') void Notification.requestPermission()
+    } catch {
+      /* unsupported */
+    }
+  }
+
+  let audioCtx: AudioContext | null = null
+  function ping() {
+    try {
+      audioCtx ||= new AudioContext()
+      const t = audioCtx.currentTime
+      for (const [i, f] of [880, 1320].entries()) {
+        const o = audioCtx.createOscillator()
+        const g = audioCtx.createGain()
+        o.type = 'sine'
+        o.frequency.value = f
+        g.gain.setValueAtTime(0.0001, t + i * 0.12)
+        g.gain.exponentialRampToValueAtTime(0.12, t + i * 0.12 + 0.02)
+        g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.12 + 0.25)
+        o.connect(g).connect(audioCtx.destination)
+        o.start(t + i * 0.12)
+        o.stop(t + i * 0.12 + 0.3)
+      }
+    } catch {
+      /* browsers may block sound until the page is clicked */
+    }
+  }
+
+  // Unread count in the browser tab title, e.g. "(2) TapeOutOps"
+  let baseTitle = ''
+  function updateTitle() {
+    const cur = document.title.replace(/^\(\d+\)\s*/, '')
+    baseTitle = cur || baseTitle
+    const n = unreadTotal.value
+    document.title = n ? `(${n}) ${baseTitle}` : baseTitle
+  }
+
+  function alertIncoming(from: number, last: ChatMessage) {
+    ping()
+    if (document.visibilityState === 'visible') return
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        const n = new Notification(contact(from)?.name || 'New message', { body: last.body.slice(0, 140), tag: `chat-${from}` })
+        n.onclick = () => {
+          window.focus()
+          openChat(from)
+          n.close()
+        }
+      }
     } catch {
       /* ignore */
     }
@@ -180,11 +257,18 @@ export const useChatStore = defineStore('chat', () => {
             unknownSender = true
           }
           // A new message from someone pops their chat open, like Google Chat.
-          if (msgs.some((m) => !m.mine) && !windows.value.some((w) => w.userId === other)) {
-            windows.value.unshift({ userId: other, minimized: false })
-            if (windows.value.length > MAX_WINDOWS) windows.value.pop()
+          const incoming = msgs.filter((m) => !m.mine)
+          if (incoming.length) {
+            const w = windows.value.find((x) => x.userId === other)
+            if (w) {
+              w.minimized = false
+            } else {
+              windows.value.unshift({ userId: other, minimized: false })
+              if (windows.value.length > MAX_WINDOWS) windows.value.pop()
+              if (!loaded[other]) void loadConversation(other).catch(() => undefined)
+            }
             saveOpen()
-            if (!loaded[other]) void loadConversation(other).catch(() => undefined)
+            alertIncoming(other, incoming[incoming.length - 1])
           }
         }
       }
@@ -197,6 +281,7 @@ export const useChatStore = defineStore('chat', () => {
       for (const [k, n] of Object.entries(r.unread)) unread[Number(k)] = n
       for (const w of windows.value) if (unread[w.userId] && isActive(w.userId) && loaded[w.userId]) void markRead(w.userId)
       if (unknownSender) void loadContacts()
+      updateTitle()
       error.value = null
     } catch (e) {
       error.value = e instanceof Error ? e.message : 'Chat is offline'
@@ -260,8 +345,11 @@ export const useChatStore = defineStore('chat', () => {
     online,
     windows,
     listOpen,
+    dockHidden,
+    setHidden,
     error,
     contact,
+    toggleList,
     loadContacts,
     loadOlder,
     openChat,
