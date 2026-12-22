@@ -65,16 +65,12 @@
     @apply bg-white;
     border: 1px solid #e4e4e7;
     box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05), 0 8px 24px -10px rgba(24, 24, 27, 0.14);
-    /* colourful hairline along the top of every card */
-    background-image: linear-gradient(90deg, #10b981, #0ea5e9 35%, #8b5cf6 70%, #d946ef);
-    background-size: 100% 2px;
-    background-repeat: no-repeat;
   }
 
   html.dark .surface-card {
     background-color: #111113;
     border-color: #1f1f23;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -12px rgba(0, 0, 0, 0.85), 0 2px 6px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px -12px rgba(0, 0, 0, 0.7);
   }
 
   /* ---- Colourful cards -------------------------------------------------
@@ -89,36 +85,28 @@
   .stat-tile:nth-child(6n + 5) { --accent: #d946ef; }
   .stat-tile:nth-child(6n + 6) { --accent: #f43f5e; }
 
+  /* Calm: neutral card, soft shadow; colour only on a thin top line (and the numbers). */
   .tone,
   .stat-tile {
     position: relative;
     overflow: hidden;
-    background-color: #ffffff !important;
-    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 62%) !important;
-    background-size: auto !important;
-    border-color: color-mix(in srgb, var(--accent) 24%, #e4e4e7) !important;
-    box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05), 0 10px 26px -12px color-mix(in srgb, var(--accent) 45%, transparent) !important;
     transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-  }
-  html.dark .tone,
-  html.dark .stat-tile {
-    background-color: #111113 !important;
-    background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--accent) 17%, transparent), transparent 62%) !important;
-    border-color: color-mix(in srgb, var(--accent) 26%, #1f1f23) !important;
-    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.85), 0 10px 30px -16px color-mix(in srgb, var(--accent) 55%, transparent) !important;
   }
   .tone::before,
   .stat-tile::before {
     content: '';
     position: absolute;
     inset: 0 0 auto 0;
-    height: 3px !important;
-    background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 25%, transparent)) !important;
+    height: 2px !important;
+    background: var(--accent) !important;
+    opacity: 0.55;
   }
   a.tone:hover, button.tone:hover, button.stat-tile:hover, a.stat-tile:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 16px 36px -14px color-mix(in srgb, var(--accent) 70%, transparent) !important;
-    border-color: color-mix(in srgb, var(--accent) 55%, transparent) !important;
+    transform: translateY(-1px);
+    border-color: #d4d4d8 !important;
+  }
+  html.dark a.tone:hover, html.dark button.tone:hover, html.dark button.stat-tile:hover, html.dark a.stat-tile:hover {
+    border-color: #2e2e33 !important;
   }
   .tone-icon {
     color: var(--accent);
