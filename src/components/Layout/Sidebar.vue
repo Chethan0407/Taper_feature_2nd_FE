@@ -14,20 +14,32 @@
     <!-- Logo -->
     <div class="relative flex h-16 shrink-0 items-center border-b border-slate-200 px-5 dark:border-dark-700/80">
       <div class="flex w-full items-center space-x-3">
+        <!-- Customer's own logo takes our icon's place; wide wordmarks get room -->
+        <span v-if="branding.logo_url && logoWide" class="flex min-w-0 flex-1 flex-col items-start leading-tight">
+          <img
+            :src="branding.logo_src"
+            :alt="branding.company_name || 'Company logo'"
+            class="h-7 max-w-[10rem] object-contain object-left"
+          />
+          <span class="mt-1 text-[11px] tracking-wide text-slate-400 dark:text-zinc-500" data-testid="powered-by">Powered by <span class="font-medium text-slate-500 dark:text-zinc-400">TapeOutOps</span></span>
+        </span>
         <img
-          v-if="branding.logo_url"
+          v-else-if="branding.logo_url"
           :src="branding.logo_src"
-          alt="Logo"
-          class="box-border h-9 w-9 shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-1 dark:border-dark-600 dark:bg-dark-800"
+          :alt="branding.company_name || 'Company logo'"
+          class="h-9 w-9 shrink-0 rounded-lg object-contain"
           width="36"
           height="36"
+          @load="onLogoLoad"
         />
         <AppLogo v-else :size="36" />
-        <span class="min-w-0 flex-1 leading-tight">
-          <span class="block truncate font-display text-lg font-semibold text-slate-900 dark:text-white">{{ branding.company_name || 'TapeOutOps' }}</span>
+        <span v-if="!(branding.logo_url && logoWide)" class="min-w-0 flex-1 leading-tight">
+          <span
+            class="block truncate font-display text-lg font-semibold text-slate-900 dark:text-white"
+          >{{ branding.company_name || 'TapeOutOps' }}</span>
           <!-- Customer branding keeps our name visible too -->
           <span
-            v-if="isCustomBrand"
+            v-if="isCustomBrand || branding.logo_url"
             class="mt-0.5 block truncate text-[11px] tracking-wide text-slate-400 dark:text-zinc-500"
             data-testid="powered-by"
           >Powered by <span class="font-medium text-slate-500 dark:text-zinc-400">TapeOutOps</span></span>
@@ -125,7 +137,7 @@
 
 <script setup lang="ts">
 import AppLogo from '@/components/Brand/AppLogo.vue'
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useBrandingStore } from '@/stores/branding'
@@ -151,6 +163,13 @@ const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 const branding = useBrandingStore()
+// A wide wordmark (e.g. "SYNOPSYS") already spells the name, so it replaces the text.
+const logoWide = ref(false)
+const onLogoLoad = (e: Event) => {
+  const img = e.target as HTMLImageElement
+  logoWide.value = img.naturalHeight > 0 && img.naturalWidth / img.naturalHeight > 1.8
+}
+watch(() => branding.logo_url, () => { logoWide.value = false })
 const isCustomBrand = computed(() => {
   const n = (branding.company_name || '').trim().toLowerCase().replace(/\s+/g, '')
   return !!n && n !== 'tapeoutops'

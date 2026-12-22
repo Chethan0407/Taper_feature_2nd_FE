@@ -56,6 +56,7 @@
                         {{ logoPreview ? 'New logo (will be saved)' : 'Current logo' }}
                       </p>
                       <button 
+                        v-if="canEdit"
                         type="button"
                         @click="removeLogo"
                         :disabled="loading"
@@ -67,8 +68,17 @@
                   </div>
                 </div>
 
+                <p
+                  v-if="!canEdit"
+                  class="rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600 dark:border-dark-600 dark:bg-dark-800 dark:text-gray-400"
+                  data-testid="logo-admin-only"
+                >
+                  Only your company admin can change the logo. Everyone in your company sees it in the top-left of the app.
+                </p>
+
                 <!-- Logo Upload Zone -->
                 <div 
+                  v-else
                   class="border-2 border-dashed border-gray-300 dark:border-dark-600 rounded-xl p-8 text-center hover:border-neon-blue transition-colors cursor-pointer"
                   :class="{ 'border-neon-blue bg-blue-50 dark:bg-blue-900/20': isDragOver }"
                   @click="triggerFileInput"
@@ -87,7 +97,7 @@
                         {{ logoUploadText }}
                       </p>
                       <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                        PNG, JPG, or SVG up to 5MB
+                        PNG, JPG, or SVG up to 5MB · a transparent background looks best
                       </p>
                     </div>
                   </div>
@@ -122,6 +132,7 @@
               <div class="flex items-center space-x-4">
                 <button
                   type="submit"
+                  v-if="canEdit"
                   :disabled="loading || !hasChanges"
                   class="btn-primary px-8 py-3 text-base font-semibold flex items-center space-x-2 transition-transform active:scale-95"
                 >
@@ -204,6 +215,7 @@ const logoPreview = ref<string | null>(null) // Preview URL for selected file
 // Original values for change detection
 const originalValues = ref<BrandingSettings | null>(null)
 const currentLogo = ref('')
+const canEdit = ref(true)
 
 // Computed properties
 const hasChanges = computed(() => {
@@ -254,6 +266,7 @@ const fetchBrandingSettings = async () => {
     
     originalValues.value = { ...form.value }
     currentLogo.value = data.logo_url || ''
+    canEdit.value = data.can_edit !== false
     
     // Apply branding to UI on load
     applyBrandingToUI(form.value)
