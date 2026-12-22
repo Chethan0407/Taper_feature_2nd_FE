@@ -15,7 +15,10 @@
         <span class="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-semibold" :class="avatarTone(userId)">{{ initials(name) }}</span>
         <span v-if="isOnline" class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500 dark:border-[#141416]"></span>
       </span>
-      <span class="min-w-0 flex-1 truncate text-sm font-medium" :class="unread && minimized ? '' : 'text-zinc-900 dark:text-zinc-100'">{{ name }}</span>
+      <span class="min-w-0 flex-1 leading-tight">
+        <span class="block truncate text-sm font-medium" :class="unread && minimized ? '' : 'text-zinc-900 dark:text-zinc-100'">{{ name }}</span>
+        <span v-if="!minimized && subtitle" class="block truncate text-[11px] text-zinc-500">{{ subtitle }}</span>
+      </span>
       <span v-if="unread && minimized" class="rounded-full bg-white/25 px-1.5 text-[11px] font-semibold tabular-nums">{{ unread }}</span>
       <button
         type="button"
@@ -119,6 +122,12 @@ const sendError = ref<string | null>(null)
 let stickToBottom = true
 
 const name = computed(() => chat.contact(props.userId)?.name || 'Teammate')
+const subtitle = computed(() => {
+  const c = chat.contact(props.userId)
+  const where = c?.support ? 'TapeOutOps support' : c?.same_company === false ? c?.company : ''
+  const status = isOnline.value ? 'Active now' : ''
+  return [where, status].filter(Boolean).join(' · ')
+})
 const firstName = computed(() => name.value.split(/\s+/)[0])
 const isOnline = computed(() => chat.online.has(props.userId))
 const unread = computed(() => chat.unread[props.userId] || 0)

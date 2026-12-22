@@ -64,6 +64,11 @@
               :class="isActive(item.path) ? 'text-neon-blue' : 'text-slate-400 group-hover:text-slate-600 dark:text-gray-500 dark:group-hover:text-gray-300'"
             />
             <span>{{ item.name }}</span>
+            <span
+              v-if="item.path === CHAT && chat.unreadTotal"
+              class="ml-auto rounded-full bg-emerald-600 px-1.5 text-[11px] font-semibold tabular-nums text-white"
+              data-testid="sidebar-chat-unread"
+            >{{ chat.unreadTotal }}</span>
           </button>
         </div>
       </div>
@@ -128,14 +133,19 @@ import {
   BarChart3,
   Activity,
   History,
+  MessageCircle,
   X,
 } from 'lucide-vue-next'
+import { useChatStore } from '@/stores/chat'
 import { sidebarOpen, closeSidebar } from '@/utils/sidebarState'
 
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 const branding = useBrandingStore()
+const chat = useChatStore()
+/** Not a page: opens the chat dock at the bottom of the screen. */
+const CHAT = '#chat'
 
 onMounted(() => {
   if (!branding.logo_url && !branding.company_name) {
@@ -149,6 +159,7 @@ const workspaceItems: NavItem[] = [
   { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
   { name: 'Stats', path: '/stats', icon: Activity },
   { name: 'Activity', path: '/activity', icon: History },
+  { name: 'Chat', path: CHAT, icon: MessageCircle },
 ]
 
 const tapeoutItems: NavItem[] = [
@@ -179,6 +190,7 @@ const navSections = computed(() => {
 
 /** SpecLint console + rule engine share one nav highlight */
 function isActive(path: string) {
+  if (path === CHAT) return false // opens the chat box; not a page, so never "selected"
   if (path === '/speclint/console') {
     return route.path === '/speclint' || route.path.startsWith('/speclint/')
   }
@@ -187,6 +199,10 @@ function isActive(path: string) {
 
 function navigate(path: string) {
   closeSidebar()
+  if (path === CHAT) {
+    chat.toggleList()
+    return
+  }
   if (route.path !== path) void router.push(path)
 }
 
