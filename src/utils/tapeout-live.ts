@@ -48,6 +48,13 @@ export const GATE_TONE_WORD: Record<GateTone, string> = {
   pending: 'No report yet',
 }
 
+/** A waived gate counts as cleared: someone approved going ahead without it. */
+export const isCleared = (g: SignoffGate) => ['pass', 'waived'].includes(gateTone(g))
+
+const GATE_ORDER: GateTone[] = ['pass', 'waived', 'review', 'stale', 'fail', 'pending']
+export const sortGates = (gates: SignoffGate[]) =>
+  [...gates].sort((a, b) => GATE_ORDER.indexOf(gateTone(a)) - GATE_ORDER.indexOf(gateTone(b)))
+
 const DAY = 86_400_000
 
 export function daysUntil(iso?: string | null, now = Date.now()): number | null {
@@ -59,6 +66,14 @@ export function daysUntil(iso?: string | null, now = Date.now()): number | null 
   const end = new Date(t)
   end.setHours(0, 0, 0, 0)
   return Math.round((end.getTime() - start.getTime()) / DAY)
+}
+
+/** "tape-out in 5 days", "tape-out today", "tape-out 3 days late" */
+export function tapeoutPhrase(days: number) {
+  if (days === 0) return 'tape-out today'
+  const n = Math.abs(days)
+  const unit = n === 1 ? 'day' : 'days'
+  return days > 0 ? `tape-out in ${n} ${unit}` : `tape-out ${n} ${unit} late`
 }
 
 export function relativeTime(iso?: string | null, now = Date.now()): string {
@@ -112,6 +127,8 @@ export type ProjectLive = {
   readiness: ProjectReadiness | null
   gates: SignoffGate[]
   waivers: Waiver[]
+  /** The latest load failed: anything shown is old or missing, never a real zero. */
+  failed?: boolean
 }
 
 /** What needs a person's attention across projects, most urgent first. */
@@ -122,7 +139,7 @@ export function needsYou(projects: ProjectLive[], now = Date.now()): NeedItem[] 
     const left = daysUntil(p.targetDate, now)
     const soon = left !== null && left <= 14
     if (p.readiness && p.readiness.is_design_frozen === false) {
-      items.push({ ...base, key: `${p.id}-freeze`, severity: soon ? 'critical' : 'info', title: 'Design is not frozen yet', detail: left !== null ? `Tape-out in ${left} days` : 'Freeze it before sign-off runs', action: 'Open' })
+      items.push({ ...base, key: `${p.id}-freeze`, severity: soon ? 'critical' : 'info', title: 'Design is not frozen yet', detail: left !== null ? tapeoutPhrase(left).replace(/^t/, 'T') : 'Freeze it before sign-off runs', action: 'Open' })
     }
     for (const w of p.waivers) {
       const status = String(w.status || '').toLowerCase()
@@ -159,8 +176,8 @@ export function needsYou(projects: ProjectLive[], now = Date.now()): NeedItem[] 
         key: `${p.id}-noreport`,
         severity: soon ? 'warning' : 'info',
         title: noReport.length === 1 ? `${noReport[0]} has no report yet` : `${noReport.length} gates have no report yet`,
-        detail: `${noReport.slice(0, 4).join(', ')}${noReport.length > 4 ? '…' : ''}${left !== null ? ` · tape-out in ${left} days` : ''}`,
-        action: 'Assign',
+        detail: `${noReport.slice(0, 4).join(', ')}${noReport.length > 4 ? '…' : ''}${left !== null ? ` · ${tapeoutPhrase(left)}` : ''}`,
+        action: 'Open',
       })
     }
   }
