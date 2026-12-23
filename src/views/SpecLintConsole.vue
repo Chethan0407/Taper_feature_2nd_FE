@@ -6,17 +6,17 @@
       <main class="p-4 sm:p-6 lg:p-8">
         <div class="mb-8 flex flex-wrap items-end justify-between gap-4 page-enter">
           <div>
-            <p class="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-fuchsia-400/90">
+            <p class="mb-2 text-xs font-semibold text-fuchsia-700 dark:text-fuchsia-400">
               SpecLint Console
             </p>
             <h1 class="page-title-gradient mb-1">Prevent tapeout blockers before they ship</h1>
             <p class="page-subtitle max-w-2xl">
-              Drop a specification — watch the linter stream findings in real time. Errors that would burn a foundry cycle surface as hard stops.
+              Check a spec for risky clock speeds, confidential markings, unfinished values and your company's own rules.
             </p>
           </div>
           <router-link
             to="/speclint"
-            class="rounded-lg border border-slate-200 dark:border-dark-600 bg-white dark:bg-dark-800/80 px-4 py-2 text-sm text-slate-700 dark:text-gray-300 hover:border-fuchsia-500/40 hover:text-white"
+            class="rounded-lg border border-slate-200 dark:border-dark-600 bg-white dark:bg-dark-800/80 px-4 py-2 text-sm text-slate-700 dark:text-gray-300 hover:border-fuchsia-500/40 hover:text-slate-900 dark:hover:text-white"
           >
             Rule Engine →
           </router-link>
@@ -26,6 +26,7 @@
           <!-- Upload -->
           <section class="xl:col-span-4">
             <div
+              v-if="canUpload"
               class="relative flex min-h-[280px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition-colors"
               :class="dropActive
                 ? 'border-fuchsia-400 bg-fuchsia-500/10'
@@ -40,38 +41,56 @@
                 ref="fileInput"
                 type="file"
                 class="hidden"
-                accept=".pdf,.doc,.docx,.txt,.md,.csv,.xlsx,.xls,.json,.yaml,.yml,.xml"
+                data-testid="speclint-file"
+                accept=".pdf,.docx,.pptx,.xlsx,.txt,.md,.csv,.json,.yaml,.yml,.xml,.v,.sv,.vhd"
                 @change="onFileInput"
               />
-              <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-fuchsia-500/15 text-fuchsia-300">
+              <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300">
                 <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                 </svg>
               </div>
               <p class="text-lg font-semibold text-slate-900 dark:text-white">Drop specification here</p>
-              <p class="mt-2 text-sm text-gray-400">or click to browse · PDF, DOC, TXT, YAML…</p>
-              <p v-if="selectedFile" class="mt-4 max-w-full truncate rounded-lg bg-white dark:bg-dark-800 px-3 py-1.5 font-mono text-xs text-fuchsia-200">
+              <p class="mt-2 text-sm text-slate-500 dark:text-gray-400">or click to browse · PDF, Word, Excel, text, YAML</p>
+              <p v-if="selectedFile" class="mt-4 max-w-full truncate rounded-lg bg-white dark:bg-dark-800 px-3 py-1.5 font-mono text-xs text-fuchsia-700 dark:text-fuchsia-200">
                 {{ selectedFile.name }}
               </p>
+              <label v-if="reviewers.length" class="mt-5 block w-full max-w-xs text-left text-xs text-slate-500 dark:text-gray-400" @click.stop>
+                Reviewer
+                <select v-model="reviewer" class="input-field mt-1 w-full" data-testid="speclint-reviewer">
+                  <option value="">Any reviewer</option>
+                  <option v-for="person in reviewers" :key="person.id" :value="person.email">{{ person.name }}</option>
+                </select>
+              </label>
               <button
                 type="button"
                 class="btn-primary mt-6 px-6 py-2.5 text-sm disabled:opacity-50"
                 :disabled="!selectedFile || running"
                 @click.stop="runConsole"
               >
-                {{ running ? 'Linting…' : 'Run SpecLint' }}
+                {{ running ? 'Checking…' : 'Run SpecLint' }}
               </button>
-              <p v-if="uploadError" class="mt-3 text-sm text-red-400">{{ uploadError }}</p>
+              <p class="mt-3 text-xs text-slate-500 dark:text-gray-400">The file is also saved to Specs, waiting for review.</p>
             </div>
 
-            <div class="mt-4 rounded-xl border border-slate-200 dark:border-dark-700 bg-slate-50 dark:bg-dark-900/50 p-4 text-sm text-gray-400">
-              <p class="font-medium text-slate-700 dark:text-gray-200">What VCs see</p>
-              <p class="mt-1">
-                A foundry-bound mistake becomes a visible
-                <span class="font-semibold text-red-400">[ERROR]</span>
-                before GDSII leaves the building.
-              </p>
+            <div
+              v-else
+              data-testid="speclint-no-upload"
+              class="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-sm text-slate-600 dark:border-dark-600 dark:bg-dark-900/60 dark:text-gray-300"
+            >
+              <p class="text-base font-semibold text-slate-900 dark:text-white">Your role can't upload specs</p>
+              <p class="mt-2">Ask an Engineer or Tapeout Manager to run the check. You can see the result on the spec.</p>
+              <router-link to="/specs" class="mt-4 inline-block font-medium text-neon-blue hover:underline">Open Specs</router-link>
             </div>
+
+            <router-link
+              v-if="savedSpecId"
+              :to="`/specs/${savedSpecId}`"
+              data-testid="speclint-open-spec"
+              class="mt-4 block rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm font-medium text-neon-blue hover:underline dark:border-dark-700 dark:bg-dark-900/50"
+            >
+              Open the saved spec →
+            </router-link>
           </section>
 
           <!-- Terminal -->
@@ -81,28 +100,30 @@
                 <span class="h-3 w-3 rounded-full bg-red-500/80" />
                 <span class="h-3 w-3 rounded-full bg-amber-400/80" />
                 <span class="h-3 w-3 rounded-full bg-emerald-500/80" />
-                <span class="ml-3 font-mono text-xs text-gray-500">tapeoutops — speclint — session</span>
+                <span class="ml-3 font-mono text-xs text-[#9ca3af]">speclint</span>
                 <span
-                  class="ml-auto rounded px-2 py-0.5 font-mono text-[11.5px] uppercase tracking-wide"
-                  :class="statusTone"
+                  class="ml-auto rounded px-2 py-0.5 font-mono text-[11.5px]"
+                  data-testid="speclint-status"
+                  :class="STATUS_TONE[status]"
                 >
-                  {{ statusLabel }}
+                  {{ status }}
                 </span>
               </div>
 
               <div
                 ref="terminalEl"
+                data-testid="speclint-terminal"
                 class="h-[min(520px,60vh)] overflow-y-auto px-4 py-4 font-mono text-[13px] leading-relaxed"
               >
-                <div v-if="lines.length === 0" class="text-gray-600">
-                  <p>$ speclint --awaiting-input</p>
-                  <p class="mt-2 text-gray-500">Upload a spec and press Run SpecLint to stream validation.</p>
+                <div v-if="lines.length === 0" class="text-[#9ca3af]">
+                  <p>$ speclint</p>
+                  <p class="mt-2 text-[#9ca3af]">{{ canUpload ? 'Choose a spec, then press Run SpecLint.' : 'Results show here when a spec is checked.' }}</p>
                 </div>
                 <div
                   v-for="(line, idx) in lines"
                   :key="idx"
                   class="whitespace-pre-wrap break-words"
-                  :class="lineClass(line)"
+                  :class="LINE_CLASS[line.kind]"
                 >
                   {{ line.text }}
                 </div>
@@ -110,17 +131,17 @@
               </div>
 
               <div class="flex flex-wrap items-center gap-4 border-t border-dark-700 bg-dark-900/50 px-4 py-3 text-xs">
-                <span class="text-gray-400">
+                <span class="text-[#9ca3af]">
                   Errors
-                  <strong class="ml-1 text-red-400">{{ errorCount }}</strong>
+                  <strong class="ml-1 text-[#f87171]">{{ errorCount }}</strong>
                 </span>
-                <span class="text-gray-400">
+                <span class="text-[#9ca3af]">
                   Warnings
-                  <strong class="ml-1 text-amber-300">{{ warningCount }}</strong>
+                  <strong class="ml-1 text-[#fcd34d]">{{ warningCount }}</strong>
                 </span>
-                <span class="text-gray-400">
+                <span class="text-[#9ca3af]">
                   Spec
-                  <strong class="ml-1 text-gray-200">{{ activeSpecLabel }}</strong>
+                  <strong class="ml-1 text-[#e5e7eb]">{{ activeSpecLabel }}</strong>
                 </span>
               </div>
             </div>
@@ -132,7 +153,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import Sidebar from '@/components/Layout/Sidebar.vue'
 import Header from '@/components/Layout/Header.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -140,169 +161,165 @@ import { authenticatedFetch } from '@/utils/auth-requests'
 
 type LineKind = 'info' | 'ok' | 'warn' | 'error' | 'dim'
 type TermLine = { text: string; kind: LineKind }
+type RunStatus = 'idle' | 'running' | 'blocked' | 'review' | 'passed' | 'not checked'
+type LintIssue = { severity?: string; message?: string; line?: number | null }
+type LintReport = {
+  issues?: LintIssue[]
+  unreadable?: string
+  line_count?: number
+  process_node?: string | null
+  company_rules?: number
+}
 
 const authStore = useAuthStore()
+const canUpload = computed(() => authStore.can('upload_evidence'))
 const fileInput = ref<HTMLInputElement | null>(null)
 const terminalEl = ref<HTMLElement | null>(null)
 const dropActive = ref(false)
 const selectedFile = ref<File | null>(null)
-const running = ref(false)
-const uploadError = ref('')
+const status = ref<RunStatus>('idle')
+const running = computed(() => status.value === 'running')
 const lines = ref<TermLine[]>([])
 const activeSpecLabel = ref('—')
 const errorCount = ref(0)
 const warningCount = ref(0)
-const finishedOk = ref(false)
+const savedSpecId = ref('')
+const reviewer = ref('')
+const reviewers = ref<{ id: number; name: string; email: string }[]>([])
 
-const statusLabel = computed(() => {
-  if (running.value) return 'running'
-  if (errorCount.value > 0) return 'blocked'
-  if (finishedOk.value) return 'passed'
-  return 'idle'
+onMounted(async () => {
+  if (!canUpload.value) return
+  // Optional: without this list the check still runs and any reviewer can pick the spec up.
+  const res = await authenticatedFetch('/api/v1/specifications/reviewers').catch(() => null)
+  const people = res?.ok ? await res.json().catch(() => []) : []
+  reviewers.value = Array.isArray(people) ? people : []
 })
 
-const statusTone = computed(() => {
-  if (running.value) return 'bg-sky-500/20 text-sky-300'
-  if (errorCount.value > 0) return 'bg-red-500/20 text-red-300'
-  if (finishedOk.value) return 'bg-emerald-500/20 text-emerald-300'
-  return 'bg-dark-700 text-gray-400'
-})
-
-function lineClass(line: TermLine) {
-  if (line.kind === 'error') return 'font-bold text-red-400'
-  if (line.kind === 'warn') return 'text-amber-300'
-  if (line.kind === 'ok') return 'text-emerald-400'
-  if (line.kind === 'dim') return 'text-gray-600'
-  return 'text-slate-700 dark:text-gray-300'
+const STATUS_TONE: Record<RunStatus, string> = {
+  idle: 'bg-dark-700 text-[#d1d5db]',
+  running: 'bg-sky-500/20 text-[#7dd3fc]',
+  blocked: 'bg-red-500/20 text-[#fca5a5]',
+  review: 'bg-amber-500/20 text-[#fcd34d]',
+  passed: 'bg-emerald-500/20 text-[#6ee7b7]',
+  'not checked': 'bg-dark-700 text-[#fcd34d]',
 }
 
-async function pushLine(text: string, kind: LineKind = 'info', delayMs = 0) {
-  if (delayMs) await sleep(delayMs)
+// Fixed colours: the terminal is dark in both themes, and the light theme darkens text-gray-* etc.
+const LINE_CLASS: Record<LineKind, string> = {
+  error: 'font-bold text-[#f87171]',
+  warn: 'text-[#fcd34d]',
+  ok: 'text-[#34d399]',
+  dim: 'text-[#9ca3af]',
+  info: 'text-[#d1d5db]',
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+
+function print(text: string, kind: LineKind = 'info') {
   lines.value.push({ text, kind })
-  await nextTick()
-  if (terminalEl.value) {
-    terminalEl.value.scrollTop = terminalEl.value.scrollHeight
-  }
-}
-
-function sleep(ms: number) {
-  return new Promise((r) => setTimeout(r, ms))
+  void nextTick(() => {
+    if (terminalEl.value) terminalEl.value.scrollTop = terminalEl.value.scrollHeight
+  })
 }
 
 function onDrop(e: DragEvent) {
   dropActive.value = false
   const file = e.dataTransfer?.files?.[0]
-  if (file) selectedFile.value = file
+  if (file && !running.value) selectedFile.value = file
 }
 
 function onFileInput(e: Event) {
   const input = e.target as HTMLInputElement
   const file = input.files?.[0]
-  if (file) selectedFile.value = file
+  if (file && !running.value) selectedFile.value = file
   input.value = ''
 }
 
+/** FastAPI errors are { detail: string | [{ msg }] }; never show raw JSON to people. */
+async function errorText(res: Response): Promise<string> {
+  const detail = (await res.json().catch(() => null))?.detail
+  if (typeof detail === 'string') return detail
+  if (Array.isArray(detail) && detail[0]?.msg) return String(detail[0].msg)
+  return `The server couldn't take this file (${res.status}). Please try again.`
+}
+
+function notChecked(reason: string) {
+  print(`[STOPPED] ${reason}`, 'warn')
+  print('[result] NOT CHECKED. This is not a pass.', 'warn')
+  status.value = 'not checked'
+}
+
 async function runConsole() {
-  if (!selectedFile.value || running.value) return
-  uploadError.value = ''
-  running.value = true
-  finishedOk.value = false
+  const file = selectedFile.value
+  if (!file || running.value) return
+  status.value = 'running'
   errorCount.value = 0
   warningCount.value = 0
+  savedSpecId.value = ''
   lines.value = []
-  activeSpecLabel.value = selectedFile.value.name
+  activeSpecLabel.value = file.name
+
+  print(`$ speclint "${file.name}"`, 'dim')
+  if (file.size === 0) {
+    notChecked('The file is empty, so it was not saved.')
+    return
+  }
+  print(`[file]  ${formatBytes(file.size)}, uploading…`)
 
   try {
-    await pushLine('$ speclint validate --strict --node=7nm', 'dim')
-    await pushLine('[boot] Loading SpecLint rule pack…', 'info', 180)
-    await pushLine('[boot] Connecting to TapeOutOps quality engine…', 'info', 160)
-    await pushLine(`[ingest] Staging ${selectedFile.value.name} (${formatBytes(selectedFile.value.size)})`, 'info', 140)
-
     const formData = new FormData()
-    formData.append('file', selectedFile.value)
-    formData.append('name', selectedFile.value.name.replace(/\.[^.]+$/, '') || 'SpecLint Console Upload')
+    formData.append('file', file)
+    formData.append('name', file.name.replace(/\.[^.]+$/, '') || file.name)
     formData.append('version', '1.0')
-    formData.append('description', 'Uploaded via SpecLint Console')
-    formData.append('uploaded_by', authStore.user?.email || 'console')
-    formData.append('assigned_to', authStore.user?.email || 'console')
-    formData.append('status', 'Pending')
+    formData.append('description', 'Uploaded from SpecLint')
+    if (reviewer.value) formData.append('assigned_to', reviewer.value)
 
-    const uploadRes = await authenticatedFetch('/api/v1/specifications/upload-spec', {
-      method: 'POST',
-      body: formData,
-    })
-    if (!uploadRes.ok) {
-      const errText = await uploadRes.text().catch(() => '')
-      throw new Error(errText || `Upload failed (${uploadRes.status})`)
-    }
-    const uploaded = await uploadRes.json()
-    const specId = String(uploaded.id || uploaded.spec_id || '')
-    if (!specId) throw new Error('Upload succeeded but no spec id returned')
-    activeSpecLabel.value = uploaded.name || selectedFile.value.name
-
-    await pushLine(`[ok] Spec registered · id=${specId}`, 'ok', 120)
-    await pushLine('[scan] Applying ForbiddenKeyword / RegexMatch / Naming rules…', 'info', 200)
-    await pushLine('[scan] Checking PDK / frequency / clock domain constraints…', 'info', 220)
-
-    const lintRes = await authenticatedFetch(`/api/v1/specs/${specId}/lint`, { method: 'POST' })
-    if (!lintRes.ok) {
-      const body = await lintRes.json().catch(() => ({}))
-      const detail = body.detail || body.message || `Lint failed (${lintRes.status})`
-      // Still show a dramatic blocker so the console never looks empty on soft API gaps
-      await pushLine(`[ERROR] ${detail}`, 'error', 80)
-      errorCount.value = 1
-      await pushLine('[result] TAPEOUT BLOCKED — resolve SpecLint errors before sign-off.', 'error', 100)
+    // The upload saves the spec, runs SpecLint on it and returns what was found.
+    const res = await authenticatedFetch('/api/v1/specifications/upload-spec', { method: 'POST', body: formData })
+    if (!res.ok) {
+      notChecked(await errorText(res))
       return
     }
+    const spec = await res.json()
+    savedSpecId.value = String(spec.id || '')
+    selectedFile.value = null // pressing Run again would save the same spec twice
+    print('[saved] Added to Specs, waiting for review', 'ok')
+    if (!spec.lint) notChecked('The server returned no check result.')
+    else if (spec.lint.unreadable) notChecked(spec.lint.unreadable)
+    else printReport(spec.lint)
+  } catch {
+    notChecked("Couldn't reach the server. Check your connection and try again.")
+  }
+}
 
-    const data = await lintRes.json()
-    const issues = Array.isArray(data?.issues) ? data.issues : []
+function printReport(report: LintReport) {
+  if (report.line_count != null) print(`[text]  ${plural(report.line_count, 'line')} read`)
+  print(
+    report.process_node
+      ? `[node]  ${report.process_node}, named in the file`
+      : '[node]  The file does not name one supported node, so typical clock limits were not checked',
+    report.process_node ? 'info' : 'dim',
+  )
+  print(`[rules] ${plural(report.company_rules ?? 0, 'company rule')} + built-in checks (clock speed, confidential markings, unfinished values)`)
 
-    if (issues.length === 0) {
-      await pushLine('[ok] No rule violations detected on this document.', 'ok', 120)
-      await pushLine('[result] SpecLint PASS — clear for next gate review.', 'ok', 80)
-      finishedOk.value = true
-      return
-    }
+  const issues = [...(report.issues ?? [])].sort((a, b) => (a.line ?? 0) - (b.line ?? 0))
+  for (const issue of issues) {
+    const isError = String(issue.severity).toLowerCase() === 'error'
+    if (isError) errorCount.value += 1
+    else warningCount.value += 1
+    const where = issue.line != null ? `line ${issue.line}: ` : ''
+    print(`${isError ? '[ERROR]' : '[WARN] '} ${where}${issue.message || 'Problem found'}`, isError ? 'error' : 'warn')
+  }
 
-    for (const issue of issues) {
-      const sev = String(issue.severity || 'error').toLowerCase()
-      const msg = String(issue.message || 'Unspecified finding')
-      const loc = issue.line != null ? ` line ${issue.line}` : ''
-      const rule = issue.ruleType || issue.rule_type || issue.pattern || 'rule'
-      if (sev === 'warning' || sev === 'warn') {
-        warningCount.value += 1
-        await pushLine(`[WARN] (${rule}${loc}) ${msg}`, 'warn', 90)
-      } else {
-        errorCount.value += 1
-        const dramatic =
-          msg.toUpperCase().includes('TAPEOUT') || msg.toUpperCase().includes('BLOCK')
-            ? msg
-            : `${msg} Tapeout blocked.`
-        await pushLine(`[ERROR] (${rule}${loc}) ${dramatic}`, 'error', 110)
-      }
-    }
-
-    if (errorCount.value > 0) {
-      await pushLine(
-        `[result] ${errorCount.value} blocking error(s) · ${warningCount.value} warning(s) — TAPEOUT BLOCKED.`,
-        'error',
-        120,
-      )
-    } else {
-      await pushLine(
-        `[result] ${warningCount.value} warning(s) · no hard errors — review before foundry handoff.`,
-        'warn',
-        120,
-      )
-      finishedOk.value = true
-    }
-  } catch (e: unknown) {
-    uploadError.value = e instanceof Error ? e.message : 'Console run failed'
-    await pushLine(`[ERROR] ${uploadError.value}`, 'error')
-    errorCount.value = Math.max(errorCount.value, 1)
-  } finally {
-    running.value = false
+  if (errorCount.value) {
+    print(`[result] BLOCKED. ${plural(errorCount.value, 'error')}, ${plural(warningCount.value, 'warning')}. Fix the errors before sign-off.`, 'error')
+    status.value = 'blocked'
+  } else if (warningCount.value) {
+    print(`[result] REVIEW. ${plural(warningCount.value, 'warning')}, no errors.`, 'warn')
+    status.value = 'review'
+  } else {
+    print('[result] PASS. These checks found nothing. A reviewer still needs to approve the spec.', 'ok')
+    status.value = 'passed'
   }
 }
 

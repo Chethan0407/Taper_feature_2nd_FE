@@ -110,7 +110,7 @@ test.describe('Specs — full flows (live or seeded)', () => {
     void authenticated
     await specsPage.goto()
     await specsPage.openCreateFlow()
-    await expect(specsPage.reviewerSelect().locator('option')).toContainText(['Choose later', 'Rita Reviewer'])
+    await expect(specsPage.reviewerSelect().locator('option')).toContainText(['Any reviewer', 'Rita Reviewer'])
   })
 
   test('filters expand, select options, reset', {

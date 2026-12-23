@@ -307,7 +307,7 @@
           <div>
             <label for="spec-reviewer" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Reviewer</label>
             <select id="spec-reviewer" class="input-field w-full" v-model="createSpecForm.assigned_to" :disabled="!reviewers.length" data-testid="spec-reviewer">
-              <option value="">{{ reviewersState === 'loading' ? 'Loading people…' : reviewers.length ? 'Choose later' : 'No reviewers available' }}</option>
+              <option value="">{{ reviewersState === 'loading' ? 'Loading people…' : reviewers.length ? 'Any reviewer' : 'No reviewers available' }}</option>
               <option v-for="r in reviewers" :key="r.id" :value="r.email">{{ r.name }}{{ r.name === r.email ? '' : ` (${r.email})` }}</option>
             </select>
             <p v-if="reviewersState === 'error'" class="mt-1 text-xs text-red-500">Couldn't load people. <button type="button" class="underline" @click="fetchReviewers">Try again</button></p>
