@@ -31,8 +31,8 @@
               >
                 <div class="flex min-w-0 items-center gap-3">
                   <div class="flex min-w-0 flex-1 items-center gap-4">
-                    <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-neon-blue to-neon-purple">
-                      <span class="font-semibold text-white">{{ vendor.name?.charAt(0) || 'V' }}</span>
+                    <div class="tone-icon flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg" :style="{ '--accent': vendorAccent(vendor.type) }">
+                      <span class="font-semibold">{{ vendor.name?.charAt(0).toUpperCase() || 'V' }}</span>
                     </div>
                     <div class="min-w-0 flex-1">
                       <h3 class="truncate font-medium text-gray-900 dark:text-white" :title="vendor.name">{{ vendor.name }}</h3>
@@ -651,6 +651,7 @@ import { useVendorsStore } from '@/stores/vendors'
 import { authenticatedFetch } from '@/utils/auth-requests'
 import type { Vendor } from '@/stores/vendors'
 import { statusBadgeClass } from '@/utils/status-badge'
+import { vendorAccent } from '@/utils/vendor-accent'
 
 const vendorsStore = useVendorsStore()
 const loading = computed(() => vendorsStore.loading)

@@ -302,6 +302,7 @@ export async function mockApi(page: Page, user: MockUser = TEST_USER) {
             name: 'E2E Foundry Co',
             type: 'foundry',
             status: 'active',
+            nda_scope: { status: 'active' },
             linked_specifications: 3,
             acknowledgements: 2,
             last_activity_at: '2026-09-18T12:00:00Z',
