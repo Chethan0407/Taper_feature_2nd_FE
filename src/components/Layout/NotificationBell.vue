@@ -1,6 +1,8 @@
 <template>
   <div class="relative" ref="dropdownRef">
     <button
+      type="button"
+      aria-label="Notifications"
       class="relative p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
       @click="toggleDropdown"
     >
@@ -205,7 +207,7 @@ const navigateToEntity = (notification: Notification) => {
   const entityType = notification.entity_type
 
   if (entityType === 'spec') {
-    router.push(`/specs/${notification.entity_id}`)
+    router.push(notification.entity_id ? `/specs/${notification.entity_id}` : '/specs')
     return
   }
 

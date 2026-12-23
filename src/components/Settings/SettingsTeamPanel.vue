@@ -541,11 +541,11 @@ function say(text: string, err = false) {
 async function load() {
   try {
     const t = await fetchTeam()
-    members.value = t.members
+    members.value = t.members || []
     canManage.value = t.can_manage
     canManageAdmins.value = t.can_manage_admins
     seats.value = t.seats
-    roleOptions.value = t.roles
+    roleOptions.value = t.roles || []
     domains.value = t.domains
     invites.value = t.can_manage ? await fetchInvites().catch(() => []) : []
   } catch (e: any) {

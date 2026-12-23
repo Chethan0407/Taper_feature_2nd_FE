@@ -83,14 +83,14 @@
                       class="w-4 h-4 text-neon-blue border-gray-300 rounded focus:ring-neon-blue"
                     />
                   </th>
-                  <th class="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200" style="min-width: 200px;">Spec Name</th>
-                  <th class="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200" style="min-width: 150px;">Uploaded By</th>
-                  <th class="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200" style="min-width: 150px;">Uploaded On</th>
-                  <th class="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200" style="min-width: 100px;">File Type</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200" style="min-width: 140px;">Spec Name</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200" style="min-width: 90px;">Uploaded By</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200" style="min-width: 110px;">Uploaded On</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200" style="min-width: 60px;">File Type</th>
                   <th class="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200" style="min-width: 120px;">Status</th>
-                  <th class="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200" style="min-width: 120px;">Assigned To</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200" style="min-width: 90px;">Reviewer</th>
                   <th class="px-4 py-3 text-center font-semibold text-gray-700 dark:text-gray-200" style="min-width: 140px;">Actions</th>
-                  <th class="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200" style="min-width: 180px;">Approval Info</th>
+                  <th class="px-4 py-3 font-semibold text-gray-700 dark:text-gray-200" style="min-width: 110px;">Decision</th>
                 </tr>
               </thead>
               <tbody>
@@ -119,18 +119,19 @@
                     </span>
                   </td>
                   <td class="py-3 px-4 max-w-xs">
-                    <a
-                      @click.prevent="handleDownload(spec.id)"
+                    <router-link
+                      :to="`/specs/${spec.id}`"
                       class="text-neon-blue hover:underline font-medium cursor-pointer block"
                       :title="spec.name || spec.file_name || 'Unnamed Spec'"
                     >
                       <span class="truncate block max-w-[180px]">
                         {{ formatSpecName(spec.name || spec.file_name || 'Unnamed Spec') }}
                       </span>
-                    </a>
+                    </router-link>
+                    <span v-if="spec.version" class="text-xs text-gray-500 dark:text-gray-400">v{{ spec.version }}</span>
                   </td>
-                  <td class="max-w-[200px] truncate px-4 py-3 text-sm text-gray-900 dark:text-gray-100" :title="spec.uploaded_by">{{ spec.uploaded_by || '—' }}</td>
-                  <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-900 dark:text-gray-100">{{ spec.uploaded_on ? new Date(spec.uploaded_on).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—' }}</td>
+                  <td class="max-w-[200px] truncate px-4 py-3 text-sm text-gray-900 dark:text-gray-100" :title="spec.uploaded_by">{{ who(spec.uploaded_by) }}</td>
+                  <td class="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">{{ spec.uploaded_on ? new Date(spec.uploaded_on).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—' }}</td>
                   <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">
                     {{ getFileTypeLabel(spec.mime_type || spec.file_type || spec.type || '') }}
                   </td>
@@ -147,11 +148,11 @@
                       SpecLint: {{ speclintLabel(spec.speclint?.state) }}
                     </span>
                   </td>
-                  <td class="max-w-[200px] truncate px-4 py-3 text-sm text-gray-900 dark:text-gray-100" :title="spec.assigned_to">{{ spec.assigned_to || '—' }}</td>
+                  <td class="max-w-[200px] truncate px-4 py-3 text-sm text-gray-900 dark:text-gray-100" :title="spec.assigned_to">{{ who(spec.assigned_to) }}</td>
                   <td class="py-3 px-4 text-center">
-                    <!-- If spec is linked, show full action set (user can re-approve / re-reject) -->
+                    <!-- Approvers decide here (the server enforces it too); linking to a project is not required -->
                     <div
-                      v-if="isSpecAlreadyLinked(spec.id)"
+                      v-if="canDecide(spec)"
                       class="flex items-center justify-center gap-2"
                     >
                       <button
@@ -193,25 +194,12 @@
                       </button>
                     </div>
 
-                    <!-- If spec is NOT linked, keep approve/reject disabled but allow download/delete -->
+                    <!-- Everyone else: download/delete, and who it is waiting on -->
                     <div
                       v-else
                       class="flex flex-col items-center justify-center gap-1"
-                      title="Link this spec to a project to enable approve / reject"
                     >
                       <div class="flex items-center gap-2">
-                        <!-- Disabled approve/reject buttons -->
-                        <button class="flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-full border border-gray-300 bg-gray-100 opacity-50 dark:border-gray-600 dark:bg-dark-800" disabled>
-                          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                          </svg>
-                        </button>
-                        <button class="flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-full border border-gray-300 bg-gray-100 opacity-50 dark:border-gray-600 dark:bg-dark-800" disabled>
-                          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2" />
-                            <line x1="6" y1="18" x2="18" y2="6" stroke="currentColor" stroke-width="2" />
-                          </svg>
-                        </button>
                         <!-- Active download & delete actions are still available -->
                         <button
                           class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-blue-400 bg-gray-100 transition-colors hover:bg-blue-50 dark:bg-dark-800 dark:hover:bg-blue-100/10"
@@ -232,17 +220,17 @@
                           </svg>
                         </button>
                       </div>
-                      <span class="text-xs text-gray-400 mt-0.5">
-                        Link to a project to approve / reject
+                      <span v-if="spec.status === 'Pending'" class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                        {{ spec.assigned_to ? `Waiting for ${who(spec.assigned_to)}` : 'No reviewer yet' }}
                       </span>
                     </div>
                   </td>
                   <td class="px-4 py-3 text-gray-900 dark:text-gray-100">
                     <template v-if="spec.status === 'Approved' && spec.approved_by">
-                      Approved By: {{ spec.approved_by }}
+                      <span :title="spec.approved_by">Approved by {{ who(spec.approved_by) }}</span>
                     </template>
                     <template v-else-if="spec.status === 'Rejected' && spec.rejected_by">
-                      Rejected By: {{ spec.rejected_by }}
+                      <span :title="spec.rejected_by">Rejected by {{ who(spec.rejected_by) }}</span>
                     </template>
                     <template v-else>
                       —
@@ -285,9 +273,6 @@
         >&times;</button>
         <h2 class="text-2xl font-bold mb-6 text-center text-gradient">Create New Spec</h2>
         <form class="space-y-4" @submit.prevent="handleCreateSpec">
-          <input class="input-field w-full" v-model="createSpecForm.name" placeholder="Spec Name" required />
-          <input class="input-field w-full" v-model="createSpecForm.version" placeholder="Version (e.g. 1.0.0)" pattern="^\d+\.\d+\.\d+$" title="Version must be in the format major.minor.patch (e.g. 1.0.0)" required />
-          <textarea class="input-field w-full" v-model="createSpecForm.description" placeholder="Description (optional)" rows="3"></textarea>
           <div>
             <div v-if="createSpecFile">
               <div class="flex items-center justify-between bg-gray-100 dark:bg-dark-800 border border-gray-200 dark:border-dark-600 rounded-lg px-3 py-2 mb-2">
@@ -304,22 +289,28 @@
               required
             />
           </div>
-          <!-- Reviewer Assignment: Combobox (autocomplete + free text) -->
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Assign Reviewer</label>
-            <input
-              class="input-field w-full"
-              v-model="createSpecForm.assigned_to"
-              :list="reviewers.length ? 'reviewer-list' : undefined"
-              placeholder="Enter reviewer name or email"
-              autocomplete="off"
-              required
-            />
-            <datalist v-if="reviewers.length" id="reviewer-list">
-              <option v-for="user in reviewers" :key="user.id || user.email" :value="user.email">
-                {{ user.name || user.email }}
-              </option>
-            </datalist>
+            <label for="spec-name" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Spec name</label>
+            <input id="spec-name" class="input-field w-full" v-model="createSpecForm.name" placeholder="Filled in from the file name" required />
+          </div>
+          <div>
+            <label for="spec-version" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Version</label>
+            <input id="spec-version" class="input-field w-full" v-model="createSpecForm.version" placeholder="1.0.0" pattern="^\d+\.\d+\.\d+$" title="Use three numbers, e.g. 1.0.0" required />
+          </div>
+          <div>
+            <label for="spec-description" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Description (optional)</label>
+            <textarea id="spec-description" class="input-field w-full" v-model="createSpecForm.description" rows="2"></textarea>
+          </div>
+          <!-- Reviewer: only teammates who can approve; never free text -->
+          <div>
+            <label for="spec-reviewer" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Reviewer</label>
+            <select id="spec-reviewer" class="input-field w-full" v-model="createSpecForm.assigned_to" :disabled="!reviewers.length" data-testid="spec-reviewer">
+              <option value="">{{ reviewersState === 'loading' ? 'Loading people…' : reviewers.length ? 'Choose later' : 'No reviewers available' }}</option>
+              <option v-for="r in reviewers" :key="r.id" :value="r.email">{{ r.name }}{{ r.name === r.email ? '' : ` (${r.email})` }}</option>
+            </select>
+            <p v-if="reviewersState === 'error'" class="mt-1 text-xs text-red-500">Couldn't load people. <button type="button" class="underline" @click="fetchReviewers">Try again</button></p>
+            <p v-else-if="reviewersState === 'ready' && !reviewers.length" class="mt-1 text-xs text-gray-500 dark:text-gray-400">Nobody else in your company can approve specs yet. An admin can invite a reviewer in Settings → Team &amp; access.</p>
+            <p v-else class="mt-1 text-xs text-gray-500 dark:text-gray-400">They get a notification to review it.</p>
           </div>
           <!-- Platform Filter -->
           <div>
@@ -536,6 +527,7 @@ import { useProjectsStore } from '@/stores/projects'
 import { batchLinkSpecsToProject } from '@/utils/spec-linking-api'
 import { authenticatedFetch } from '@/utils/auth-requests'
 import { statusBadgeClass } from '@/utils/status-badge'
+import { personName } from '@/utils/tapeout-live'
 
 const route = useRoute()
 const router = useRouter()
@@ -733,13 +725,33 @@ const handleFilterChange = async (filters: any) => {
 }
 
 // --- Reviewer logic ---
-const reviewers = ref<any[]>([])
+type Reviewer = { id: number; name: string; email: string }
+const reviewers = ref<Reviewer[]>([])
+const reviewersState = ref<'loading' | 'ready' | 'error'>('loading')
 
 const fetchReviewers = async () => {
+  reviewersState.value = 'loading'
   try {
-    const res = await authenticatedFetch('/api/v1/users/?role=reviewer')
-    if (res.ok) reviewers.value = await res.json()
-  } catch {}
+    const res = await authenticatedFetch('/api/v1/specifications/reviewers')
+    if (!res.ok) throw new Error(String(res.status))
+    reviewers.value = await res.json()
+    reviewersState.value = 'ready'
+  } catch {
+    reviewersState.value = 'error'
+  }
+}
+
+/** Reviewers approve; nobody approves their own upload. */
+function canDecide(spec: { uploaded_by?: string }) {
+  if (authStore.user?.is_superuser) return true
+  return !!authStore.user?.permissions?.can_approve && spec.uploaded_by?.toLowerCase() !== authStore.user?.email?.toLowerCase()
+}
+
+/** Show a person's name where we know it; the email stays in the tooltip. */
+function who(email?: string) {
+  if (!email) return '—'
+  if (email.toLowerCase() === authStore.user?.email?.toLowerCase()) return 'You'
+  return reviewers.value.find((r) => r.email.toLowerCase() === email.toLowerCase())?.name || personName(email)
 }
 
 const fetchSpecs = async () => {
@@ -910,7 +922,7 @@ const allowedExtensions = ['pdf', 'docx', 'pptx', 'xlsx', 'txt', 'csv', 'md'];
 const createSpecFile = ref<File | null>(null);
 const createSpecForm = ref({ 
   name: '', 
-  version: '', 
+  version: '1.0.0', 
   description: '', 
   assigned_to: '', 
   status: 'Pending',
@@ -949,7 +961,7 @@ function closeCreateModal() {
   createSpecFile.value = null;
   createSpecForm.value = { 
     name: '', 
-    version: '', 
+    version: '1.0.0', 
     description: '', 
     assigned_to: '', 
     status: 'Pending',
@@ -1039,10 +1051,6 @@ async function handleCreateSpec() {
     createSpecError.value = 'Version must be in the format major.minor.patch (e.g. 1.0.0)';
     return;
   }
-  if (!createSpecForm.value.assigned_to) {
-    createSpecError.value = 'Please assign a reviewer.';
-    return;
-  }
   if (createSpecFile.value.size > 50 * 1024 * 1024) {
     createSpecError.value = 'File size exceeds 50MB limit.';
     return;
@@ -1055,7 +1063,6 @@ async function handleCreateSpec() {
     formData.append('name', createSpecForm.value.name);
     formData.append('version', createSpecForm.value.version);
     formData.append('description', createSpecForm.value.description || '');
-    formData.append('uploaded_by', authStore.user?.email || 'unknown');
     formData.append('assigned_to', createSpecForm.value.assigned_to);
     formData.append('status', 'Pending'); // Always set to Pending on create
     
@@ -1159,6 +1166,7 @@ function getFileTypeLabel(mimeType: string) {
   if (mimeType === 'application/vnd.ms-excel') return 'Excel';
   if (mimeType === 'application/msword') return 'Word';
   if (mimeType === 'application/vnd.ms-powerpoint') return 'PowerPoint';
+  if (mimeType === 'text/plain') return 'Text';
   return mimeType.split('/').pop()?.toUpperCase() || 'Unknown';
 }
 

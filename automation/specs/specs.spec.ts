@@ -81,7 +81,6 @@ test.describe('Specs — full flows (live or seeded)', () => {
     await specsPage.nameInput().fill('Bad Version Spec')
     await specsPage.versionInput().fill('1.0')
     await specsPage.fileInput().setInputFiles(SpecsPage.tinyPdfPath())
-    await specsPage.reviewerInput().fill('chethan@shurutech.com')
     await specsPage.submitCreate()
     // HTML5 pattern or app message — still on create form
     await expect(specsPage.createModalHeading()).toBeVisible()
@@ -97,13 +96,21 @@ test.describe('Specs — full flows (live or seeded)', () => {
     await specsPage.openCreateFlow()
     await specsPage.nameInput().fill('No File Spec')
     await specsPage.versionInput().fill('1.0.0')
-    await specsPage.reviewerInput().fill('chethan@shurutech.com')
     await specsPage.submitCreate()
     // Native HTML5 required on file input — modal stays open
     await expect(specsPage.createModalHeading()).toBeVisible()
     await expect(specsPage.fileInput()).toBeVisible()
     const valid = await specsPage.fileInput().evaluate((el: HTMLInputElement) => el.validity.valid)
     expect(valid).toBe(false)
+  })
+
+  test('reviewer is picked from teammates by name', {
+    tag: ['@regression'],
+  }, async ({ authenticated, specsPage }) => {
+    void authenticated
+    await specsPage.goto()
+    await specsPage.openCreateFlow()
+    await expect(specsPage.reviewerSelect().locator('option')).toContainText(['Choose later', 'Rita Reviewer'])
   })
 
   test('filters expand, select options, reset', {
@@ -132,13 +139,13 @@ test.describe('Specs — full flows (live or seeded)', () => {
     await specsPage.fillFullCreate({
       name,
       version: '1.2.3',
-      reviewer: Env.liveEmail || 'chethan@shurutech.com',
+      reviewer: live ? undefined : 'reviewer@tapeoutops.com',
       description: 'Full automation create with all fields',
       filePath: SpecsPage.tinyPdfPath(),
     })
     await specsPage.submitCreate()
 
-    await expect(page.getByText(/upload successful/i).first()).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByText(/uploaded/i).first()).toBeVisible({ timeout: 30_000 })
     // Full name must appear (formatSpecName no longer truncates normal titles)
     await expect(page.getByTitle(name).or(page.getByText(name)).first()).toBeVisible({ timeout: 30_000 })
 

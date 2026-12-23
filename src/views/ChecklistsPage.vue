@@ -831,7 +831,7 @@ const useTemplate = async (templateId: string | number) => {
     })
     if (!res.ok) throw new Error('Failed to create active checklist')
     await res.json()
-    toast.value = { message: 'Checklist instantiated!', type: 'success' }
+    toast.value = { message: 'Checklist started. Find it under Active Checklists.', type: 'success' }
     // Refresh active list + stats without blanking the templates panel
     await fetchActiveChecklists({ silent: true })
     void checklistsStore.fetchStats()

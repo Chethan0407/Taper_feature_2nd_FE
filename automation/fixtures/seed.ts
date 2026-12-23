@@ -353,6 +353,9 @@ export async function seedFeatureData(page: Page) {
       if (path.endsWith('/projects') || path.includes('/projects?')) {
         return fulfillJson(route, projectsState)
       }
+      if (path.includes('/specifications/reviewers')) {
+        return fulfillJson(route, [{ id: 9, name: 'Rita Reviewer', email: 'reviewer@tapeoutops.com' }])
+      }
       if (path.includes('/specifications/statuses')) {
         return fulfillJson(route, ['draft', 'in_review', 'approved'])
       }
@@ -372,6 +375,7 @@ export async function seedFeatureData(page: Page) {
       if (path.includes('/companies/') && /\/companies\/\d+$/.test(path)) {
         return fulfillJson(route, MOCK.company)
       }
+      if (path.includes('/companies/can-create')) return fulfillJson(route, { can_create: true })
       if (path.includes('/companies')) {
         const q = (url.searchParams.get('search') || '').trim().toLowerCase()
         if (q && !String(MOCK.company.name).toLowerCase().includes(q) && !String(MOCK.company.description || '').toLowerCase().includes(q)) {
@@ -470,6 +474,7 @@ export async function seedFeatureData(page: Page) {
       if (path.endsWith('/vendors') || /\/vendors$/.test(path)) {
         return fulfillJson(route, { ...MOCK.vendor, id: 'v-new', name: 'Created Vendor' })
       }
+      if (path.includes('/companies/can-create')) return fulfillJson(route, { can_create: true })
       if (path.includes('/companies')) {
         return fulfillJson(route, { ...MOCK.company, id: 99, name: 'Created Company' })
       }
@@ -590,6 +595,9 @@ export async function seedDomainSharedData(page: Page, opts: { companyId: number
     if (path.endsWith('/projects') || path.includes('/projects?')) {
       return fulfillJson(route, shared ? [DOMAIN_SHARED.project] : [])
     }
+    if (path.includes('/specifications/reviewers')) {
+      return fulfillJson(route, [{ id: 9, name: 'Rita Reviewer', email: 'reviewer@tapeoutops.com' }])
+    }
     if (path.includes('/specifications/statuses')) {
       return fulfillJson(route, ['draft', 'in_review', 'approved'])
     }
@@ -602,6 +610,7 @@ export async function seedDomainSharedData(page: Page, opts: { companyId: number
     if (path.includes('/companies/') && /\/companies\/\d+$/.test(path)) {
       return fulfillJson(route, shared ? DOMAIN_SHARED.company : { detail: 'Not found' }, shared ? 200 : 404)
     }
+    if (path.includes('/companies/can-create')) return fulfillJson(route, { can_create: true })
     if (path.includes('/companies')) {
       return fulfillJson(route, shared ? [DOMAIN_SHARED.company] : [])
     }

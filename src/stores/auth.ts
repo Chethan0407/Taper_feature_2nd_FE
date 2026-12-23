@@ -67,6 +67,8 @@ function normalizeUser(raw: Record<string, unknown> | null | undefined): User | 
   const avatar = pickAvatarUrl(raw)
   return {
     ...(raw as unknown as User),
+    // the API calls it full_name
+    name: String(raw.name || raw.full_name || ''),
     is_superuser: isTruthyFlag(raw.is_superuser),
     avatar,
     avatar_url: avatar,

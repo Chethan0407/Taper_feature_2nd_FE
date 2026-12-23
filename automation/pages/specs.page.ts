@@ -22,19 +22,19 @@ export class SpecsPage extends AppShellPage {
   }
 
   nameInput(): Locator {
-    return this.page.getByPlaceholder(/^spec name$/i).first()
+    return this.page.locator('#spec-name')
   }
 
   versionInput(): Locator {
-    return this.page.getByPlaceholder(/version \(e\.g\. 1\.0\.0\)/i).first()
+    return this.page.locator('#spec-version')
   }
 
   descriptionInput(): Locator {
-    return this.page.getByPlaceholder(/description \(optional\)/i).first()
+    return this.page.getByLabel(/description \(optional\)/i).first()
   }
 
-  reviewerInput(): Locator {
-    return this.page.getByPlaceholder(/enter reviewer name or email/i).first()
+  reviewerSelect(): Locator {
+    return this.page.getByTestId('spec-reviewer')
   }
 
   fileInput(): Locator {
@@ -62,7 +62,7 @@ export class SpecsPage extends AppShellPage {
   }
 
   toast(): Locator {
-    return this.page.locator('.fixed').filter({ hasText: /upload successful|successfully linked|deleted|failed/i }).first()
+    return this.page.locator('.fixed').filter({ hasText: /uploaded|successfully linked|deleted|failed/i }).first()
   }
 
   emptyState(): Locator {
@@ -186,7 +186,7 @@ export class SpecsPage extends AppShellPage {
     await this.versionInput().fill(opts.version || '1.0.0')
     await this.descriptionInput().fill(opts.description || 'Automation full-field spec')
     await this.fileInput().setInputFiles(opts.filePath)
-    await this.reviewerInput().fill(opts.reviewer || 'chethan@shurutech.com')
+    if (opts.reviewer) await this.reviewerSelect().selectOption(opts.reviewer)
 
     if (await this.platformSelect().isVisible().catch(() => false)) {
       await this.platformSelect().selectOption('TSMC').catch(async () => {
