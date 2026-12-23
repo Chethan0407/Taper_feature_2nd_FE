@@ -16,11 +16,7 @@
           </span>
         </div>
         <p class="mt-1 text-sm text-slate-500 dark:text-gray-400">
-          Agents call the same authenticated APIs with
-          <code class="text-xs">X-API-Key</code>
-          or
-          <code class="text-xs">Authorization: Bearer &lt;key&gt;</code>
-          — same RBAC as the user who created the key.
+          Let your AI assistant read and update projects with an API key. It can do whatever the person who made the key can do.
         </p>
       </div>
       <button
@@ -58,27 +54,28 @@
           on the backend).
         </li>
         <li>
-          <span class="font-medium text-slate-900 dark:text-white">Discovery</span>
+          <span class="font-medium text-slate-900 dark:text-white">For developers</span>
           —
           <a
             :href="agentAccessUrl"
             target="_blank"
             rel="noopener noreferrer"
             class="text-neon-blue hover:underline"
-          >GET /api/v1/public/agent-access</a>
+          >Connection details</a>
           ·
           <a
             :href="openapiUrl"
             target="_blank"
             rel="noopener noreferrer"
             class="text-neon-blue hover:underline"
-          >OpenAPI</a>
+          >API reference</a>
         </li>
       </ol>
 
-      <div class="mt-4">
-        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">MCP config snippet</p>
+      <details class="mt-4">
+        <summary class="cursor-pointer text-sm font-medium text-slate-700 dark:text-gray-300">Show setup snippet</summary>
+        <div class="mb-2 mt-3 flex flex-wrap items-center justify-between gap-2">
+          <p class="text-xs text-slate-500">Paste this into your assistant's MCP settings</p>
           <button
             type="button"
             class="btn-secondary px-3 py-1 text-xs"
@@ -90,14 +87,7 @@
         <pre
           class="overflow-x-auto rounded-lg border border-slate-200 bg-slate-950 p-3 text-xs leading-relaxed text-emerald-300 dark:border-dark-600"
         >{{ mcpSnippet }}</pre>
-        <p class="mt-2 text-xs text-slate-500">
-          Env vars from API:
-          <span
-            v-for="(env, i) in access.mcp.env"
-            :key="env"
-          >{{ env }}<span v-if="i < access.mcp.env.length - 1">, </span></span>
-        </p>
-      </div>
+      </details>
 
       <div
         class="mt-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-200"
@@ -106,9 +96,6 @@
         {{ access.notes || 'API keys inherit full user access. Prefer a dedicated least-privilege user for agents.' }}
       </div>
 
-      <ul class="mt-3 space-y-1 text-xs text-slate-500 dark:text-gray-400">
-        <li v-for="h in access.auth.headers" :key="h" class="font-mono">{{ h }}</li>
-      </ul>
     </template>
   </div>
 </template>

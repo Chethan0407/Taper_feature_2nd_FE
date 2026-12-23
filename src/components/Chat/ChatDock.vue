@@ -4,7 +4,8 @@
     <!-- Teammates list / launcher -->
     <div
       v-if="!chat.dockHidden"
-      class="pointer-events-auto flex w-[22rem] flex-col overflow-hidden rounded-t-xl border border-b-0 border-zinc-200 bg-white shadow-[0_-8px_32px_rgba(0,0,0,0.12)] dark:border-zinc-800 dark:bg-[#141416] dark:shadow-[0_-8px_32px_rgba(0,0,0,0.55)]"
+      class="pointer-events-auto flex flex-col overflow-hidden rounded-t-xl border border-b-0 border-zinc-200 bg-white shadow-[0_-8px_32px_rgba(0,0,0,0.12)] dark:border-zinc-800 dark:bg-[#141416] dark:shadow-[0_-8px_32px_rgba(0,0,0,0.55)]"
+      :class="chat.listOpen ? 'w-[22rem]' : 'w-auto'"
       data-testid="chat-panel"
     >
       <div

@@ -8,14 +8,14 @@
       <div>
         <h2 class="module-section-title text-lg">Integrations</h2>
         <p class="mt-1 text-sm text-slate-500 dark:text-gray-400">
-          Cursor / Claude MCP (API keys), plus inbound Jira / GitLab / GitHub / Jenkins. Bidirectional sync remains roadmap.
+          Connect an AI assistant, or let Jira, GitLab, GitHub and Jenkins send updates here.
         </p>
       </div>
 
       <SettingsAgentAccessPanel />
 
-      <div class="rounded-xl border border-slate-200 p-4 dark:border-dark-600">
-        <h3 class="text-sm font-semibold text-slate-800 dark:text-gray-100">Create inbound connector</h3>
+      <div v-if="authStore.can('configure')" class="rounded-xl border border-slate-200 p-4 dark:border-dark-600">
+        <h3 class="text-sm font-semibold text-slate-800 dark:text-gray-100">Add a connector</h3>
         <form class="mt-3 grid gap-3 sm:grid-cols-2" @submit.prevent="createConnector">
           <div>
             <label class="mb-1 block text-xs uppercase tracking-wide text-slate-400">Provider</label>
@@ -27,8 +27,7 @@
             </select>
           </div>
           <div>
-            <label class="mb-1 block text-xs uppercase tracking-wide text-slate-400">Company ID</label>
-            <input v-model.number="form.company_id" type="number" min="1" class="input-field w-full" required />
+            <CompanySelector v-model="form.company_id" label="Company" required />
           </div>
           <div class="sm:col-span-2">
             <label class="mb-1 block text-xs uppercase tracking-wide text-slate-400">Name (optional)</label>
@@ -119,6 +118,7 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
+import CompanySelector from '@/components/Common/CompanySelector.vue'
 import { useAuthStore } from '@/stores/auth'
 import SettingsAgentAccessPanel from '@/components/Settings/SettingsAgentAccessPanel.vue'
 import {
@@ -145,7 +145,7 @@ const lastSecret = ref('')
 
 const form = reactive({
   provider: 'jira',
-  company_id: 1,
+  company_id: '' as string | number,
   name: '',
   secret: '',
 })
@@ -159,18 +159,11 @@ function formatWhen(v?: string | null) {
   }
 }
 
-function companyIdFromUser(): number {
-  const u = authStore.user as Record<string, unknown> | null
-  const raw = u?.company_id ?? u?.companyId
-  const n = Number(raw)
-  return Number.isFinite(n) && n > 0 ? n : 1
-}
-
 async function loadConnectors() {
   connectorsLoading.value = true
   connectorsError.value = ''
   try {
-    connectors.value = await listIntegrationConnectors(form.company_id || undefined)
+    connectors.value = await listIntegrationConnectors()
   } catch (e: any) {
     connectorsError.value = e?.message || 'Failed to load connectors'
     connectors.value = []
@@ -184,7 +177,6 @@ async function loadEvents() {
   eventsError.value = ''
   try {
     events.value = await listIntegrationEvents({
-      company_id: form.company_id || undefined,
       limit: 40,
     })
   } catch (e: any) {
@@ -203,7 +195,7 @@ async function createConnector() {
   try {
     const created = await createIntegrationConnector({
       provider: form.provider,
-      company_id: form.company_id,
+      company_id: Number(form.company_id),
       name: form.name || undefined,
       secret: form.secret || undefined,
     })
@@ -221,7 +213,6 @@ async function createConnector() {
 }
 
 onMounted(() => {
-  form.company_id = companyIdFromUser()
   void Promise.all([loadConnectors(), loadEvents()])
 })
 </script>

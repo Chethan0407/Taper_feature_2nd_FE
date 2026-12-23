@@ -86,15 +86,15 @@ export class ProjectsPage extends AppShellPage {
   }
 
   platformSelect(): Locator {
-    return this.page.locator('select').filter({ has: this.page.locator('option', { hasText: /ASIC|TSMC|Select Platform/i }) }).first()
+    return this.page.locator('#project-foundry')
   }
 
   edaSelect(): Locator {
-    return this.page.locator('select').filter({ has: this.page.locator('option', { hasText: /Synopsys|Calibre|Select EDA/i }) }).first()
+    return this.page.locator('#project-eda')
   }
 
   typeSelect(): Locator {
-    return this.page.locator('select').filter({ has: this.page.locator('option', { hasText: /TapeOut|DRC|Select Type/i }) }).first()
+    return this.page.locator('#project-type')
   }
 
   async openFirstProjectIfPresent() {
@@ -107,15 +107,11 @@ export class ProjectsPage extends AppShellPage {
   }
 
   foundrySelect(): Locator {
-    return this.page.locator('select').filter({ has: this.page.locator('option', { hasText: /Select foundry|TSMC|Samsung/i }) }).first()
+    return this.page.locator('#project-foundry')
   }
 
   processNodeSelect(): Locator {
-    return this.page.locator('select').filter({ has: this.page.locator('option', { hasText: /Select node|N3|N5|N7/i }) }).first()
-  }
-
-  tapeoutStatusSelect(): Locator {
-    return this.page.locator('select').filter({ has: this.page.locator('option', { hasText: /Select status|planning|in_progress|frozen/i }) }).first()
+    return this.page.locator('#project-node')
   }
 
   pdkVersionInput(): Locator {
@@ -142,9 +138,9 @@ export class ProjectsPage extends AppShellPage {
   /** Fill every create-form field / dropdown so the headed run exercises all options. */
   async fillFullCreate(name: string) {
     await this.projectNameInput().fill(name)
+    await this.page.getByText(/more details \(optional\)/i).click()
     await this.descriptionInput().fill('Automation full-field project').catch(() => undefined)
 
-    await this.selectFirstOption(this.platformSelect())
     await this.selectFirstOption(this.edaSelect())
     await this.selectFirstOption(this.typeSelect())
     await this.selectCompany()
@@ -161,7 +157,6 @@ export class ProjectsPage extends AppShellPage {
     if (await this.targetTapeoutDateInput().isVisible().catch(() => false)) {
       await this.targetTapeoutDateInput().fill('2026-12-15')
     }
-    await this.selectFirstOption(this.tapeoutStatusSelect())
   }
 
   async fillMinimalCreate(name: string) {
@@ -173,6 +168,8 @@ export class ProjectsPage extends AppShellPage {
   }
 
   async selectCompany(label?: string | RegExp) {
+    // With one company the app picks it and hides the field.
+    if (!(await this.companySelect().isVisible().catch(() => false))) return
     const select = this.companySelect()
     await expect(select).toBeVisible({ timeout: 15_000 })
     // Wait until at least one real company option exists
@@ -235,7 +232,6 @@ export class ProjectsPage extends AppShellPage {
     if (await this.targetTapeoutDateInput().isVisible().catch(() => false)) {
       await this.targetTapeoutDateInput().fill('2027-03-01')
     }
-    await this.selectFirstOption(this.tapeoutStatusSelect())
 
     await this.updateProjectButton().click()
     await expect(this.editModalHeading()).toBeHidden({ timeout: 20_000 })

@@ -10,10 +10,11 @@
         <div class="mb-8 flex items-center justify-between page-enter">
           <div>
             <h1 class="page-title-gradient mb-1">Specifications</h1>
-            <p class="page-subtitle">Upload, manage and review your tapeout specifications</p>
+            <p class="page-subtitle">{{ authStore.can('upload_evidence') ? 'Upload and review your tapeout specifications' : 'Review the specs your team uploads' }}</p>
           </div>
           <div class="flex items-center gap-3">
             <button
+              v-if="authStore.can('upload_evidence')"
               class="btn-primary"
               @click="showCreateModal = true"
             >
@@ -24,6 +25,7 @@
 
         <!-- Drag-and-Drop Upload Area -->
         <div
+          v-if="authStore.can('upload_evidence')"
           class="mb-8 module-panel flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 p-8 text-center transition-colors duration-200 hover:border-neon-blue/40 hover:bg-slate-50 dark:border-dark-600 dark:hover:border-neon-blue/35 dark:hover:bg-dark-800/60"
           @click="triggerFileInput"
           @dragover.prevent="dragActive = true"
@@ -220,7 +222,7 @@
                           </svg>
                         </button>
                       </div>
-                      <span v-if="spec.status === 'Pending'" class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                      <span v-if="String(spec.status) === 'Pending'" class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
                         {{ spec.assigned_to ? `Waiting for ${who(spec.assigned_to)}` : 'No reviewer yet' }}
                       </span>
                     </div>
