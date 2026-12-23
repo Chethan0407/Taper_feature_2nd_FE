@@ -94,6 +94,27 @@ test.describe('Dashboard — real status @authenticated @regression', () => {
     await expect(page.getByTestId('needs-you')).toContainText('LVS failed')
   })
 
+  test('many gates stay readable: one arc per status, and only open gates are named', async ({ authenticated, page }) => {
+    void authenticated
+    const status = (i: number) => (i < 98 ? 'pass' : i < 99 ? 'fail' : 'pending')
+    const many = Array.from({ length: 120 }, (_, i) => ({ id: i + 1, gate_type: `CHECK_${i + 1}`, status: status(i) }))
+    await page.route(/\/api\/v1\/projects(\/|\?|$)/, (route) => {
+      const url = route.request().url()
+      if (/waivers/.test(url)) return route.fulfill({ json: [] })
+      if (/readiness/.test(url)) return route.fulfill({ json: { is_design_frozen: true, gates: many } })
+      return route.fulfill({ json: [projects[1]] })
+    })
+    await page.goto('/dashboard')
+    const next = page.getByTestId('next-tapeout')
+    await expect(next).toContainText('98/120')
+    await expect(next.getByTestId('gate-arc')).toHaveCount(3)
+    const list = page.getByTestId('focus-gates')
+    await expect(list).toContainText('98 passed')
+    await expect(list).toContainText('CHECK 99') // the failed one comes first
+    await expect(list.getByRole('link', { name: '16 more' })).toBeVisible()
+    await expect(list.getByRole('listitem')).toHaveCount(8)
+  })
+
   test('a server failure is never shown as live, zero or "nothing needs you"', async ({ authenticated, page }) => {
     void authenticated
     const state: { mode: 'ok' | 'broken' | 'partial' } = { mode: 'broken' }
