@@ -57,6 +57,7 @@
             <button type="button" class="btn-primary" @click="router.push('/projects')">Create project</button>
             <button type="button" class="btn-secondary" :disabled="creatingSample" @click="trySample">{{ creatingSample ? 'Creating…' : 'Try a sample project' }}</button>
           </div>
+          <p v-if="sampleError" role="alert" class="mt-3 text-sm text-red-600 dark:text-red-400">{{ sampleError }}</p>
         </section>
 
         <div v-else data-testid="tapeouts">
@@ -164,6 +165,7 @@ import Header from '@/components/Layout/Header.vue'
 import GateRing from '@/components/Live/GateRing.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useProjectsStore } from '@/stores/projects'
+import { ensureCompany } from '@/utils/ensure-company'
 import { createSampleProject, fetchProjectReadiness, fetchWaivers, type SignoffGate } from '@/utils/readiness-api'
 import {
   GATE_TONE_WORD, daysUntil, gateLabel, gateTone, isCleared, needsYou, personName, projectFeed, relativeTime, shortDate, sortGates,
@@ -309,11 +311,16 @@ function statusLine(p: ProjectLive) {
 }
 
 const creatingSample = ref(false)
+const sampleError = ref('')
 async function trySample() {
   creatingSample.value = true
+  sampleError.value = ''
   try {
+    if (!(await ensureCompany())) return
     const res = await createSampleProject()
     router.push({ path: `/projects/${res.project_id}`, query: { tab: 'readiness' } })
+  } catch (e) {
+    sampleError.value = e instanceof Error ? e.message : 'The sample project could not be created. Please try again.'
   } finally {
     creatingSample.value = false
   }

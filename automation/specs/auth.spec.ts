@@ -16,7 +16,8 @@ test.describe('Auth — positive & negative & edge @smoke', () => {
     await loginPage.goto()
     for (const email of ['a@gmail.com', 'b@yahoo.com', 'c@hotmail.com', 'd@outlook.com']) {
       await loginPage.fillLogin(email, 'ValidPass1!')
-      await loginPage.expectSignInDisabled()
+      await expect(loginPage.freeEmailError()).toBeHidden()
+      await loginPage.submitLogin()
       await expect(loginPage.freeEmailError()).toBeVisible()
     }
   })
@@ -46,9 +47,11 @@ test.describe('Auth — positive & negative & edge @smoke', () => {
       password: 'ValidPass1!',
       confirmPassword: 'Different1!',
     })
+    await loginPage.createAccountButton().click()
     await expect(loginPage.passwordMismatch()).toBeVisible()
 
     await loginPage.signupEmail().fill('person@gmail.com')
+    await loginPage.createAccountButton().click()
     await expect(page.getByText(/personal email|company email|gmail/i).first()).toBeVisible()
 
     await loginPage.signupEmail().fill('new@company.com')
@@ -89,11 +92,25 @@ test.describe('Auth — positive & negative & edge @smoke', () => {
     }
   })
 
-  test('negative: invalid email format disables Sign In', async ({ loginPage }) => {
+  test('negative: an invalid email is reported only after Sign In is pressed', async ({ loginPage }) => {
     await loginPage.goto()
-    await loginPage.fillLogin('not-an-email', 'ValidPass1!')
+    await loginPage.fillLogin('c', 'ValidPass1!')
+    await expect(loginPage.invalidEmailError()).toBeHidden()
+    await loginPage.submitLogin()
     await expect(loginPage.invalidEmailError()).toBeVisible()
-    await loginPage.expectSignInDisabled()
+    await loginPage.fillLogin('ch', 'ValidPass1!') // correcting it clears the message
+    await expect(loginPage.invalidEmailError()).toBeHidden()
+  })
+
+  test('negative: sign up reports the email only after Create Account is pressed', async ({ loginPage }) => {
+    await loginPage.goto()
+    await loginPage.openSignUp()
+    await loginPage.fillSignup({ name: 'A B', email: 'c', password: 'ValidPass1!', confirmPassword: 'ValidPass1!' })
+    await expect(loginPage.invalidEmailError()).toBeHidden()
+    await loginPage.createAccountButton().click()
+    await expect(loginPage.invalidEmailError()).toBeVisible()
+    await loginPage.signupEmail().fill('c@')
+    await expect(loginPage.invalidEmailError()).toBeHidden()
   })
 
   test('edge: whitespace-only email does not enable Sign In cleanly', async ({ loginPage }) => {

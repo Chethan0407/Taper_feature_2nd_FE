@@ -130,6 +130,7 @@ import ProjectEditModal from '@/components/Projects/ProjectEditModal.vue'
 import { onMounted, ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useProjectsStore, type Project } from '@/stores/projects'
+import { ensureCompany } from '@/utils/ensure-company'
 import { createSampleProject } from '@/utils/readiness-api'
 
 const authStore = useAuthStore()
@@ -144,6 +145,7 @@ async function openSampleProject() {
   sampleBusy.value = true
   sampleError.value = ''
   try {
+    if (!(await ensureCompany())) return
     const res = await createSampleProject()
     await projectsStore.loadProjects()
     router.push({ path: `/projects/${res.project_id}`, query: { tab: 'readiness' } })
@@ -171,8 +173,8 @@ const filteredProjects = computed(() =>
   projectsStore.projects
 )
 
-const handleOpenCreate = () => {
-  showCreateForm.value = true
+const handleOpenCreate = async () => {
+  if (await ensureCompany()) showCreateForm.value = true
 }
 const handleCloseCreate = () => {
   showCreateForm.value = false

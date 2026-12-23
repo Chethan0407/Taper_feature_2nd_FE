@@ -25,7 +25,7 @@ test.describe('ECP — email domains @ecp @bva @regression', () => {
     test(`free email blocked: ${email}`, { tag: ['@ecp', '@regression'] }, async ({ loginPage }) => {
       await loginPage.goto()
       await loginPage.fillLogin(email, 'ValidPass1!')
-      await loginPage.expectSignInDisabled()
+      await loginPage.submitLogin()
       await expect(loginPage.freeEmailError()).toBeVisible()
     })
   }
@@ -34,15 +34,8 @@ test.describe('ECP — email domains @ecp @bva @regression', () => {
     test(`invalid email format: ${email}`, { tag: ['@ecp', '@bva', '@regression'] }, async ({ loginPage }) => {
       await loginPage.goto()
       await loginPage.fillLogin(email, 'ValidPass1!')
-      // Invalid → disabled and/or validation message
-      const disabled = await loginPage.signInButton().isDisabled()
-      if (!disabled) {
-        const invalid = await loginPage.invalidEmailError().isVisible().catch(() => false)
-        const free = await loginPage.freeEmailError().isVisible().catch(() => false)
-        expect(invalid || free).toBeTruthy()
-      } else {
-        await loginPage.expectSignInDisabled()
-      }
+      await loginPage.submitLogin()
+      await expect(loginPage.invalidEmailError()).toBeVisible()
     })
   }
 })
@@ -125,6 +118,8 @@ test.describe('BVA — password length & classes (signup) @bva @ecp @regression'
   test('ECP password mismatch vs match', { tag: ['@ecp', '@regression'] }, async ({ loginPage }) => {
     await loginPage.signupPassword().fill(PASSWORD_BVA.minValid8)
     await loginPage.signupConfirmPassword().fill('Different1!')
+    await expect(loginPage.passwordMismatch()).toBeHidden() // not while typing
+    await loginPage.createAccountButton().click()
     await expect(loginPage.passwordMismatch()).toBeVisible()
     await loginPage.signupConfirmPassword().fill(PASSWORD_BVA.minValid8)
     await expect(loginPage.passwordMismatch()).toBeHidden()

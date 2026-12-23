@@ -130,7 +130,9 @@ test.describe('ECP — project create field classes @ecp @bva @regression', () =
     await projectsPage.openCreateModal()
     await expect(page.getByText(/foundry/i).first()).toBeVisible()
     await expect(page.getByText(/eda tool/i).first()).toBeVisible()
-    await expect(page.locator('select').first()).toBeVisible()
+    await expect(page.locator('#project-foundry')).toBeVisible()
+    await expect(page.locator('#project-eda')).toBeVisible()
+    await expect(page.locator('#project-type')).toBeVisible()
   })
 })
 

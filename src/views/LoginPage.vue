@@ -23,7 +23,7 @@
         </div>
 
         <!-- Login Form (prevent native submit to avoid any full-page reload while typing) -->
-        <form v-if="!mfaPending" class="space-y-6" @submit="onLoginSubmit">
+        <form v-if="!mfaPending" class="space-y-6" novalidate @submit="onLoginSubmit">
           <!-- Email Input -->
           <div>
             <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -42,7 +42,7 @@
                   : ''
               ]"
               placeholder="Enter your company email"
-              @input="validateLoginEmail"
+              @input="loginEmailError = ''"
             />
             <!-- Email Error Message -->
             <Transition name="fade">
@@ -99,7 +99,7 @@
           <!-- Login Button -->
           <button
             type="submit"
-            :disabled="isLoading || !email || !password || !!loginEmailError"
+            :disabled="isLoading || !email || !password"
             class="btn-primary w-full py-3 text-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <span v-if="isLoading" class="flex items-center justify-center">
@@ -246,7 +246,7 @@
 
           <!-- Form - Scrollable Area -->
           <div class="flex-1 overflow-y-auto pr-2 -mr-2 custom-scrollbar">
-            <form @submit.prevent="handleSignUp" class="space-y-5">
+            <form novalidate @submit.prevent="handleSignUp" class="space-y-5">
             <!-- Name Field -->
             <div>
               <label for="signup-name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -293,9 +293,7 @@
                   'input-field w-full',
                   signupEmailError && signupEmail
                     ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
-                    : signupEmailPasswordConfusion && signupEmail
-                      ? 'border-amber-500 focus:border-amber-500 focus:ring-amber-500/20'
-                      : ''
+                    : ''
                 ]"
                 placeholder="Enter your company email"
                 @blur="onSignupEmailBlur"
@@ -311,7 +309,7 @@
               </Transition>
               <Transition name="fade">
                 <div
-                  v-if="signupEmailPasswordConfusion && signupEmail"
+                  v-if="signupEmailError && signupEmailPasswordConfusion && signupEmail"
                   class="mt-2 flex items-center gap-2 text-amber-600 dark:text-amber-400 text-sm"
                 >
                   <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -442,7 +440,7 @@
                   required 
                   :class="[
                     'input-field w-full pr-12',
-                    signupConfirmPassword && signupPassword && signupConfirmPassword !== signupPassword
+                    signupPasswordMismatch
                       ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
                       : signupConfirmPassword && signupPassword && signupConfirmPassword === signupPassword
                       ? 'border-green-500 focus:border-green-500 focus:ring-green-500/20'
@@ -468,9 +466,9 @@
               </div>
             </div>
 
-            <!-- Password Mismatch Error - Show in real-time -->
+            <!-- Password Mismatch Error - after submit, until either password changes -->
             <Transition name="fade">
-              <div v-if="signupConfirmPassword && signupPassword && signupConfirmPassword !== signupPassword" class="mt-2 flex items-center gap-2 text-red-500 text-sm bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3">
+              <div v-if="signupPasswordMismatch" class="mt-2 flex items-center gap-2 text-red-500 text-sm bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3">
                 <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
@@ -492,7 +490,7 @@
             <button 
               type="submit" 
               class="btn-primary w-full py-3 text-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200" 
-              :disabled="signupLoading || !signupName || !signupEmail || !signupPassword || !signupConfirmPassword || (passwordValidation && !passwordValidation.isValid) || !!signupEmailError"
+              :disabled="signupLoading || !signupName || !signupEmail || !signupPassword || !signupConfirmPassword || !!(passwordValidation && !passwordValidation.isValid)"
             >
               <span v-if="signupLoading" class="flex items-center justify-center">
                 <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -647,13 +645,9 @@ const BLOCKED_EMAIL_DOMAINS = [
 
 // Function to validate email domain
 const validateEmailDomain = (email: string): { isValid: boolean; error: string } => {
-  if (!email || !email.trim()) {
-    return { isValid: false, error: '' }
-  }
-  
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
   if (!emailRegex.test(email.trim())) {
-    return { isValid: false, error: 'Please enter a valid email address' }
+    return { isValid: false, error: 'Please enter a valid email address.' }
   }
   
   const domain = email.trim().split('@')[1]?.toLowerCase()
@@ -807,14 +801,9 @@ onBeforeUnmount(() => {
   reportSignupFormAbandoned('page_left')
 })
 
-// Watch email changes for real-time validation
+// The email is checked on submit; correcting it clears the message.
 watch(signupEmail, (newEmail) => {
-  if (newEmail && newEmail.trim()) {
-    const validation = validateEmailDomain(newEmail)
-    signupEmailError.value = validation.error
-  } else {
-    signupEmailError.value = ''
-  }
+  signupEmailError.value = ''
 
   const confusion = !!(newEmail && emailFieldLooksLikePassword(newEmail))
   signupEmailPasswordConfusion.value = confusion
@@ -934,29 +923,6 @@ const loginRequiresVerification = ref(false)
 const loginEmailForVerification = ref('')
 const loginEmailError = ref('')
 
-// Real-time email validation function
-const validateLoginEmail = () => {
-  if (!email.value || !email.value.trim()) {
-    loginEmailError.value = ''
-    return
-  }
-
-  // Basic email format validation
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  if (!emailRegex.test(email.value.trim())) {
-    loginEmailError.value = 'Please enter a valid email address.'
-    return
-  }
-
-  // Validate email domain (block free email providers)
-  const emailValidation = validateEmailDomain(email.value.trim())
-  if (!emailValidation.isValid) {
-    loginEmailError.value = emailValidation.error
-  } else {
-    loginEmailError.value = ''
-  }
-}
-
 // Function to open signup modal
 const openSignUpModal = () => {
   showSignUp.value = true
@@ -1022,24 +988,15 @@ const handleLogin = async () => {
     return
   }
 
-  // Basic email validation
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  if (!emailRegex.test(email.value.trim())) {
-    loginError.value = 'Please enter a valid email address.'
-    loginEmailError.value = 'Please enter a valid email address.'
-    loginRequiresVerification.value = false
-    return
-  }
-
-  // Validate email domain (block free email providers)
-  const emailValidation = validateEmailDomain(email.value.trim())
+  // Checked only now: nobody should see an error while still typing.
+  const emailValidation = validateEmailDomain(email.value)
   if (!emailValidation.isValid) {
-    loginError.value = emailValidation.error
+    loginError.value = ''
     loginEmailError.value = emailValidation.error
     loginRequiresVerification.value = false
     return
   }
-  
+
   // Clear email error if validation passes
   loginEmailError.value = ''
 
@@ -1131,7 +1088,6 @@ const handleSignUp = async () => {
   const emailValidation = validateEmailDomain(signupEmail.value)
   if (!emailValidation.isValid) {
     signupEmailError.value = emailValidation.error
-    signupError.value = emailValidation.error
     signupLoading.value = false
     return
   }

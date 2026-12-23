@@ -12,12 +12,15 @@
     </div>
     <router-view v-else />
     <ChatDock v-if="!error && showChat" />
+    <CompanyNameDialog v-if="!error && companyPrompt" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, onMounted, onErrorCaptured, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import CompanyNameDialog from '@/components/Common/CompanyNameDialog.vue'
+import { companyPrompt } from '@/utils/ensure-company'
 import ChatDock from '@/components/Chat/ChatDock.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useChatStore } from '@/stores/chat'
@@ -38,7 +41,10 @@ const showChat = computed(
 watch(
   () => auth.user?.id,
   (id, prev) => {
-    if (prev && id !== prev) chat.reset()
+    if (prev && id !== prev) {
+      chat.reset()
+      companyPrompt.value?.(false)
+    }
   },
 )
 
