@@ -21,7 +21,6 @@
             :alt="branding.company_name || 'Company logo'"
             class="h-7 max-w-[10rem] object-contain object-left"
           />
-          <span class="mt-1 text-[11px] tracking-wide text-slate-400 dark:text-zinc-500" data-testid="powered-by">Powered by <span class="font-medium text-slate-500 dark:text-zinc-400">TapeOutOps</span></span>
         </span>
         <img
           v-else-if="branding.logo_url"
@@ -37,12 +36,6 @@
           <span
             class="block truncate font-display text-lg font-semibold text-slate-900 dark:text-white"
           >{{ branding.company_name || 'TapeOutOps' }}</span>
-          <!-- Customer branding keeps our name visible too -->
-          <span
-            v-if="isCustomBrand || branding.logo_url"
-            class="mt-0.5 block truncate text-[11px] tracking-wide text-slate-400 dark:text-zinc-500"
-            data-testid="powered-by"
-          >Powered by <span class="font-medium text-slate-500 dark:text-zinc-400">TapeOutOps</span></span>
         </span>
         <button
           type="button"
@@ -113,10 +106,7 @@
           </span>
         </div>
         <div class="min-w-0 flex-1">
-          <p class="truncate text-sm font-medium text-slate-800 dark:text-gray-200">
-            {{ authStore.user?.name }}
-          </p>
-          <p class="truncate text-xs text-slate-500 dark:text-gray-400">
+          <p class="truncate text-[13px] text-slate-700 dark:text-gray-300" :title="authStore.user?.email">
             {{ authStore.user?.email }}
           </p>
         </div>
@@ -169,10 +159,6 @@ const onLogoLoad = (e: Event) => {
   logoWide.value = img.naturalHeight > 0 && img.naturalWidth / img.naturalHeight > 1.8
 }
 watch(() => branding.logo_url, () => { logoWide.value = false })
-const isCustomBrand = computed(() => {
-  const n = (branding.company_name || '').trim().toLowerCase().replace(/\s+/g, '')
-  return !!n && n !== 'tapeoutops'
-})
 const chat = useChatStore()
 /** Not a page: opens the chat dock at the bottom of the screen. */
 const CHAT = '#chat'

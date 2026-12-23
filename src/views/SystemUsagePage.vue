@@ -1111,7 +1111,7 @@ const siteTrafficFetchedLabel = computed(() => {
   const d = new Date(raw)
   if (Number.isNaN(d.getTime())) return ''
   const agoSec = Math.max(0, Math.round((Date.now() - d.getTime()) / 1000))
-  if (agoSec < 60) return `updated ${agoSec}s ago`
+  if (agoSec < 60) return 'updated just now'
   if (agoSec < 3600) return `updated ${Math.round(agoSec / 60)}m ago`
   return `updated ${d.toLocaleTimeString()}`
 })

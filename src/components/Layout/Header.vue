@@ -207,6 +207,10 @@
                   Logout
                 </button>
               </li>
+              <!-- The customer's brand has the screen; ours signs off the account menu -->
+              <li class="flex items-center gap-1.5 border-t border-zinc-200 px-4 py-2.5 font-display text-[11px] font-medium text-zinc-500 dark:border-dark-700" data-testid="tapeoutops-mark">
+                <AppLogo :size="14" />TapeOutOps
+              </li>
             </ul>
           </div>
         </div>
@@ -228,6 +232,7 @@ import { useBrandingStore } from '@/stores/branding'
 import { useAuthStore } from '@/stores/auth'
 import { useCompaniesStore } from '@/stores/companies'
 import { useProjectsStore } from '@/stores/projects'
+import AppLogo from '@/components/Brand/AppLogo.vue'
 import NotificationBell from './NotificationBell.vue'
 import { currentTheme, toggleTheme } from '@/utils/theme'
 import { toggleSidebar } from '@/utils/sidebarState'

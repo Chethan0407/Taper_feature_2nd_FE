@@ -27,7 +27,7 @@
               <span class="relative inline-flex h-2 w-2 rounded-full" :class="error ? 'bg-amber-500' : 'bg-emerald-500'" />
             </span>
             <span v-if="error">{{ error }}</span>
-            <span v-else-if="lastUpdated">Live · updated {{ updatedAgo }}</span>
+            <span v-else-if="lastUpdated">Live</span>
             <span v-else>Connecting…</span>
           </div>
         </section>
@@ -200,10 +200,6 @@ const greeting = computed(() => {
   return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'
 })
 const todayLabel = computed(() => new Date(now.value).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }))
-const updatedAgo = computed(() => {
-  const s = Math.max(0, Math.round((now.value - lastUpdated.value) / 1000))
-  return s < 5 ? 'just now' : s < 60 ? `${s}s ago` : relativeTime(new Date(lastUpdated.value).toISOString(), now.value)
-})
 
 const GATE_DOT: Record<GateTone, string> = {
   pass: 'bg-emerald-500',
@@ -380,7 +376,7 @@ onMounted(() => {
   refreshTimer = setInterval(() => {
     if (document.visibilityState === 'visible') void load()
   }, REFRESH_MS)
-  clockTimer = setInterval(() => (now.value = Date.now()), 1000)
+  clockTimer = setInterval(() => (now.value = Date.now()), 60_000)
   document.addEventListener('visibilitychange', onVisible)
 })
 onBeforeUnmount(() => {

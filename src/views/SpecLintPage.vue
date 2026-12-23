@@ -474,6 +474,7 @@
                             </div>
                             <div v-if="editingCommentId !== comment.id" class="flex gap-1">
                               <button
+                                v-if="comment.change_seconds_left"
                                 @click="startEditComment(comment)"
                                 class="p-1 text-gray-400 hover:text-blue-500"
                                 title="Edit comment"
@@ -483,6 +484,7 @@
                                 </svg>
                               </button>
                               <button
+                                v-if="comment.change_seconds_left"
                                 @click="deleteComment(comment.id)"
                                 :disabled="deletingCommentId === comment.id"
                                 class="p-1 text-gray-400 hover:text-red-500"
@@ -1304,7 +1306,7 @@ const goBackToProject = () => {
     window.dispatchEvent(new CustomEvent('project-content-updated', {
       detail: { projectId: projectId.value }
     }))
-    router.push(`/projects/${projectId.value}`)
+    router.push({ path: `/projects/${projectId.value}`, query: { tab: 'specs' } })
   } else {
     router.push('/projects')
   }

@@ -12,8 +12,8 @@
             <p class="text-sm font-semibold text-zinc-900 dark:text-white">Tape-out readiness</p>
             <p class="mt-0.5 max-w-md text-sm text-zinc-500">{{ nextStep }}</p>
             <p class="mt-1 flex items-center gap-1.5 text-xs text-zinc-400">
-              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Updated {{ updatedAgo }}
+              <span class="h-1.5 w-1.5 rounded-full" :class="stale ? 'bg-amber-500' : 'bg-emerald-500'" />
+              {{ stale ? `Last updated ${stale}` : 'Live' }}
             </p>
           </div>
         </div>
@@ -79,10 +79,10 @@ const nextStep = computed(() =>
     .replace(/\s*below\.?$/i, '')
     .replace(/(\d+) (\w+)\(s\)/g, (_, n, w) => `${n} ${w}${Number(n) === 1 ? '' : 's'}`),
 )
-const updatedAgo = computed(() => {
-  const s = Math.max(0, Math.round((now.value - lastUpdated.value) / 1000))
-  return s < 5 ? 'just now' : s < 60 ? `${s}s ago` : relativeTime(new Date(lastUpdated.value).toISOString(), now.value)
-})
+/** Only worth saying when refreshing has stalled; otherwise the page is simply live. */
+const stale = computed(() =>
+  now.value - lastUpdated.value > 90_000 ? relativeTime(new Date(lastUpdated.value).toISOString(), now.value) : '',
+)
 
 async function load() {
   try {
@@ -110,7 +110,7 @@ const onChanged = () => {
 onMounted(() => {
   void load()
   refreshTimer = setInterval(() => document.visibilityState === 'visible' && void load(), 30_000)
-  clockTimer = setInterval(() => (now.value = Date.now()), 1000)
+  clockTimer = setInterval(() => (now.value = Date.now()), 60_000)
   window.addEventListener('project-content-updated', onChanged)
   window.addEventListener('readiness-updated', onChanged)
 })

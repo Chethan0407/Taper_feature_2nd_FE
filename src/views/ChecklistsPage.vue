@@ -165,7 +165,18 @@
                       </span>
 
                       <button
-                        class="ml-auto rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/30 dark:hover:text-red-400"
+                        type="button"
+                        class="ml-auto inline-flex items-center gap-1 rounded-lg p-1.5 text-xs tabular-nums text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-dark-800 dark:hover:text-white"
+                        :aria-label="`Comments on ${checklist.template_name || `Checklist ${checklist.id}`}`"
+                        title="Comments"
+                        data-testid="checklist-comments"
+                        @click="openComments(checklist.id)"
+                      >
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a8 8 0 01-8 8H4l2.3-2.9A8 8 0 1121 12z" /></svg>
+                        <span v-if="commentCounts[checklist.id]">{{ commentCounts[checklist.id] }}</span>
+                      </button>
+                      <button
+                        class="rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/30 dark:hover:text-red-400"
                         @click="confirmDeleteChecklist(checklist)"
                         :disabled="deleting === checklist.id"
                         title="Archive checklist"
@@ -273,6 +284,15 @@
         </div>
       </Transition>
       
+      <CommentsDialog
+        v-if="commentsId"
+        :id="Number(commentsId)"
+        type="checklist"
+        :title="commentsTitle"
+        @close="closeComments"
+        @count="commentCounts[commentsId] = $event"
+      />
+
       <!-- Delete Confirmation Modal -->
       <Transition name="modal">
         <div v-if="showDeleteModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50" @click.self="closeDeleteModal">
@@ -334,10 +354,12 @@
 <script setup lang="ts">
 import Sidebar from '@/components/Layout/Sidebar.vue'
 import Header from '@/components/Layout/Header.vue'
-import { onMounted, onUnmounted, ref, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { onMounted, onUnmounted, ref, computed, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useChecklistsStore } from '@/stores/checklists'
+import CommentsDialog from '@/components/Comments/CommentsDialog.vue'
+import { fetchCommentCounts } from '@/utils/comments-api'
 import CreateTemplateModal from '@/components/Checklist/CreateTemplateModal.vue'
 import { authenticatedFetch } from '@/utils/auth-requests'
 import { statusBadgeClass } from '@/utils/status-badge'
@@ -351,6 +373,7 @@ const COMPLETION_CONCURRENCY = 4
 const pageScope = createRequestScope('checklists-page')
 
 const router = useRouter()
+const route = useRoute()
 
 interface Checklist {
   id: string
@@ -448,6 +471,22 @@ const visibleTemplates = computed(() => {
 const approvedCount = computed(() => {
   return visibleActiveChecklists.value.filter(c => isChecklistApproved(c)).length
 })
+
+/** The open conversation lives in the URL (?comments=ID), so alerts can link to it. */
+const commentCounts = ref<Record<string, number>>({})
+const commentsId = computed(() => (/^\d+$/.test(String(route.query.comments || '')) ? String(route.query.comments) : ''))
+const commentsTitle = computed(
+  () => activeChecklists.value.find((c) => String(c.id) === commentsId.value)?.template_name || `Checklist ${commentsId.value}`,
+)
+const openComments = (id: string) => router.push({ query: { ...route.query, comments: String(id) } })
+const closeComments = () => router.replace({ query: { ...route.query, comments: undefined } })
+watch(
+  () => visibleActiveChecklists.value.map((c) => c.id).join(),
+  async (ids) => {
+    if (ids) commentCounts.value = await fetchCommentCounts('checklist', ids.split(','))
+  },
+  { immediate: true },
+)
 
 const averageCompletion = computed(() => {
   const completions = Object.values(checklistCompletion.value).filter(c => !c.loading)

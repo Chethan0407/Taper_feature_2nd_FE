@@ -1,174 +1,175 @@
 <template>
   <div class="min-h-screen app-page">
-    <!-- Header and Sidebar -->
-    <Header />
     <Sidebar />
+    <div class="lg:ml-64">
+      <Header />
     
     <!-- Main Content -->
-    <main class="p-4 lg:ml-64 lg:p-8">
-      <div class="max-w-4xl mx-auto">
-        <!-- Page Header -->
-        <div class="mb-8 page-enter">
-          <h1 class="page-title-gradient mb-1">Branding & Organization</h1>
-          <p class="page-subtitle">Customize your company logo and organization details</p>
-        </div>
+      <main class="p-4 sm:p-6 lg:p-8">
+        <div class="max-w-4xl mx-auto">
+          <!-- Page Header -->
+          <div class="mb-8 page-enter">
+            <h1 class="page-title-gradient mb-1">Branding & Organization</h1>
+            <p class="page-subtitle">Customize your company logo and organization details</p>
+          </div>
 
-        <!-- Settings Form -->
-        <div class="module-panel module-panel-accent p-8">
-          <form @submit.prevent="saveBranding" class="space-y-8">
-            <!-- Company Information Section -->
-            <div>
-              <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-6">Company Information</h2>
+          <!-- Settings Form -->
+          <div class="module-panel module-panel-accent p-8">
+            <form @submit.prevent="saveBranding" class="space-y-8">
+              <!-- Company Information Section -->
+              <div>
+                <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-6">Company Information</h2>
               
-              <!-- Company Name (read-only - managed by Companies) -->
-              <div class="mb-6">
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Company Name
-                </label>
-                <input
-                  v-model="form.company_name"
-                  type="text"
-                  readonly
-                  class="input-field w-full rounded-xl px-4 py-3 text-lg bg-gray-100 dark:bg-dark-800 text-gray-500 dark:text-gray-400 cursor-not-allowed"
-                  placeholder="Company name is managed in Companies"
-                />
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                  Company name is managed in the Companies module and cannot be changed here.
-                </p>
-              </div>
+                <!-- Company Name (read-only - managed by Companies) -->
+                <div class="mb-6">
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Company Name
+                  </label>
+                  <input
+                    v-model="form.company_name"
+                    type="text"
+                    readonly
+                    class="input-field w-full rounded-xl px-4 py-3 text-lg bg-gray-100 dark:bg-dark-800 text-gray-500 dark:text-gray-400 cursor-not-allowed"
+                    placeholder="Company name is managed in Companies"
+                  />
+                  <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                    Company name is managed in the Companies module and cannot be changed here.
+                  </p>
+                </div>
 
-              <!-- Logo Upload Section -->
-              <div class="mb-6">
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Company Logo
-                </label>
+                <!-- Logo Upload Section -->
+                <div class="mb-6">
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Company Logo
+                  </label>
                 
-                <!-- Current Logo Display -->
-                <div v-if="currentLogo || logoPreview" class="mb-4">
-                  <div class="flex items-center space-x-4">
-                    <img 
-                      :src="logoPreview || currentLogo" 
-                      alt="Logo" 
-                      class="h-16 w-16 object-contain rounded-lg border border-gray-200 dark:border-dark-600"
-                    />
-                    <div>
-                      <p class="text-sm text-gray-600 dark:text-gray-400">
-                        {{ logoPreview ? 'New logo (will be saved)' : 'Current logo' }}
-                      </p>
-                      <button 
-                        v-if="canEdit"
-                        type="button"
-                        @click="removeLogo"
-                        :disabled="loading"
-                        class="text-sm text-red-500 hover:text-red-600 transition-colors"
-                      >
-                        {{ logoPreview ? 'Cancel' : 'Remove logo' }}
-                      </button>
+                  <!-- Current Logo Display -->
+                  <div v-if="currentLogo || logoPreview" class="mb-4">
+                    <div class="flex items-center space-x-4">
+                      <img 
+                        :src="logoPreview || currentLogo" 
+                        alt="Logo" 
+                        class="h-16 w-16 object-contain rounded-lg border border-gray-200 dark:border-dark-600"
+                      />
+                      <div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">
+                          {{ logoPreview ? 'New logo (will be saved)' : 'Current logo' }}
+                        </p>
+                        <button 
+                          v-if="canEdit"
+                          type="button"
+                          @click="removeLogo"
+                          :disabled="loading"
+                          class="text-sm text-red-500 hover:text-red-600 transition-colors"
+                        >
+                          {{ logoPreview ? 'Cancel' : 'Remove logo' }}
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <p
-                  v-if="!canEdit"
-                  class="rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600 dark:border-dark-600 dark:bg-dark-800 dark:text-gray-400"
-                  data-testid="logo-admin-only"
-                >
-                  Only your company admin can change the logo. Everyone in your company sees it in the top-left of the app.
-                </p>
+                  <p
+                    v-if="!canEdit"
+                    class="rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600 dark:border-dark-600 dark:bg-dark-800 dark:text-gray-400"
+                    data-testid="logo-admin-only"
+                  >
+                    Only your company admin can change the logo. Everyone in your company sees it in the top-left of the app.
+                  </p>
 
-                <!-- Logo Upload Zone -->
-                <div 
-                  v-else
-                  class="border-2 border-dashed border-gray-300 dark:border-dark-600 rounded-xl p-8 text-center hover:border-neon-blue transition-colors cursor-pointer"
-                  :class="{ 'border-neon-blue bg-blue-50 dark:bg-blue-900/20': isDragOver }"
-                  @click="triggerFileInput"
-                  @dragover.prevent="isDragOver = true"
-                  @dragleave.prevent="isDragOver = false"
-                  @drop.prevent="handleFileDrop"
-                >
-                  <div class="space-y-4">
-                    <div class="mx-auto w-12 h-12 bg-gray-100 dark:bg-dark-800 rounded-full flex items-center justify-center">
-                      <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
-                      </svg>
-                    </div>
-                    <div>
-                      <p class="text-lg font-medium text-gray-900 dark:text-white">
-                        {{ logoUploadText }}
-                      </p>
-                      <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                        PNG, JPG, or SVG up to 5MB · a transparent background looks best
-                      </p>
+                  <!-- Logo Upload Zone -->
+                  <div 
+                    v-else
+                    class="border-2 border-dashed border-gray-300 dark:border-dark-600 rounded-xl p-8 text-center hover:border-neon-blue transition-colors cursor-pointer"
+                    :class="{ 'border-neon-blue bg-blue-50 dark:bg-blue-900/20': isDragOver }"
+                    @click="triggerFileInput"
+                    @dragover.prevent="isDragOver = true"
+                    @dragleave.prevent="isDragOver = false"
+                    @drop.prevent="handleFileDrop"
+                  >
+                    <div class="space-y-4">
+                      <div class="mx-auto w-12 h-12 bg-gray-100 dark:bg-dark-800 rounded-full flex items-center justify-center">
+                        <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                        </svg>
+                      </div>
+                      <div>
+                        <p class="text-lg font-medium text-gray-900 dark:text-white">
+                          {{ logoUploadText }}
+                        </p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                          PNG, JPG, or SVG up to 5MB · a transparent background looks best
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <!-- Hidden File Input -->
-                <input
-                  ref="fileInput"
-                  type="file"
-                  accept="image/png,image/jpeg,image/svg+xml"
-                  class="hidden"
-                  @change="handleFileSelect"
-                />
+                  <!-- Hidden File Input -->
+                  <input
+                    ref="fileInput"
+                    type="file"
+                    accept="image/png,image/jpeg,image/svg+xml"
+                    class="hidden"
+                    @change="handleFileSelect"
+                  />
 
-                <!-- Upload Progress -->
-                <div v-if="uploading" class="mt-4">
-                  <div class="flex items-center space-x-3">
-                    <div class="animate-spin w-5 h-5 border-2 border-neon-blue border-t-transparent rounded-full"></div>
-                    <span class="text-sm text-gray-600 dark:text-gray-400">Uploading logo...</span>
+                  <!-- Upload Progress -->
+                  <div v-if="uploading" class="mt-4">
+                    <div class="flex items-center space-x-3">
+                      <div class="animate-spin w-5 h-5 border-2 border-neon-blue border-t-transparent rounded-full"></div>
+                      <span class="text-sm text-gray-600 dark:text-gray-400">Uploading logo...</span>
+                    </div>
                   </div>
-                </div>
 
-                <!-- Upload Error -->
-                <div v-if="uploadError" class="mt-4 p-3 bg-red-100 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg">
-                  <p class="text-sm text-red-600 dark:text-red-400">{{ uploadError }}</p>
+                  <!-- Upload Error -->
+                  <div v-if="uploadError" class="mt-4 p-3 bg-red-100 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg">
+                    <p class="text-sm text-red-600 dark:text-red-400">{{ uploadError }}</p>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <!-- Save Button -->
-            <div class="flex items-center justify-between pt-6 border-t border-gray-200 dark:border-dark-700">
-              <div class="flex items-center space-x-4">
-                <button
-                  type="submit"
-                  v-if="canEdit"
-                  :disabled="loading || !hasChanges"
-                  class="btn-primary px-8 py-3 text-base font-semibold flex items-center space-x-2 transition-transform active:scale-95"
-                >
-                  <span v-if="loading" class="animate-spin">⏳</span>
-                  <span v-else>💾</span>
-                  <span>{{ loading ? 'Saving...' : 'Save Changes' }}</span>
-                </button>
+              <!-- Save Button -->
+              <div class="flex items-center justify-between pt-6 border-t border-gray-200 dark:border-dark-700">
+                <div class="flex items-center space-x-4">
+                  <button
+                    type="submit"
+                    v-if="canEdit"
+                    :disabled="loading || !hasChanges"
+                    class="btn-primary px-8 py-3 text-base font-semibold flex items-center space-x-2 transition-transform active:scale-95"
+                  >
+                    <span v-if="loading" class="animate-spin">⏳</span>
+                    <span v-else>💾</span>
+                    <span>{{ loading ? 'Saving...' : 'Save Changes' }}</span>
+                  </button>
                 
-                <button
-                  v-if="hasChanges"
-                  type="button"
-                  @click="resetForm"
-                  :disabled="loading"
-                  class="px-6 py-3 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors"
-                >
-                  Reset
-                </button>
+                  <button
+                    v-if="hasChanges"
+                    type="button"
+                    @click="resetForm"
+                    :disabled="loading"
+                    class="px-6 py-3 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors"
+                  >
+                    Reset
+                  </button>
+                </div>
               </div>
-            </div>
 
-            <!-- Success/Error Messages — only after Save Changes -->
-            <transition name="fade">
-              <div v-if="success" class="p-4 bg-green-100 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-xl">
-                <p class="text-green-600 dark:text-green-400 font-medium">✅ Branding settings saved successfully!</p>
-              </div>
-            </transition>
+              <!-- Success/Error Messages — only after Save Changes -->
+              <transition name="fade">
+                <div v-if="success" class="p-4 bg-green-100 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-xl">
+                  <p class="text-green-600 dark:text-green-400 font-medium">✅ Branding settings saved successfully!</p>
+                </div>
+              </transition>
 
-            <transition name="fade">
-              <div v-if="error" class="p-4 bg-red-100 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-xl">
-                <p class="text-red-600 dark:text-red-400 font-medium">❌ {{ error }}</p>
-              </div>
-            </transition>
-          </form>
+              <transition name="fade">
+                <div v-if="error" class="p-4 bg-red-100 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-xl">
+                  <p class="text-red-600 dark:text-red-400 font-medium">❌ {{ error }}</p>
+                </div>
+              </transition>
+            </form>
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   </div>
 </template>
 
