@@ -121,17 +121,6 @@
         </button>
       </div>
     </div>
-
-    <!-- With a customer's name at the top, ours is a small sticker in its own strip -->
-    <div
-      v-if="isCustomBrand || branding.logo_url"
-      class="flex h-9 shrink-0 items-center justify-center border-t border-slate-200 dark:border-dark-700/80"
-    >
-      <span
-        class="inline-flex select-none items-center gap-1.5 rounded border border-zinc-200 bg-zinc-50 py-1 pl-1.5 pr-2 font-display text-[10px] font-semibold leading-none text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-        data-testid="tapeoutops-sticker"
-      ><AppLogo :size="12" />TapeOutOps</span>
-    </div>
   </div>
 </template>
 
@@ -170,10 +159,6 @@ const onLogoLoad = (e: Event) => {
   logoWide.value = img.naturalHeight > 0 && img.naturalWidth / img.naturalHeight > 1.8
 }
 watch(() => branding.logo_url, () => { logoWide.value = false })
-const isCustomBrand = computed(() => {
-  const n = (branding.company_name || '').trim().toLowerCase().replace(/\s+/g, '')
-  return !!n && n !== 'tapeoutops'
-})
 const chat = useChatStore()
 /** Not a page: opens the chat dock at the bottom of the screen. */
 const CHAT = '#chat'
