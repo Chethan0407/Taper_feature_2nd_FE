@@ -17,17 +17,18 @@
       <div class="border-t border-slate-200 pt-8 dark:border-white/10">
         <h2 class="module-section-title text-lg">Export</h2>
         <p class="mt-1 text-sm text-slate-500 dark:text-gray-400">
-          Take a copy of your records. Spec and NDA files themselves are not included, only their details.
+          Take a copy of your records at any time. The ZIP includes your spec files. Sign-off evidence files and NDAs are not included.
         </p>
         <div class="mt-4 flex flex-wrap items-center gap-3">
           <button type="button" class="btn-primary" data-testid="download-complete-zip" :disabled="busy" @click="runComplete('zip')">
-            {{ busy ? 'Preparing…' : 'Download everything (ZIP)' }}
+            {{ busy ? 'Downloading…' : 'Download records and specs (ZIP)' }}
           </button>
           <button type="button" class="btn-secondary" data-testid="download-complete-json" :disabled="busy" @click="runComplete('json')">
-            JSON
+            Records only (JSON)
           </button>
           <AdminExportsMenu />
         </div>
+        <p v-if="busy" class="mt-3 text-sm text-slate-500 dark:text-gray-400" role="status">Many spec files can take a few minutes. Keep this page open.</p>
         <p v-if="error" class="mt-3 text-sm text-red-600 dark:text-red-400" role="alert" data-testid="data-transfer-error">{{ error }}</p>
       </div>
     </div>

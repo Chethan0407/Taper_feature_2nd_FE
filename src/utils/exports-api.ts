@@ -103,7 +103,7 @@ export async function downloadExport(resource: ExportResource, query: ExportQuer
 
 /** Download ALL data — GET /api/v1/exports/complete?format=json|zip */
 export async function downloadCompleteExport(format: 'json' | 'zip' = 'zip') {
-  const res = await authenticatedFetch(`/api/v1/exports/complete?format=${format}`)
+  const res = await authenticatedFetch(`/api/v1/exports/complete?format=${format}`, { timeoutMs: 0 }) // spec files can take minutes
   if (!res.ok) {
     const text = await res.text().catch(() => '')
     throw new Error(denyMessage(res.status, text || 'Complete export failed'))
