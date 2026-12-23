@@ -57,7 +57,20 @@ test.describe('Product surfaces from live APIs @authenticated @smoke', () => {
     await page.goto('/vendors')
     await expect(page.getByTestId('vendor-performance')).toBeVisible({ timeout: 15_000 })
     await expect(page.getByText(/E2E Foundry Co/i).first()).toBeVisible()
-    await expect(page.getByText(/Breached/i).first()).toBeVisible()
+    const panel = page.getByTestId('vendor-performance')
+    await expect(panel.getByRole('row', { name: /E2E Foundry Co/ })).toContainText('On file')
+    await expect(panel.getByRole('row', { name: /IP Partner LLC/ })).toContainText('Needed')
+  })
+
+  test('a long vendor name does not hide the other columns', { tag: [Tags.regression] }, async ({ authenticated, page }) => {
+    void authenticated
+    await page.route('**/api/v1/vendors/performance**', (route) =>
+      route.fulfill({ json: { count: 1, vendors: [{ vendor_id: 1, name: 'A'.repeat(120), type: 'partner' }] } }),
+    )
+    await page.goto('/vendors')
+    const panel = page.getByTestId('vendor-performance')
+    await expect(panel.getByText('AAAA')).toBeVisible({ timeout: 15_000 })
+    await expect(panel.getByText('No activity yet')).toBeInViewport({ ratio: 1 })
   })
 
   test('activity audit filters', { tag: [Tags.smoke] }, async ({ authenticated, page }) => {

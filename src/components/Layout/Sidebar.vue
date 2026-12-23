@@ -66,23 +66,22 @@
             v-for="item in section.items"
             :key="item.name"
             type="button"
-            class="group relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors duration-150"
+            class="group relative flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm font-medium transition-colors duration-150"
+            :style="{ '--accent': item.accent }"
             :class="isActive(item.path)
-              ? 'bg-primary-500/10 text-slate-900 dark:bg-primary-500/15 dark:text-white'
+              ? 'nav-active text-slate-900 dark:text-white'
               : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-gray-400 dark:hover:bg-dark-800 dark:hover:text-gray-100'"
             :aria-current="isActive(item.path) ? 'page' : undefined"
             @click="navigate(item.path)"
           >
             <span
               v-if="isActive(item.path)"
-              class="absolute -left-3 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-neon-blue"
+              class="absolute -left-3 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-[var(--accent)]"
               aria-hidden="true"
             />
-            <component
-              :is="item.icon"
-              class="h-[18px] w-[18px] shrink-0"
-              :class="isActive(item.path) ? 'text-neon-blue' : 'text-slate-400 group-hover:text-slate-600 dark:text-gray-500 dark:group-hover:text-gray-300'"
-            />
+            <span class="tone-icon flex h-7 w-7 shrink-0 items-center justify-center rounded-md">
+              <component :is="item.icon" class="h-4 w-4" />
+            </span>
             <span>{{ item.name }}</span>
             <span
               v-if="item.path === CHAT && chat.unreadTotal"
@@ -184,33 +183,34 @@ onMounted(() => {
   }
 })
 
-type NavItem = { name: string; path: string; icon: unknown }
+/** accent: icon colour; the Tapeout pages match their cards on Stats */
+type NavItem = { name: string; path: string; icon: unknown; accent: string }
 
 const workspaceItems: NavItem[] = [
-  { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-  { name: 'Stats', path: '/stats', icon: Activity },
-  { name: 'Activity', path: '/activity', icon: History },
-  { name: 'Chat', path: CHAT, icon: MessageCircle },
+  { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, accent: '#14b8a6' },
+  { name: 'Stats', path: '/stats', icon: Activity, accent: '#eab308' },
+  { name: 'Activity', path: '/activity', icon: History, accent: '#f97316' },
+  { name: 'Chat', path: CHAT, icon: MessageCircle, accent: '#22c55e' },
 ]
 
 const tapeoutItems: NavItem[] = [
-  { name: 'Projects', path: '/projects', icon: Folder },
-  { name: 'Specs', path: '/specs', icon: FileText },
-  { name: 'Checklists', path: '/checklists', icon: CheckSquare },
-  { name: 'SpecLint', path: '/speclint/console', icon: Search },
-  { name: 'Vendors', path: '/vendors', icon: Users },
+  { name: 'Projects', path: '/projects', icon: Folder, accent: '#0ea5e9' },
+  { name: 'Specs', path: '/specs', icon: FileText, accent: '#10b981' },
+  { name: 'Checklists', path: '/checklists', icon: CheckSquare, accent: '#f59e0b' },
+  { name: 'SpecLint', path: '/speclint/console', icon: Search, accent: '#d946ef' },
+  { name: 'Vendors', path: '/vendors', icon: Users, accent: '#8b5cf6' },
 ]
 
 const navSections = computed(() => {
   const admin: NavItem[] = [
-    { name: 'Companies', path: '/companies', icon: Building2 },
-    { name: 'Settings', path: '/settings', icon: Settings },
+    { name: 'Companies', path: '/companies', icon: Building2, accent: '#3b82f6' },
+    { name: 'Settings', path: '/settings', icon: Settings, accent: '#8493ab' },
   ]
   if (authStore.isSuperuser === true) {
-    admin.push({ name: 'System Usage', path: '/admin/usage', icon: BarChart3 })
+    admin.push({ name: 'System Usage', path: '/admin/usage', icon: BarChart3, accent: '#06b6d4' })
   }
   if (authStore.isVendor) {
-    return [{ label: 'Vendor', items: [{ name: 'Shared with you', path: '/vendor-portal', icon: FileText }] }]
+    return [{ label: 'Vendor', items: [{ name: 'Shared with you', path: '/vendor-portal', icon: FileText, accent: '#10b981' }] }]
   }
   return [
     { label: 'Workspace', items: authStore.canViewAudit ? workspaceItems : workspaceItems.filter((i) => i.path !== '/activity') },
@@ -256,3 +256,9 @@ const handleLogout = async () => {
   await authStore.logout()
 }
 </script>
+
+<style scoped>
+.nav-active {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+</style>
