@@ -4,3 +4,6 @@
  */
 export const isDesktopApp: boolean =
   typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
+
+/** Built for a company's own server (`vite build --mode private`). */
+export const isPrivateServer = import.meta.env.VITE_PRIVATE === '1'

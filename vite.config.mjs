@@ -25,6 +25,23 @@ function apiProxyTarget(mode) {
   return (fromFile && fromFile.trim()) || 'http://localhost:8000'
 }
 
+/** Private servers: no analytics, web fonts, or links back to the public site in the page. */
+function privatePage() {
+  return {
+    name: 'private-page',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html) =>
+        html
+          .replace(/<!-- Google Analytics[\s\S]*?gtag\('config'[\s\S]*?<\/script>/, '')
+          .replace(/<!-- Open Graph[\s\S]*?(?=<!-- Theme)/, '')
+          .replace(/<link rel="canonical"[^>]*>/, '')
+          .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex,nofollow" />')
+          .replace(/<title>[\s\S]*?<\/title>/, '<title>TapeOutOps</title>'),
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => {
   const proxyTarget = apiProxyTarget(mode)
   logPhase(`API proxy: /api → ${proxyTarget}`)
@@ -38,6 +55,7 @@ export default defineConfig(({ mode }) => {
         },
       },
       vue(),
+      mode === 'private' && privatePage(),
     ],
 
     resolve: {

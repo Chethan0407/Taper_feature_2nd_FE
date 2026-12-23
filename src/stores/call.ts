@@ -6,11 +6,14 @@
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
 import { fetchCallSignals, sendCallSignal, type CallSignal, type CallSignalKind } from '@/utils/chat-api'
+import { isPrivateServer } from '@/utils/platform'
 
 export type CallStatus = 'idle' | 'outgoing' | 'incoming' | 'connecting' | 'active' | 'ended'
 
 const RING_TIMEOUT_MS = 30000
-const ICE_SERVERS: RTCIceServer[] = [{ urls: 'stun:stun.l.google.com:19302' }]
+// Finds a route between two different networks. On a company's own server nothing may go to an outside
+// service, so calls there work between people on the same office network or VPN.
+const ICE_SERVERS: RTCIceServer[] = isPrivateServer ? [] : [{ urls: 'stun:stun.l.google.com:19302' }]
 
 export const useCallStore = defineStore('call', () => {
   const status = ref<CallStatus>('idle')
