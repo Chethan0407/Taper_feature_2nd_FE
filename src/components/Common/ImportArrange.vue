@@ -1,6 +1,6 @@
 <template>
   <details class="mt-5 rounded-lg bg-slate-100 px-4 py-3 dark:bg-white/5" :open="shown" data-testid="import-arrange" @toggle="shown = ($event.target as HTMLDetailsElement).open">
-    <summary class="cursor-pointer text-sm font-medium text-slate-900 dark:text-white">Check how we read it, or rearrange</summary>
+    <summary class="cursor-pointer text-sm font-medium text-slate-900 dark:text-white">Review column matching</summary>
 
     <section v-for="t in tables" :key="t.id" class="mt-5" data-testid="import-table">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -8,13 +8,13 @@
           {{ t.title }} <span class="font-normal text-slate-500 dark:text-gray-400">{{ where(t) }}</span>
         </h5>
         <label class="flex items-center gap-2 text-sm text-slate-600 dark:text-gray-300">
-          holds
-          <select v-model="t.kind" class="input-field w-auto rounded-lg py-1.5 text-sm" :aria-label="`What ${t.title} holds`" :disabled="busy" data-testid="import-kind" @change="onKind(t)">
+          contains
+          <select v-model="t.kind" class="input-field w-auto rounded-lg py-1.5 text-sm" :aria-label="`What ${t.title} contains`" :disabled="busy" data-testid="import-kind" @change="onKind(t)">
             <option value="projects">Projects</option>
             <option value="specs">Specs</option>
             <option value="checklists">Checklists</option>
             <option value="vendors">Vendors</option>
-            <option value="skip">Not a list</option>
+            <option value="skip">Not a list (skip)</option>
           </select>
         </label>
       </div>
@@ -30,7 +30,7 @@
           <select v-model="c.use" class="input-field w-full rounded-lg py-1.5 text-sm" :aria-label="`${c.heading} is`" :disabled="busy" data-testid="import-use" @change="onUse(t, i)">
             <option v-for="(label, key) in batch.fields![t.kind]" :key="key" :value="key">{{ label }}</option>
             <option v-if="t.kind !== 'vendors'" value="keep">Keep in the description</option>
-            <option value="skip">Leave out</option>
+            <option value="skip">Do not import</option>
           </select>
         </li>
       </ul>
@@ -39,13 +39,13 @@
 
     <div v-if="batch.loose_specs || defaultProject" class="mt-5" data-testid="import-loose">
       <label class="block text-sm text-slate-900 dark:text-white" for="import-default-project">
-        {{ batch.loose_specs ? `${batch.loose_specs} ${batch.loose_specs === 1 ? 'spec has' : 'specs have'} no project. Put ${batch.loose_specs === 1 ? 'it' : 'them'} in:` : 'Specs without a project go in:' }}
+        {{ batch.loose_specs ? `${batch.loose_specs} ${batch.loose_specs === 1 ? 'spec has' : 'specs have'} no project. Assign ${batch.loose_specs === 1 ? 'it' : 'them'} to:` : 'Specs without a project are assigned to:' }}
       </label>
       <input
         id="import-default-project"
         class="input-field mt-1.5 w-full max-w-sm rounded-lg py-1.5 text-sm"
         list="import-projects"
-        placeholder="An existing or new project name"
+        placeholder="Existing or new project name"
         :value="defaultProject"
         :disabled="busy"
         data-testid="import-default-project"

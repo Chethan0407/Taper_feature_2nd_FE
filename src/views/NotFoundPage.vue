@@ -4,7 +4,7 @@
       <p class="text-sm font-semibold uppercase tracking-wider text-neon-blue">404</p>
       <h1 class="mt-2 text-2xl font-bold text-slate-900 dark:text-white">Page not found</h1>
       <p class="mt-2 text-slate-600 dark:text-gray-400">
-        We couldn't find <span class="break-all font-mono text-sm">{{ route.fullPath }}</span>.
+        TapeOutOps couldn't find <span class="break-all font-mono text-sm">{{ route.fullPath }}</span>.
         It may have moved, or the link may be wrong.
       </p>
       <div class="mt-6 flex flex-wrap items-center justify-center gap-3">

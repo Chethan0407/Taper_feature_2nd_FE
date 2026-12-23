@@ -96,7 +96,7 @@ test.describe('Admin data transfer on Settings @regression @roles', () => {
     await upload(page)
 
     const preview = page.getByTestId('import-preview')
-    await expect(preview).toContainText('Ready to add 3 records to Acme Silicon')
+    await expect(preview).toContainText('3 records ready to import into Acme Silicon')
     await expect(preview).toContainText('Nothing has been saved yet')
     await expect(page.getByTestId('import-problems')).toContainText('Specs, row 3')
     await expect(page.getByTestId('import-notes')).toContainText('kept as history')
@@ -142,7 +142,7 @@ test.describe('Admin data transfer on Settings @regression @roles', () => {
       { name: 'm.xlsx', mimeType: '', buffer: Buffer.from('x') },
       { name: 'phy.pdf', mimeType: '', buffer: Buffer.from('p') },
     ])
-    await expect(page.getByTestId('import-unsure')).toContainText('one of your sheets')
+    await expect(page.getByTestId('import-unsure')).toContainText('1 sheet was not recognized')
     expect(upload).toContain('["m.xlsx","phy.pdf"]')
 
     // The sheet we couldn't place is first; saying what it is updates the preview.
@@ -162,7 +162,7 @@ test.describe('Admin data transfer on Settings @regression @roles', () => {
     await page.getByTestId('import-default-project').press('Enter')
     await expect.poll(() => sent.length).toBe(3)
     expect(sent[2].default_project).toBe('Falcon')
-    await expect(page.getByTestId('import-loose')).toContainText('Specs without a project go in')
+    await expect(page.getByTestId('import-loose')).toContainText('Specs without a project are assigned to')
   })
 
   test('import: an unusable file says why, and nothing is previewed', {

@@ -664,6 +664,16 @@ export async function mockApi(page: Page, user: MockUser = TEST_USER) {
           { id: 'g-dft', gate_type: 'DFT', status: 'pending' },
         ])
       }
+      if (path.includes('/activity/feed')) {
+        const at = '2026-09-18T12:00:00Z'
+        return json(route, {
+          more: false, hidden: 0, counts: { all: 2, signoffs: 1, waivers: 0, specs: 0, people: 0 },
+          items: [
+            { id: 2, timestamp: at, user: user.email, action: 'vendor.acknowledged', entity: 'vendor', entity_id: 1, details: { note: 'E2E ack' }, kind: 'other' },
+            { id: 1, timestamp: at, user: user.email, action: 'signoff.approved', entity: 'signoff_gate', entity_id: 1, details: {}, kind: 'signoffs' },
+          ],
+        })
+      }
       if (path.includes('/activity')) {
         return json(route, [
           {

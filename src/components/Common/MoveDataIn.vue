@@ -18,19 +18,19 @@
           @change="onPick"
         />
         <span class="block text-sm font-medium text-slate-900 dark:text-white">
-          {{ busy || 'Drop your files or folders here, or click to choose' }}
+          {{ busy || 'Drop files or folders here, or click to browse' }}
         </span>
         <span class="mt-1 block text-xs text-slate-500 dark:text-gray-400">
-          {{ busy ? 'Large files can take a few minutes.' : 'You see a preview first. Nothing is saved until you confirm.' }}
+          {{ busy ? 'Large files can take a few minutes.' : 'Review a preview before anything is saved.' }}
         </span>
       </label>
       <ul class="mt-4 space-y-1.5 text-sm text-slate-600 dark:text-gray-300">
-        <li><strong class="font-medium text-slate-900 dark:text-white">Bring it as it is.</strong> Excel, CSV, PDF, Word, ZIPs or whole folders, with any column names. We work out what is what, and you can correct it before saving.</li>
+        <li><strong class="font-medium text-slate-900 dark:text-white">Use your existing files.</strong> Excel, CSV, PDF, Word, ZIP files and folders are supported. TapeOutOps matches your columns automatically, and you can adjust the matches before importing.</li>
         <li>
           <label class="cursor-pointer underline underline-offset-2 focus-within:text-slate-900 hover:text-slate-900 dark:focus-within:text-white dark:hover:text-white">
-            Choose a folder<input type="file" webkitdirectory class="sr-only" data-testid="import-folder-input" :disabled="!!busy" @change="onPick" />
+            Select a folder<input type="file" webkitdirectory class="sr-only" data-testid="import-folder-input" :disabled="!!busy" @change="onPick" />
           </label>
-          · Starting from nothing? Use our
+          · Prefer a set format? Download the
           <button type="button" class="underline underline-offset-2 hover:text-slate-900 dark:hover:text-white" data-testid="download-import-template" @click="getTemplate">Excel template</button>.
         </li>
       </ul>
@@ -39,25 +39,25 @@
     <!-- 2. Preview -->
     <div v-else-if="step === 'preview' && batch" data-testid="import-preview">
       <h4 class="text-base font-semibold text-slate-900 dark:text-white">
-        {{ newTotal ? `Ready to add ${newTotal} ${newTotal === 1 ? 'record' : 'records'}` : 'Nothing new to add' }}{{ newTotal && batch.company ? ` to ${batch.company}` : '' }}
+        {{ newTotal ? `${newTotal} ${newTotal === 1 ? 'record' : 'records'} ready to import` : 'No new records to import' }}{{ newTotal && batch.company ? ` into ${batch.company}` : '' }}
       </h4>
-      <p class="mt-0.5 break-words text-sm text-slate-500 dark:text-gray-400">{{ batch.file_name }}. Nothing has been saved yet.</p>
+      <p class="mt-0.5 break-words text-sm text-slate-500 dark:text-gray-400">{{ batch.file_name }}. Nothing is saved yet.</p>
 
       <p v-if="unsure" class="mt-3 text-sm text-amber-700 dark:text-amber-300" data-testid="import-unsure">
-        We couldn't tell what is in {{ unsure === 1 ? 'one of your sheets' : `${unsure} of your sheets` }}. Say what {{ unsure === 1 ? 'it is' : 'they are' }} below.
+        {{ unsure === 1 ? '1 sheet was' : `${unsure} sheets were` }} not recognized. Select what {{ unsure === 1 ? 'it contains' : 'they contain' }} below.
       </p>
 
       <dl class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div v-for="k in KINDS" :key="k" class="rounded-lg bg-slate-100 p-3 dark:bg-white/5">
           <dt class="text-xs text-slate-500 dark:text-gray-400">{{ LABEL[k] }}</dt>
           <dd class="text-lg font-semibold text-slate-900 dark:text-white">{{ batch.counts[k].new }} new</dd>
-          <dd v-if="batch.counts[k].exists" class="text-xs text-slate-500 dark:text-gray-400">{{ batch.counts[k].exists }} already here</dd>
+          <dd v-if="batch.counts[k].exists" class="text-xs text-slate-500 dark:text-gray-400">{{ batch.counts[k].exists }} already in TapeOutOps</dd>
         </div>
       </dl>
 
       <div v-if="batch.problem_count" class="mt-4 rounded-lg border border-amber-500/40 bg-amber-500/5 p-4" data-testid="import-problems">
         <p class="text-sm font-medium text-slate-900 dark:text-white">
-          {{ batch.problem_count }} {{ batch.problem_count === 1 ? 'row' : 'rows' }} won't be imported
+          {{ batch.problem_count }} {{ batch.problem_count === 1 ? 'row' : 'rows' }} will not be imported
         </p>
         <ul class="mt-2 max-h-56 space-y-1 overflow-y-auto text-sm text-slate-600 dark:text-gray-300">
           <li v-for="(p, i) in batch.problems" :key="i" class="break-words"><span class="font-medium">{{ p.where }}:</span> {{ p.what }}</li>
@@ -75,7 +75,7 @@
 
       <div class="mt-4 divide-y divide-slate-200 dark:divide-white/10">
         <details v-for="k in KINDS.filter((x) => batch?.records?.[x]?.length)" :key="k" class="py-2">
-          <summary class="cursor-pointer text-sm font-medium text-slate-900 dark:text-white">See {{ LABEL[k].toLowerCase() }}</summary>
+          <summary class="cursor-pointer text-sm font-medium text-slate-900 dark:text-white">View {{ LABEL[k].toLowerCase() }}</summary>
           <ul class="mt-2 max-h-72 space-y-2 overflow-y-auto text-sm">
             <li v-for="(r, i) in batch.records?.[k]" :key="i" class="flex items-start gap-3">
               <div class="min-w-0 flex-1">
@@ -84,7 +84,7 @@
                 <p v-if="r.note" class="break-words text-xs text-amber-700 dark:text-amber-300">{{ r.note }}</p>
               </div>
               <span class="shrink-0 text-xs" :class="r.action === 'new' ? 'text-teal-700 dark:text-teal-300' : 'text-slate-500 dark:text-gray-400'">
-                {{ r.action === 'new' ? 'New' : 'Already here' }}
+                {{ r.action === 'new' ? 'New' : 'Existing' }}
               </span>
             </li>
           </ul>
@@ -107,26 +107,26 @@
     <!-- 3. Done -->
     <div v-else-if="step === 'done' && batch" data-testid="import-results">
       <h4 class="text-base font-semibold text-slate-900 dark:text-white">
-        {{ batch.status === 'undone' ? 'Import undone' : 'Your data is in' }}
+        {{ batch.status === 'undone' ? 'Import undone' : 'Import complete' }}
       </h4>
       <p class="mt-1 text-sm text-slate-600 dark:text-gray-300">
         {{ batch.status === 'undone' ? `Removed ${say(batch.undo?.removed)}.` : `Added ${say(batch.created)}.` }}
       </p>
       <template v-if="batch.status === 'done' && batch.speclint?.total">
         <p class="mt-2 text-sm text-slate-600 dark:text-gray-300" role="status" data-testid="import-speclint">{{ lintLine }}</p>
-        <p class="mt-1 text-sm text-slate-600 dark:text-gray-300">All imported specs are Pending. Approvals from your old system are shown as history.</p>
+        <p class="mt-1 text-sm text-slate-600 dark:text-gray-300">Imported specs start as Pending. Previous approvals are kept as history.</p>
       </template>
       <div v-if="batch.undo?.kept.length" class="mt-3 text-sm text-slate-600 dark:text-gray-300" data-testid="import-kept">
-        <p class="font-medium text-slate-900 dark:text-white">Kept, because people have worked on them since:</p>
+        <p class="font-medium text-slate-900 dark:text-white">Kept because they were changed after the import:</p>
         <ul class="mt-1 list-disc space-y-1 pl-5">
           <li v-for="(k, i) in batch.undo.kept" :key="i">{{ k.name }}. {{ k.why }}</li>
         </ul>
       </div>
       <div class="mt-5 flex flex-wrap gap-3">
         <router-link v-if="batch.status === 'done'" :to="batch.created?.specs ? '/specs' : '/projects'" class="btn-primary">
-          {{ batch.created?.specs ? 'See your specs' : 'See your projects' }}
+          {{ batch.created?.specs ? 'View specs' : 'View projects' }}
         </router-link>
-        <button type="button" class="btn-secondary" @click="reset">Import more</button>
+        <button type="button" class="btn-secondary" @click="reset">Import more data</button>
       </div>
     </div>
 
@@ -146,9 +146,9 @@
           <template v-if="b.status === 'done'">
             <button v-if="asking !== b.id" type="button" class="btn-secondary px-3 py-1.5 text-xs" data-testid="import-undo" :disabled="!!busy" @click="asking = b.id">Undo</button>
             <div v-else class="flex basis-full flex-wrap items-center gap-3">
-              <span class="text-slate-600 dark:text-gray-300">Remove everything this import added? Anything people have worked on since is kept.</span>
+              <span class="text-slate-600 dark:text-gray-300">Remove all records added by this import? Records changed since then are kept.</span>
               <button type="button" class="btn-primary px-3 py-1.5 text-xs" data-testid="import-undo-confirm" :disabled="!!busy" @click="undo(b.id)">{{ busy || 'Undo import' }}</button>
-              <button type="button" class="btn-secondary px-3 py-1.5 text-xs" :disabled="!!busy" @click="asking = null">Keep it</button>
+              <button type="button" class="btn-secondary px-3 py-1.5 text-xs" :disabled="!!busy" @click="asking = null">Cancel</button>
             </div>
           </template>
         </li>
@@ -216,11 +216,11 @@ async function run(label: string, fn: () => Promise<void>) {
 function load(files: PickedFile[]) {
   if (!files.length) return
   if (files.length > 900) {
-    error.value = 'That is a lot of files at once. ZIP the folder first, or bring one project at a time.'
+    error.value = 'Too many files selected. Compress the folder into a ZIP file, or import one project at a time.'
     return
   }
   if (files.reduce((n, f) => n + f.file.size, 0) > MAX_BYTES) {
-    error.value = 'That is more than 95 MB at once. Bring it in smaller groups, for example one project at a time.'
+    error.value = 'The selection is larger than 95 MB. Import it in smaller parts, for example one project at a time.'
     return
   }
   void run(files.length === 1 ? `Reading ${files[0].file.name}…` : `Reading ${files.length} files…`, async () => {
@@ -240,7 +240,7 @@ async function onDrop(e: DragEvent) {
   try {
     load(await filesFromDrop(e.dataTransfer))
   } catch {
-    error.value = "Your browser couldn't read that folder. ZIP it and drop the ZIP here."
+    error.value = "Your browser could not read the folder. Compress it into a ZIP file and upload that."
   }
 }
 

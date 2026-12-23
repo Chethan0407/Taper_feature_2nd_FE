@@ -156,7 +156,7 @@
         <h3 class="text-sm font-semibold text-slate-800 dark:text-gray-100">Data retention</h3>
         <p class="mt-1 text-sm text-slate-600 dark:text-gray-400">
           Your data is kept until you delete it. Automatic deletion after a set period isn't available yet —
-          contact us if your policy requires it.
+          contact TapeOutOps if your policy requires it.
         </p>
       </div>
 

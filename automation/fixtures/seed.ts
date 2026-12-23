@@ -456,6 +456,9 @@ export async function seedFeatureData(page: Page, opts: { checklistCompletion?: 
       if (path.includes('/metadata/')) {
         return fulfillJson(route, ['ASIC', 'FPGA', 'SoC', 'Synopsys', 'Cadence', 'TapeOut', 'active', 'planning', 'N5'])
       }
+      if (path.includes('/activity/feed')) {
+        return fulfillJson(route, { items: [], more: false, hidden: 0, counts: { all: 0, signoffs: 0, waivers: 0, specs: 0, people: 0 } })
+      }
       if (path.includes('/activity')) {
         return fulfillJson(route, [])
       }

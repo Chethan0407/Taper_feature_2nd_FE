@@ -43,7 +43,7 @@
           >
             Settings → Account → API Keys
           </router-link>
-          . Copy it once — we never store the raw key in the browser after create.
+          . Copy it once — TapeOutOps never stores the raw key in the browser after create.
         </li>
         <li>
           <span class="font-medium text-slate-900 dark:text-white">Paste into Cursor / Claude MCP</span>

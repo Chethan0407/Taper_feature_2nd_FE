@@ -45,18 +45,18 @@
           >
             <span class="h-2 w-2 rounded-full" :style="{ background: k.color }"></span>
             {{ k.label }}
-            <span class="tabular-nums" :class="kind === k.key ? 'opacity-70' : 'text-zinc-400 dark:text-zinc-500'">{{ counts[k.key] }}</span>
+            <span class="tabular-nums" :class="kind === k.key ? 'opacity-70' : 'text-zinc-400 dark:text-zinc-500'">{{ counts ? counts[k.key].toLocaleString() : '' }}</span>
           </button>
           <label class="ml-auto flex cursor-pointer items-center gap-2 text-sm text-zinc-500">
             <input v-model="showNoise" type="checkbox" class="rounded border-zinc-300 dark:border-zinc-700" />
-            Show sign-ins &amp; website activity
+            Show sign-ins &amp; website visits
           </label>
           <button type="button" class="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white" @click="showMore = !showMore">
             {{ showMore ? 'Fewer filters' : 'More filters' }}
           </button>
         </div>
 
-        <form v-if="showMore" class="mb-4 mt-3 grid gap-3 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800 sm:grid-cols-2 lg:grid-cols-3" @submit.prevent="load">
+        <form v-if="showMore" class="mb-4 mt-3 grid gap-3 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800 sm:grid-cols-2 lg:grid-cols-3" @submit.prevent="load()">
           <div>
             <label class="mb-1 block text-xs text-zinc-500">Entity</label>
             <input v-model="filters.entity" class="input-field w-full" placeholder="project, vendor…" />
@@ -89,21 +89,20 @@
 
         <section data-testid="activity-audit" class="mt-4">
           <p v-if="error" class="mb-3 text-sm text-amber-600 dark:text-amber-400">{{ error }}</p>
-          <div v-if="loading && !rows.length" class="space-y-3">
+          <div v-if="loading && !rows.length" class="space-y-3" data-testid="activity-loading">
             <div v-for="i in 6" :key="i" class="flex animate-pulse items-center gap-3 py-2">
               <div class="h-7 w-7 rounded-full bg-zinc-200 dark:bg-zinc-800" />
               <div class="h-3 flex-1 rounded bg-zinc-200 dark:bg-zinc-800" />
             </div>
           </div>
-          <div v-else-if="!visible.length && !error" class="rounded-xl border border-dashed border-zinc-300 py-12 text-center text-sm text-zinc-500 dark:border-zinc-800">
-            {{ rows.length ? 'Nothing of this kind yet.' : 'No activity matches these filters.' }}
-            <button v-if="rows.length && !showNoise && hiddenNoise" type="button" class="ml-1 text-zinc-900 underline dark:text-white" @click="showNoise = true">Show {{ hiddenNoise }} sign-ins &amp; website events</button>
+          <div v-else-if="!rows.length && !error" class="rounded-xl border border-dashed border-zinc-300 px-4 py-12 text-center text-sm text-zinc-500 dark:border-zinc-800">
+            {{ filtered ? 'No activity matches these filters.' : EMPTY[kind] }}
           </div>
-          <div v-else-if="visible.length" class="space-y-5">
-            <div v-for="group in grouped" :key="group.day" class="surface-card overflow-hidden rounded-xl">
+          <div v-else-if="rows.length" class="space-y-5" :class="loading ? 'opacity-60' : ''">
+            <div v-for="(group, gi) in grouped" :key="group.day" class="surface-card overflow-hidden rounded-xl">
               <div class="flex items-center justify-between border-b border-zinc-100 px-4 py-2.5 dark:border-zinc-800/80">
                 <p class="text-sm font-semibold text-zinc-900 dark:text-white">{{ group.day }}</p>
-                <p class="text-xs text-zinc-500">{{ group.total }} {{ group.total === 1 ? 'event' : 'events' }}</p>
+                <p v-if="!more || gi < grouped.length - 1" class="text-xs text-zinc-500">{{ group.total }} {{ group.total === 1 ? 'event' : 'events' }}</p>
               </div>
               <div
                 v-for="item in group.items"
@@ -130,7 +129,7 @@
                     >×{{ item.count }}</span>
                   </p>
                   <p v-if="changeText(item.row)" class="text-xs text-zinc-500">{{ changeText(item.row) }}</p>
-                  <p v-if="(item.row as any).reason" class="text-xs italic text-zinc-500">“{{ (item.row as any).reason }}”</p>
+                  <p v-if="item.row.reason" class="text-xs italic text-zinc-500">“{{ item.row.reason }}”</p>
                   <pre v-if="open[String(item.row.id)]" class="mt-1.5 overflow-x-auto rounded-md bg-zinc-50 p-2 font-mono text-[11px] text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">{{ detailPretty(item.row) }}</pre>
                 </div>
                 <div class="flex shrink-0 items-center gap-2">
@@ -145,6 +144,9 @@
                 </div>
               </div>
             </div>
+            <div v-if="more" class="text-center">
+              <button type="button" class="btn-secondary" :disabled="loading" data-testid="activity-more" @click="load(true)">{{ loading ? 'Loading…' : 'Load more' }}</button>
+            </div>
           </div>
         </section>
         </template>
@@ -155,16 +157,16 @@
 
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth'
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { personName } from '@/utils/tapeout-live'
 import { Activity, FileText, FileWarning, Globe, LogIn, ShieldCheck, Users } from 'lucide-vue-next'
 import Sidebar from '@/components/Layout/Sidebar.vue'
 import Header from '@/components/Layout/Header.vue'
-import { fetchActivity, type ActivityLogRow } from '@/api/product-surfaces'
+import { fetchActivityFeed, type ActivityFeed } from '@/api/product-surfaces'
 import { resolveApiUrl } from '@/config/api'
 import { authenticatedFetch } from '@/utils/auth-requests'
 
-type Row = ActivityLogRow & { before?: Record<string, unknown> | null; after?: Record<string, unknown> | null; reason?: string | null }
+type Row = ActivityFeed['items'][number]
 const integrity = ref<{ ok: boolean; checked: number; broken_at?: number } | null>(null)
 const authStore = useAuthStore()
 const allowed = computed(() => authStore.canViewAudit)
@@ -186,8 +188,7 @@ async function verify() {
 const show = (v: unknown) => (v === null || v === undefined || v === '' ? '∅' : typeof v === 'object' ? JSON.stringify(v) : String(v))
 
 /** "status: approved → open; rule_id: M1 → M1.*" */
-function changeText(r: ActivityLogRow) {
-  const row = r as Row
+function changeText(row: Row) {
   const before = row.before && typeof row.before === 'object' ? row.before : {}
   const after = row.after && typeof row.after === 'object' ? row.after : {}
   const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])]
@@ -197,7 +198,10 @@ function changeText(r: ActivityLogRow) {
     .join('; ')
 }
 
-const rows = ref<ActivityLogRow[]>([])
+const rows = ref<Row[]>([])
+const counts = ref<ActivityFeed['counts'] | null>(null)
+const more = ref(false)
+const filtered = ref(false) // the list on screen was narrowed with "More filters"
 const loading = ref(false)
 const error = ref('')
 
@@ -229,47 +233,27 @@ const KINDS = [
   { key: 'people', label: 'People', color: '#d946ef', icon: Users },
 ] as const
 type Kind = (typeof KINDS)[number]['key']
+const EMPTY: Record<Kind, string> = {
+  all: 'Nothing has happened yet.',
+  signoffs: 'No sign-offs yet. Gate approvals and results show up here.',
+  waivers: 'No waivers yet.',
+  specs: 'No spec approvals or checklist changes yet.',
+  people: 'No changes to people or access yet.',
+}
 const kind = ref<Kind>('all')
 const showNoise = ref(false)
 const open = reactive<Record<string, boolean>>({})
 const showMore = ref(false)
 
-const isLogin = (r: ActivityLogRow) => /login|logout|sign.?in|session/i.test(`${r.action || ''}`) || r.entity === 'auth'
-function kindOf(r: ActivityLogRow): Kind {
-  const t = `${r.action || ''} ${r.entity || ''}`
-  if (/waiver/i.test(t)) return 'waivers'
-  if (/gate|sign.?off|freeze|ci hook/i.test(t)) return 'signoffs'
-  if (/spec|lint|checklist|requirement/i.test(t)) return 'specs'
-  if (/user|member|invite|role|mfa|access|auth|company/i.test(t)) return 'people'
-  return 'all'
-}
-/** Public-website events (landing visits, signup leads): marketing data, noise here. */
-const isVisit = (r: ActivityLogRow) =>
-  /landing|page.?view|site.?visit|signup|email.?lead/i.test(`${r.action || ''} ${r.entity || ''}`) || /^anonymous$/i.test(String(r.user || ''))
-const isNoise = (r: ActivityLogRow) => isLogin(r) || isVisit(r)
-const hiddenNoise = computed(() => rows.value.filter(isNoise).length)
-const base = computed(() => rows.value.filter((r) => showNoise.value || !isNoise(r)))
-const counts = computed(() => {
-  const c: Record<string, number> = { all: base.value.length, signoffs: 0, waivers: 0, specs: 0, people: 0 }
-  for (const r of base.value) {
-    const k = kindOf(r)
-    if (k !== 'all') c[k]++
-  }
-  return c
-})
-const visible = computed(() => base.value.filter((r) => kind.value === 'all' || kindOf(r) === kind.value))
-
-function kindMeta(r: ActivityLogRow) {
-  if (isVisit(r)) return { color: '#71717a', icon: Globe }
-  if (isLogin(r)) return { color: '#71717a', icon: LogIn }
-  const k = kindOf(r)
-  return KINDS.find((x) => x.key === k) || KINDS[0]
+function kindMeta(r: Row) {
+  if (r.kind === 'hidden') return { color: '#71717a', icon: r.entity === 'auth' ? LogIn : Globe }
+  return KINDS.find((x) => x.key === r.kind) || KINDS[0]
 }
 
-type FeedItem = { row: ActivityLogRow; count: number; last: string | null | undefined }
+type FeedItem = { row: Row; count: number; last: string | null | undefined }
 const grouped = computed(() => {
   const out: Array<{ day: string; items: FeedItem[]; total: number }> = []
-  for (const r of visible.value) {
+  for (const r of rows.value) {
     const day = dayLabel(r.timestamp)
     let g = out[out.length - 1]
     if (!g || g.day !== day) {
@@ -279,7 +263,7 @@ const grouped = computed(() => {
     g.total++
     // Same person doing the same thing back to back → one row "×N"
     const prev = g.items[g.items.length - 1]
-    if (prev && prev.row.user === r.user && sentence(prev.row) === sentence(r) && !changeText(r) && !(r as Row).reason) {
+    if (prev && prev.row.user === r.user && sentence(prev.row) === sentence(r) && !changeText(r) && !r.reason) {
       prev.count++
       prev.last = r.timestamp
     } else {
@@ -317,22 +301,39 @@ function avatarColor(u?: string | null) {
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0
   return PALETTE[h % PALETTE.length]
 }
+/** "imported 2 projects and 8 specs from acme.zip" */
+function importSentence(r: Row) {
+  const d = (r.details ?? {}) as { file?: string; created?: Record<string, number>; removed?: Record<string, number> }
+  const undo = r.action === 'undo_import'
+  const parts = Object.entries((undo ? d.removed : d.created) ?? {})
+    .filter(([, n]) => n > 0)
+    .map(([k, n]) => `${n} ${n === 1 ? k.replace(/s$/, '') : k}`)
+  const what = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0]
+  const file = d.file || 'a file'
+  if (undo) return `undid the import of ${file}${what ? ` (removed ${what})` : ''}`
+  return what ? `imported ${what} from ${file}` : `imported ${file}`
+}
 /** Backend actions are mostly sentences ("Approved DRC gate"); tidy the few that are codes. */
-function sentence(r: ActivityLogRow) {
+function sentence(r: Row) {
   const a = String(r.action || '').trim()
   if (!a) return `changed ${r.entity || 'something'}${r.entity_id != null ? ` #${r.entity_id}` : ''}`
+  if (r.entity === 'import') return importSentence(r)
+  if (/^bulk-invited 0 people$/i.test(a)) {
+    const no = (r.details as { skipped?: Array<{ email: string }> } | null)?.skipped ?? []
+    return `tried to invite ${no.map((x) => x.email).slice(0, 3).join(', ') || 'people'}, but nobody could be added`
+  }
   if (/^login_success$/i.test(a)) return 'signed in'
   if (/^login_fail/i.test(a)) return 'failed to sign in'
   if (/^[a-z0-9_.]+$/.test(a)) {
     const words = a.replace(/[._]/g, ' ')
     return `${words}${r.entity ? ` · ${r.entity}${r.entity_id != null ? ` #${r.entity_id}` : ''}` : ''}`
   }
-  return a.charAt(0).toLowerCase() + a.slice(1)
+  return /^[A-Z]{2}/.test(a) ? a : a.charAt(0).toLowerCase() + a.slice(1) // "DRC gate" keeps its capitals
 }
-function hasDetails(r: ActivityLogRow) {
+function hasDetails(r: Row) {
   return !!r.details && typeof r.details === 'object' && Object.keys(r.details).length > 0
 }
-function detailPretty(r: ActivityLogRow) {
+function detailPretty(r: Row) {
   try {
     return JSON.stringify(r.details, null, 2)
   } catch {
@@ -347,27 +348,39 @@ function toIsoLocal(v: string) {
   return d.toISOString()
 }
 
-async function load() {
+let latest = 0
+/** older: add the next page below. Otherwise start again from the newest. */
+async function load(older = false) {
   if (!allowed.value) return
+  const mine = ++latest
   loading.value = true
   error.value = ''
+  const narrow = {
+    entity: filters.entity.trim(), user: filters.user.trim(), action: filters.action.trim(), q: filters.q.trim(),
+    since: toIsoLocal(filters.since), until: toIsoLocal(filters.until),
+  }
   try {
-    rows.value = await fetchActivity({
-      entity: filters.entity || undefined,
-      user: filters.user || undefined,
-      action: filters.action || undefined,
-      q: filters.q || undefined,
-      since: toIsoLocal(filters.since),
-      until: toIsoLocal(filters.until),
-      limit: 100,
+    const page = await fetchActivityFeed({
+      ...narrow,
+      kind: kind.value === 'all' ? undefined : kind.value,
+      hidden: showNoise.value || undefined,
+      before_id: older ? Number(rows.value[rows.value.length - 1]?.id) : undefined,
+      limit: 50,
     })
+    if (mine !== latest) return // a newer choice was made meanwhile
+    rows.value = older ? [...rows.value, ...page.items] : page.items
+    more.value = page.more
+    counts.value = page.counts
+    filtered.value = Object.values(narrow).some(Boolean)
   } catch (e: any) {
+    if (mine !== latest) return
     error.value = e?.message || 'Failed to load activity'
-    rows.value = []
+    if (!older) rows.value = []
   } finally {
-    loading.value = false
+    if (mine === latest) loading.value = false
   }
 }
+watch([kind, showNoise], () => void load())
 
 function resetFilters() {
   filters.entity = ''

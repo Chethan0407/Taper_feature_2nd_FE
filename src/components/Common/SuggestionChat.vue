@@ -29,7 +29,7 @@
           </div>
           <div>
             <h3 class="text-white font-semibold">Send Suggestion</h3>
-            <p class="text-white/80 text-xs">We'd love to hear from you!</p>
+            <p class="text-white/80 text-xs">Your ideas help improve TapeOutOps</p>
           </div>
         </div>
         <button
@@ -53,7 +53,7 @@
             </svg>
             <div>
               <p class="text-green-700 dark:text-green-400 font-medium text-sm">Message sent!</p>
-              <p class="text-green-600 dark:text-green-500 text-xs mt-1">We'll get back to you soon.</p>
+              <p class="text-green-600 dark:text-green-500 text-xs mt-1">TapeOutOps will get back to you soon.</p>
             </div>
           </div>
         </Transition>
@@ -117,7 +117,7 @@
               required
               rows="6"
               class="input-field w-full resize-none"
-              placeholder="Tell us more about your suggestion or feedback..."
+              placeholder="Say more about your suggestion or feedback..."
               maxlength="1000"
             ></textarea>
             <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
