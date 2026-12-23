@@ -97,7 +97,7 @@ test.describe('Admin data transfer on Settings @regression @roles', () => {
 
     const preview = page.getByTestId('import-preview')
     await expect(preview).toContainText('3 records ready to import into Acme Silicon')
-    await expect(preview).toContainText('Nothing has been saved yet')
+    await expect(preview).toContainText('Nothing is saved yet')
     await expect(page.getByTestId('import-problems')).toContainText('Specs, row 3')
     await expect(page.getByTestId('import-notes')).toContainText('kept as history')
     expect(sent).toEqual(['/preview'])
