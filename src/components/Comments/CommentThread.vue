@@ -23,12 +23,11 @@
             <div class="mt-2 flex gap-2">
               <button type="submit" class="btn-primary" :disabled="busy || !editText.trim()">Save</button>
               <button type="button" class="btn-secondary" @click="editing = null">Cancel</button>
-              <span class="self-center text-xs tabular-nums text-zinc-500">{{ secondsLeft(c) }}s left</span>
             </div>
           </form>
           <template v-else>
             <p class="mt-0.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-zinc-700 dark:text-zinc-300"><template v-for="(part, i) in parts(c.content)" :key="i"><span v-if="part.name" class="rounded bg-zinc-100 px-1 font-medium text-zinc-900 dark:bg-zinc-800 dark:text-white" :title="part.text">@{{ part.name }}</span><template v-else>{{ part.text }}</template></template></p>
-            <div v-if="canWrite && c.author_id === myId && secondsLeft(c)" class="mt-1 flex items-center gap-3 text-xs text-zinc-500">
+            <div v-if="canWrite && c.author_id === myId && secondsLeft(c)" class="mt-1 flex items-center gap-3 text-xs text-zinc-500" title="A comment can be changed in its first 60 seconds">
               <template v-if="deleting === c.id">
                 <span>Delete this comment?</span>
                 <button type="button" class="font-medium text-red-600 hover:underline dark:text-red-400" :disabled="busy" @click="remove(c)">Delete</button>
@@ -37,7 +36,6 @@
               <template v-else>
                 <button type="button" class="hover:text-zinc-900 dark:hover:text-white" @click="startEdit(c)">Edit</button>
                 <button type="button" class="hover:text-zinc-900 dark:hover:text-white" @click="deleting = c.id">Delete</button>
-                <span class="tabular-nums text-zinc-400 dark:text-zinc-600" title="A comment can be changed in its first 60 seconds">{{ secondsLeft(c) }}s</span>
               </template>
             </div>
           </template>
