@@ -1,5 +1,6 @@
 import { test, expect } from '../fixtures'
 import { Tags } from '../config'
+import { IMPORT_MESSY } from '../fixtures/api'
 
 test.describe('Admin data transfer on Settings @regression @roles', () => {
   test('admin/superuser sees Data export & import on Settings', {
@@ -111,6 +112,57 @@ test.describe('Admin data transfer on Settings @regression @roles', () => {
     await page.getByTestId('import-undo-confirm').click()
     await expect(page.getByTestId('import-results')).toContainText('Removed 2 specs')
     await expect(page.getByTestId('import-kept')).toContainText('Falcon')
+  })
+
+  test('import: any files go in, and the person can rearrange how they were read', {
+    tag: [Tags.regression],
+  }, async ({ authenticated, page }) => {
+    void authenticated
+    type Sent = { default_project: string; mapping: Record<string, { kind: string; uses: string[] }> }
+    const sent: Sent[] = []
+    let upload = ''
+    let state = JSON.parse(JSON.stringify(IMPORT_MESSY))
+    await page.route('**/api/v1/imports/preview', (route) => {
+      upload = route.request().postDataBuffer()?.toString('latin1') ?? ''
+      return route.fulfill({ json: state })
+    })
+    await page.route('**/api/v1/imports/7/mapping', (route) => {
+      const body = route.request().postDataJSON() as Sent
+      sent.push(body)
+      state = JSON.parse(JSON.stringify(state))
+      if (body.default_project) state.loose_specs = 0
+      for (const t of state.tables) {
+        t.kind = body.mapping[t.id].kind
+        body.mapping[t.id].uses.forEach((u, i) => (t.columns[i].use = u))
+      }
+      return route.fulfill({ json: state })
+    })
+    await page.goto('/settings?section=data')
+    await page.getByTestId('import-file-input').setInputFiles([
+      { name: 'm.xlsx', mimeType: '', buffer: Buffer.from('x') },
+      { name: 'phy.pdf', mimeType: '', buffer: Buffer.from('p') },
+    ])
+    await expect(page.getByTestId('import-unsure')).toContainText('one of your sheets')
+    expect(upload).toContain('["m.xlsx","phy.pdf"]')
+
+    // The sheet we couldn't place is first; saying what it is updates the preview.
+    const tables = page.getByTestId('import-table')
+    await expect(tables.first()).toContainText('Sheet4')
+    await tables.first().getByTestId('import-kind').selectOption('vendors')
+    await expect(page.getByTestId('import-unsure')).toHaveCount(0)
+    expect(sent[0].mapping['m.xlsx|Sheet4']).toEqual({ kind: 'vendors', uses: [] }) // the server guesses the columns
+
+    // A field is filled by one column: the old one gives way.
+    await tables.last().getByText('3 columns').click()
+    await tables.last().getByTestId('import-use').nth(2).selectOption('name')
+    await expect.poll(() => sent.length).toBe(2)
+    expect(sent[1].mapping['m.xlsx|Master'].uses).toEqual(['keep', 'file', 'name'])
+
+    await page.getByTestId('import-default-project').fill('Falcon')
+    await page.getByTestId('import-default-project').press('Enter')
+    await expect.poll(() => sent.length).toBe(3)
+    expect(sent[2].default_project).toBe('Falcon')
+    await expect(page.getByTestId('import-loose')).toContainText('Specs without a project go in')
   })
 
   test('import: an unusable file says why, and nothing is previewed', {

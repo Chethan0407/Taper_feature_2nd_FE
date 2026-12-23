@@ -14,6 +14,23 @@ const IMPORT_PREVIEW = {
     checklists: [], vendors: [],
   },
 }
+const SPEC_FIELDS = { name: 'Spec name', file: 'File name', project: 'Project', version: 'Version' }
+/** A client's own files: one sheet we understood, one we didn't, and specs without a project. */
+export const IMPORT_MESSY = {
+  ...IMPORT_PREVIEW, problem_count: 0, problems: [], notes: [], loose_specs: 2,
+  fields: { projects: { name: 'Project name' }, specs: SPEC_FIELDS, checklists: { checklist: 'Checklist name', item: 'Item' }, vendors: { name: 'Vendor name', type: 'Type' } },
+  tables: [
+    { id: 'm.xlsx|Master', source: 'm.xlsx', title: 'Master', kind: 'specs', rows: 6, columns: [
+      { heading: 'Doc Title', use: 'name', samples: ['PHY', 'PLL'] },
+      { heading: 'Attachment', use: 'file', samples: ['phy.pdf'] },
+      { heading: 'Cost Centre', use: 'keep', samples: ['CC-9'] },
+    ] },
+    { id: 'm.xlsx|Sheet4', source: 'm.xlsx', title: 'Sheet4', kind: 'skip', rows: 2, columns: [
+      { heading: 'Alpha', use: 'skip', samples: ['Amkor'] },
+      { heading: 'Beta', use: 'skip', samples: ['Assembly'] },
+    ] },
+  ],
+}
 const IMPORT_DONE = {
   ...IMPORT_PREVIEW, status: 'done', completed_at: '2026-12-23T10:01:00Z',
   created: { projects: 1, specs: 2, checklists: 0, vendors: 0 },
