@@ -1,5 +1,7 @@
 import { authenticatedFetch } from '@/utils/auth-requests'
 
+export type MentionPerson = { id: number; name: string; email: string; avatar_url?: string | null }
+
 export type CommentTarget = 'project' | 'spec' | 'checklist'
 
 export type TeamComment = {
@@ -36,6 +38,10 @@ const send = (method: string, body: unknown): RequestInit => ({
 
 export const fetchComments = (type: CommentTarget, id: string | number) =>
   call<TeamComment[]>(`${BASE}/?${new URLSearchParams({ entity_type: type, entity_id: String(id), limit: '1000' })}`)
+
+/** Who can be mentioned: teammates who can open this item. */
+export const fetchPeople = (type: CommentTarget, id: string | number) =>
+  call<MentionPerson[]>(`${BASE}/people?${new URLSearchParams({ entity_type: type, entity_id: String(id) })}`)
 
 export const postComment = (type: CommentTarget, id: string | number, content: string) =>
   call<TeamComment>(`${BASE}/`, send('POST', { entity_type: type, entity_id: id, content }))

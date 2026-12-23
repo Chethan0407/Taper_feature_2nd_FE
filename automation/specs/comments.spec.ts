@@ -9,15 +9,15 @@ async function mockComments(page: Page) {
   ]
   const sent: Array<Record<string, any>> = []
   const seen = new Set<string>()
-  await page.route('**/api/v1/chat/contacts', (route) =>
-    route.fulfill({ json: { contacts: [
-      { id: 42, name: 'Priya Raman', email: 'priya@tapeoutops.com', same_company: true, online: true, unread: 0, last_message: null },
-      { id: 43, name: 'Asha Kumar', email: 'asha.k@tapeoutops.com', same_company: true, online: false, unread: 0, last_message: null },
-      { id: 44, name: 'Asha Outsider', email: 'asha@rival.com', same_company: false, online: false, unread: 0, last_message: null },
-    ] } }))
   await page.route(/\/api\/v1\/comments(\/|\?|$)/, async (route) => {
     const req = route.request()
     const url = new URL(req.url())
+    if (url.pathname.endsWith('/people')) {
+      return route.fulfill({ json: [
+        { id: 42, name: 'Priya Raman', email: 'priya@tapeoutops.com' },
+        { id: 43, name: 'Asha Kumar', email: 'asha.k@tapeoutops.com' },
+      ] })
+    }
     if (url.pathname.endsWith('/counts')) {
       return route.fulfill({ json: Object.fromEntries(url.searchParams.getAll('entity_id').map((id) => [id, rows.length])) })
     }
@@ -59,8 +59,11 @@ test.describe('Comments @authenticated', () => {
     await expect(list.first().getByRole('button', { name: 'Delete' })).toHaveCount(0) // not mine
 
     const input = page.getByTestId('comment-input')
+    await input.pressSequentially('@meer')
+    await expect(page.getByTestId('mention-none')).toHaveText('No teammate named “meer” can open this project.')
+    await input.fill('')
     await input.pressSequentially('Yes, @ash')
-    await expect(page.getByTestId('mention-list').getByRole('option')).toHaveText([/Asha Kumar/]) // nobody from another company
+    await expect(page.getByTestId('mention-list').getByRole('option')).toHaveText([/Asha Kumar/])
     await input.press('Enter')
     await expect(input).toHaveValue('Yes, @asha.k ')
     await input.pressSequentially('it is final')

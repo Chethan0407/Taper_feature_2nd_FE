@@ -82,6 +82,7 @@
           <span class="block truncate text-xs text-zinc-500">{{ p.email }}</span>
         </li>
       </ul>
+      <p v-if="nobody" class="mt-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm text-zinc-500 dark:border-zinc-700" role="status" data-testid="mention-none">{{ nobody }}</p>
       <div class="mt-2 flex items-center gap-3">
         <button type="submit" class="btn-primary" :disabled="busy || !draft.trim()">{{ busy ? 'Saving…' : 'Comment' }}</button>
         <span class="hidden text-xs text-zinc-500 sm:inline">{{ isMac ? '⌘' : 'Ctrl' }} + Enter to send</span>
@@ -97,8 +98,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { avatarTone, initials } from '@/components/Chat/chatFormat'
 import { useAuthStore } from '@/stores/auth'
-import { fetchChatContacts, type ChatContact } from '@/utils/chat-api'
-import { deleteComment, editComment, fetchComments, postComment, type CommentTarget, type TeamComment } from '@/utils/comments-api'
+import { deleteComment, editComment, fetchComments, fetchPeople, postComment, type CommentTarget, type MentionPerson, type TeamComment } from '@/utils/comments-api'
 import { relativeTime } from '@/utils/tapeout-live'
 
 const props = defineProps<{ type: CommentTarget; id: string | number }>()
@@ -111,7 +111,7 @@ const canWrite = computed(() => !auth.isViewer)
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform)
 
 const comments = ref<TeamComment[]>([])
-const people = ref<ChatContact[]>([])
+const people = ref<MentionPerson[]>([])
 const loading = ref(true)
 const loadError = ref('')
 const actionError = ref('')
@@ -152,6 +152,20 @@ async function load(quiet = false) {
     if (!quiet && id === props.id) loading.value = false
   }
 }
+const peopleReady = ref(false)
+async function loadPeople() {
+  const { type, id } = props
+  people.value = []
+  peopleReady.value = false
+  try {
+    const found = await fetchPeople(type, id)
+    if (type !== props.type || id !== props.id) return
+    people.value = found
+    peopleReady.value = true
+  } catch {
+    /* comments still work; typed @names are resolved by the server */
+  }
+}
 watch(
   () => [props.type, props.id],
   () => {
@@ -160,6 +174,7 @@ watch(
     editing.value = deleting.value = null
     notice.value = actionError.value = ''
     void load()
+    void loadPeople()
   },
   { immediate: true },
 )
@@ -167,10 +182,9 @@ watch([loading, () => comments.value.length], () => !loading.value && !loadError
 
 let timer = 0
 let ticker = 0
-onMounted(async () => {
+onMounted(() => {
   ticker = window.setInterval(() => comments.value.some(secondsLeft) && (tick.value = Date.now()), 1000)
   timer = window.setInterval(() => document.visibilityState === 'visible' && !loading.value && void load(true), REFRESH_MS)
-  people.value = await fetchChatContacts().then((all) => all.filter((p) => p.same_company !== false)).catch(() => [])
 })
 onBeforeUnmount(() => {
   window.clearInterval(timer)
@@ -226,7 +240,17 @@ const remove = (c: TeamComment) =>
 
 /* ---- @name ---- */
 const handleOf = (p: { email: string }) => p.email.split('@')[0]
+/** @priya inside my company; the full email for anyone else. */
+const mentionOf = (p: { email: string }) =>
+  p.email.split('@')[1]?.toLowerCase() === auth.user?.email?.split('@')[1]?.toLowerCase() ? handleOf(p) : p.email
 const query = ref<string | null>(null)
+/** Never leave an @ unanswered: say why no name shows. */
+const nobody = computed(() => {
+  if (query.value === null || !peopleReady.value || suggestions.value.length) return ''
+  if (!people.value.length) return `No teammate can open this ${props.type} yet. Invite your team in Settings, under Team & access.`
+  if (people.value.some((p) => mentionOf(p).toLowerCase() === query.value!.toLowerCase())) return ''
+  return `No teammate named “${query.value}” can open this ${props.type}.`
+})
 const picked = ref(0)
 const suggestions = computed(() => {
   if (query.value === null) return []
@@ -245,12 +269,12 @@ watch([picked, suggestions], async () => {
   menu.value?.scrollIntoView({ block: 'nearest' })
   menu.value?.children[picked.value]?.scrollIntoView({ block: 'nearest' })
 })
-async function mention(p: ChatContact) {
+async function mention(p: MentionPerson) {
   const el = box.value
   if (!el || query.value === null) return
   const end = el.selectionStart
   const start = end - query.value.length
-  const before = `${draft.value.slice(0, start)}${handleOf(p)} `
+  const before = `${draft.value.slice(0, start)}${mentionOf(p)} `
   draft.value = before + draft.value.slice(end).replace(/^ /, '')
   query.value = null
   await nextTick()
