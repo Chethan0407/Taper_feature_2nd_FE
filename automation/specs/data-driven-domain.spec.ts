@@ -36,7 +36,9 @@ test.describe('DDT — cross domain cannot see shared data @ddt @datadriven @reg
       void authenticatedOutsider
       await seedDomainSharedData(page, { companyId: Users.outsider.company_id })
       await page.goto(row.path)
-      await expect(page.getByText(row.createdLabel)).toHaveCount(0)
+      // Only the page content: the sidebar shows the viewer's own company name
+      await expect(page.locator('main')).toBeVisible()
+      await expect(page.locator('main').getByText(row.createdLabel)).toHaveCount(0)
     })
   }
 })

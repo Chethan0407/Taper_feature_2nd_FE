@@ -221,7 +221,7 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-for="a in siteTraffic.today.apis.slice(0, 8)" :key="a.path" class="border-b border-dark-800">
+                  <tr v-for="a in (siteTraffic.today.apis || []).slice(0, 8)" :key="a.path" class="border-b border-dark-800">
                     <td class="px-3 py-1.5 font-mono text-xs text-slate-700 dark:text-gray-300">{{ a.path }}</td>
                     <td class="px-3 py-1.5 text-gray-400">{{ a.requests }}</td>
                   </tr>
@@ -1234,6 +1234,7 @@ type DemoRequestRow = {
   role?: string
   message?: string
   interest?: string
+  is_investor?: boolean
   created_at?: string
   createdAt?: string
   ts?: string | number
@@ -1664,7 +1665,7 @@ function formatDate(s: string | number | undefined) {
     return String(s)
   }
 }
-function formatDateTime(s: string) {
+function formatDateTime(s?: string | null) {
   if (!s) return '—'
   try {
     return new Date(s).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })

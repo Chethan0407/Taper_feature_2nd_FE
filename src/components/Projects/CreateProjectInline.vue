@@ -157,13 +157,6 @@ onMounted(async () => {
   }
 })
 
-const toggleForm = () => {
-  showForm.value = !showForm.value
-  if (!showForm.value) {
-    resetForm()
-    emit('cancel')
-  }
-}
 
 const resetForm = () => {
   form.name = ''

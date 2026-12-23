@@ -62,4 +62,21 @@ test.describe('SpecLint — live add rule', () => {
     await specLintPage.addRuleWithAllFields(pattern)
     await expect(page.getByText(pattern).first()).toBeVisible({ timeout: 20_000 })
   })
+
+  test('a rule without a severity does not blank the page', { tag: ['@regression'] }, async ({ page, specLintPage }) => {
+    await authForModule(page)
+    await page.route('**/api/v1/speclint/rules**', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          results: [{ id: 1, rule_type: 'ForbiddenKeyword', pattern: 'NOSEVERITY', severity: null }],
+          pagination: { total: 1 },
+        }),
+      }),
+    )
+    await specLintPage.goto()
+    await specLintPage.expectLoaded()
+    await expect(page.getByText('NOSEVERITY').first()).toBeVisible({ timeout: 15_000 })
+  })
 })

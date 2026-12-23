@@ -23,7 +23,7 @@ import LandingPage from '@/views/LandingPage.vue'
 
 const router = createRouter({
   history: createWebHistory(),
-  scrollBehavior(to, from, savedPosition) {
+  scrollBehavior(_to, _from, savedPosition) {
     // If there's a saved position (e.g., from browser back button), use it
     if (savedPosition) {
       return savedPosition

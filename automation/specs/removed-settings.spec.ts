@@ -2,8 +2,8 @@ import { test, expect } from '../fixtures'
 
 /**
  * Guards for UI we intentionally removed:
- * - Light / Appearance theme controls (app is dark-only)
- * - Color Scheme pickers + preview on Settings + Branding
+ * - Appearance section on Settings (the header has the light/dark switch)
+ * - Old primary/secondary Color Scheme pickers + preview (brand colours sit under Custom colors)
  */
 test.describe('Removed settings surfaces @regression @critical', () => {
   test('settings has no Appearance / Light / Dark / System controls', async ({
@@ -35,7 +35,7 @@ test.describe('Removed settings surfaces @regression @critical', () => {
     await expect(page.getByRole('link', { name: /^appearance$/i })).toHaveCount(0)
   })
 
-  test('legacy light localStorage is forced to dark', async ({
+  test('saved light theme survives a reload; dark is the default', async ({
     authenticated,
     settingsPage,
     page,
@@ -43,27 +43,28 @@ test.describe('Removed settings surfaces @regression @critical', () => {
     void authenticated
     await settingsPage.goto()
     await settingsPage.expectLoaded()
+    await expect(page.locator('html')).toHaveClass(/dark/)
 
-    await page.evaluate(() => {
-      localStorage.setItem('theme', 'light')
-    })
+    await page.evaluate(() => localStorage.setItem('theme', 'light'))
     await page.reload()
     await settingsPage.expectLoaded()
 
-    await expect(page.locator('html')).toHaveClass(/dark/)
-    const stored = await page.evaluate(() => localStorage.getItem('theme'))
-    expect(stored).toBe('dark')
+    await expect(page.locator('html')).not.toHaveClass(/dark/)
+    expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('light')
   })
 
-  test('settings branding card has no color scheme UI', async ({
+  test('settings keeps brand colours under Custom colors, with no old colour scheme UI', async ({
     authenticated,
     settingsPage,
+    page,
   }) => {
     void authenticated
-    await settingsPage.goto()
-    await settingsPage.expectLoaded()
-    await expect(settingsPage.brandingSection()).toBeVisible()
+    await page.goto('/settings?section=branding')
     await settingsPage.expectColorSchemeRemoved()
+    await expect(settingsPage.brandColorInputs()).toHaveCount(2)
+    await expect(settingsPage.brandColorInputs().first()).toBeHidden()
+    await page.getByText('Custom colors').click()
+    await expect(settingsPage.brandColorInputs().first()).toBeVisible()
   })
 
   test('branding page has no Color Scheme / preview / color inputs', async ({

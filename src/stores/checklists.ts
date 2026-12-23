@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { useAuthStore } from './auth'
+
 import { authenticatedFetch } from '@/utils/auth-requests'
 
 export interface ChecklistItem {
@@ -41,7 +41,7 @@ export const useChecklistsStore = defineStore('checklists', () => {
   const stats = ref<ChecklistStats | null>(null)
   const statsLoading = ref(false)
   const statsError = ref('')
-  const authStore = useAuthStore()
+
 
   // 1. List all templates
   async function fetchTemplates() {

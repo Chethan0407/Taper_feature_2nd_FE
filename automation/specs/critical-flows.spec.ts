@@ -71,7 +71,7 @@ test.describe('Critical E2E journeys @critical @integration', () => {
     void authenticated
     await dashboardPage.goto()
     await dashboardPage.expectLoaded()
-    await dashboardPage.viewStats().click()
+    await dashboardPage.sidebar.goTo(/^Stats$/i)
     await expect(page).toHaveURL(/\/stats/)
     await statsPage.expectLoaded()
     await statsPage.expectKpis()
@@ -79,7 +79,7 @@ test.describe('Critical E2E journeys @critical @integration', () => {
     await expect(page).toHaveURL(/\/speclint/)
   })
 
-  test('dashboard CTAs → SpecLint and Checklists round-trip', { tag: ['@critical', '@integration'] }, async ({
+  test('dashboard → SpecLint and Checklists round-trip', { tag: ['@critical', '@integration'] }, async ({
     authenticated,
     dashboardPage,
     page,
@@ -88,16 +88,10 @@ test.describe('Critical E2E journeys @critical @integration', () => {
     await dashboardPage.goto()
     await dashboardPage.expectLoaded()
 
-    if (await dashboardPage.trySpecLint().isVisible().catch(() => false)) {
-      await dashboardPage.trySpecLint().click()
-      await expect(page).toHaveURL(/\/speclint/)
-    }
-
-    await dashboardPage.goto()
-    if (await dashboardPage.createChecklist().isVisible().catch(() => false)) {
-      await dashboardPage.createChecklist().click()
-      await expect(page).toHaveURL(/\/checklists/)
-    }
+    await dashboardPage.sidebar.goTo(/^SpecLint$/i)
+    await expect(page).toHaveURL(/\/speclint/)
+    await dashboardPage.sidebar.goTo(/^Checklists$/i)
+    await expect(page).toHaveURL(/\/checklists/)
 
     await dashboardPage.sidebar.goTo(/^Dashboard$/i)
     await expect(page).toHaveURL(/\/dashboard/)
@@ -120,6 +114,6 @@ test.describe('Critical E2E journeys @critical @integration', () => {
 
     await profilePage.goto()
     await profilePage.expectLoaded()
-    await expect(page).toHaveURL(/\/profile/)
+    await expect(page).toHaveURL(/\/settings$/)
   })
 })

@@ -64,7 +64,7 @@ test.describe('Integration — navigation matrix @integration', () => {
     await expect(page).toHaveURL(/\/dashboard/)
   })
 
-  test('dashboard CTAs reach SpecLint and Checklists', { tag: ['@integration'] }, async ({
+  test('dashboard nav reaches SpecLint and Checklists', { tag: ['@integration'] }, async ({
     authenticated,
     dashboardPage,
     page,
@@ -73,16 +73,10 @@ test.describe('Integration — navigation matrix @integration', () => {
     await dashboardPage.goto()
     await dashboardPage.expectLoaded()
 
-    if (await dashboardPage.trySpecLint().isVisible().catch(() => false)) {
-      await dashboardPage.trySpecLint().click()
-      await expect(page).toHaveURL(/\/speclint/)
-    }
-
-    await dashboardPage.goto()
-    if (await dashboardPage.createChecklist().isVisible().catch(() => false)) {
-      await dashboardPage.createChecklist().click()
-      await expect(page).toHaveURL(/\/checklists/)
-    }
+    await dashboardPage.sidebar.goTo(/^SpecLint$/i)
+    await expect(page).toHaveURL(/\/speclint/)
+    await dashboardPage.sidebar.goTo(/^Checklists$/i)
+    await expect(page).toHaveURL(/\/checklists/)
   })
 
   test('logged-out deep links all redirect to login', { tag: ['@integration'] }, async ({ page }) => {

@@ -21,7 +21,11 @@ export class SpecLintPage extends AppShellPage {
   }
 
   patternInput(): Locator {
-    return this.page.getByPlaceholder('Pattern or keyword').first()
+    return this.page
+      .locator('form')
+      .filter({ has: this.page.getByRole('button', { name: /add rule/i }) })
+      .locator('input')
+      .first()
   }
 
   ruleTypeSelect(): Locator {

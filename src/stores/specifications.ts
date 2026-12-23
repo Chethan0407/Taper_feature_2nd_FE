@@ -14,8 +14,8 @@
 
 import { defineStore } from 'pinia'
 import { shallowRef, ref, computed } from 'vue'
-import { useAuthStore } from './auth'
-import { useRouter } from 'vue-router'
+
+
 import { authenticatedFetch } from '@/utils/auth-requests'
 import { apiCache } from '@/utils/api-cache'
 import { trackPerformance } from '@/utils/performance'
@@ -26,7 +26,7 @@ export interface Specification {
   file_name?: string
   version: string
   description?: string
-  status: 'Draft' | 'Pending Review' | 'Approved' | 'Rejected' | 'Updated After Rejection' | 'Archived'
+  status: 'Draft' | 'Pending' | 'Pending Review' | 'Approved' | 'Rejected' | 'Updated After Rejection' | 'Archived'
   uploaded_by: string
   uploaded_on: string
   assigned_to?: string
@@ -39,6 +39,7 @@ export interface Specification {
   updated_at?: string
   approved_by?: string | null
   rejected_by?: string | null
+  speclint?: { state: string; summary?: string; at?: string } | null
 }
 
 export interface SpecificationFilters {
@@ -73,8 +74,8 @@ export const useSpecificationsStore = defineStore('specifications', () => {
   // Regular refs for primitives (no performance impact)
   const loading = ref(false)
   const error = ref<string | null>(null)
-  const authStore = useAuthStore()
-  const router = useRouter()
+
+
 
   // Filter states
   const filters = ref<SpecificationFilters>({

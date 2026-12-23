@@ -8,7 +8,7 @@ test.describe('Settings / profile / branding @authenticated', () => {
     await expect(settingsPage.profileSection()).toBeVisible()
   })
 
-  test('app stays dark (light theme removed)', async ({ authenticated, settingsPage, page }) => {
+  test('app is dark by default, no theme controls on Settings', async ({ authenticated, settingsPage, page }) => {
     void authenticated
     await settingsPage.goto()
     await expect(settingsPage.title()).toBeVisible({ timeout: 15_000 })

@@ -222,7 +222,7 @@
                           </svg>
                         </button>
                       </div>
-                      <span v-if="String(spec.status) === 'Pending'" class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                      <span v-if="spec.status === 'Pending'" class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
                         {{ spec.assigned_to ? `Waiting for ${who(spec.assigned_to)}` : 'No reviewer yet' }}
                       </span>
                     </div>
@@ -696,20 +696,9 @@ watch(() => projectsStore.projects, () => {
   }
 })
 
-// Legacy variables for backward compatibility
-const specs = ref<any[]>([])
-const loadingSpecs = ref(false)
-const specsError = ref('')
-const statusOptions = ref<string[]>([
-  'All Status',
-  'Draft',
-  'Pending Review',
-  'Approved',
-  'Rejected',
-  'Updated After Rejection',
-  'Archived'
-]);
-const selectedStatus = ref('All Status');
+
+
+
 
 const showLoading = ref(false)
 let loadingTimeout: any = null
@@ -756,41 +745,8 @@ function who(email?: string) {
   return reviewers.value.find((r) => r.email.toLowerCase() === email.toLowerCase())?.name || personName(email)
 }
 
-const fetchSpecs = async () => {
-  loadingSpecs.value = true;
-  specsError.value = '';
-  try {
-    let url = '/api/v1/specifications/';
-    if (selectedStatus.value && selectedStatus.value !== 'All Status') {
-      url += `?status=${encodeURIComponent(selectedStatus.value)}`;
-    }
-    const res = await authenticatedFetch(url);
-    if (!res.ok) {
-      const errorText = await res.text();
-      throw new Error(errorText || 'Failed to fetch specifications');
-    }
-    specs.value = await res.json();
-  } catch (e: any) {
-    specsError.value = e.message || 'Failed to fetch specifications';
-  } finally {
-    loadingSpecs.value = false;
-  }
-}
 
-const fetchStatusOptions = async () => {
-  try {
-    const res = await authenticatedFetch('/api/v1/specifications/statuses')
-    if (!res.ok) throw new Error(await res.text() || 'Failed to fetch statuses')
-    statusOptions.value = await res.json()
-  } catch (e: any) {
-    statusOptions.value = []
-  }
-}
 
-const handleStatusChange = (e: Event) => {
-  selectedStatus.value = (e.target as HTMLSelectElement).value
-  fetchSpecs()
-}
 
 /** Parse filename from Content-Disposition header (e.g. attachment; filename="doc.pdf") */
 function getDownloadFilename(res: Response, fallback: string): string {

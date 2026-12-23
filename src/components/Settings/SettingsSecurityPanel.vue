@@ -204,7 +204,6 @@ import {
   fetchSessionInfo,
   requestAccountDeletion,
   setupMfa,
-  updateRetention,
 } from '@/api/security'
 import type {
   AccessReviewResponse,
@@ -235,9 +234,9 @@ const reviewError = ref('')
 const retention = ref<RetentionSettings | null>(null)
 const retentionDays = ref(365)
 const deletionPolicy = ref('soft_delete')
-const retentionBusy = ref(false)
+
 const retentionError = ref('')
-const retentionSuccess = ref('')
+
 
 const deleteConfirm = ref(false)
 const deleteReason = ref('')
@@ -344,29 +343,6 @@ async function loadRetention() {
   }
 }
 
-async function saveRetention() {
-  if (!retention.value) return
-  retentionBusy.value = true
-  retentionError.value = ''
-  retentionSuccess.value = ''
-  try {
-    const updated = await updateRetention({
-      company_id: retention.value.company_id,
-      data_retention_days: Number(retentionDays.value),
-      deletion_policy: deletionPolicy.value,
-    })
-    retention.value = {
-      ...retention.value,
-      data_retention_days: updated.data_retention_days,
-      deletion_policy: updated.deletion_policy,
-    }
-    retentionSuccess.value = 'Retention saved.'
-  } catch (e: any) {
-    retentionError.value = e?.message || 'Failed to save retention'
-  } finally {
-    retentionBusy.value = false
-  }
-}
 
 async function submitDeletion() {
   deleteBusy.value = true

@@ -5,7 +5,6 @@
 
 import { resolveApiUrl } from '@/config/api'
 
-const TOKEN_KEY = 'tapeout_token'
 
 /**
  * Get the authentication token from localStorage

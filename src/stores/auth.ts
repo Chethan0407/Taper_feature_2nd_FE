@@ -118,7 +118,6 @@ export const useAuthStore = defineStore('auth', () => {
     writeCachedUser(null)
   }
   const isLoading = ref(false)
-  let authCheckInProgress = false // Flag to prevent multiple simultaneous auth checks
   let authCheckPromise: Promise<boolean> | null = null
 
   const isAuthenticated = computed(() => {
@@ -510,19 +509,16 @@ export const useAuthStore = defineStore('auth', () => {
 
     console.log('🔍 checkAuth called')
     console.log('Token exists:', !!token.value)
-    console.log('Token value:', token.value)
 
     if (!token.value || token.value === 'undefined' || token.value === 'null') {
       console.log('❌ No valid token found')
       return false
     }
 
-    authCheckInProgress = true
     authCheckPromise = (async () => {
       try {
         const authHeaders = getAuthHeader()
         console.log('🔗 Making auth check request to:', `${API_BASE}/me`)
-        console.log('📋 Headers:', authHeaders)
 
         const controller = new AbortController()
         const timeoutId = setTimeout(() => controller.abort(), 5000)
@@ -563,7 +559,6 @@ export const useAuthStore = defineStore('auth', () => {
         console.log('⚠️ Network or other error during auth check - not clearing token')
         return false
       } finally {
-        authCheckInProgress = false
         authCheckPromise = null
       }
     })()

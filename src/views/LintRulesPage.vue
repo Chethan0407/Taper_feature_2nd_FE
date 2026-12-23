@@ -26,7 +26,7 @@
               <td class="p-4 font-mono text-blue-600 dark:text-blue-400">{{ rule.pattern }}</td>
               <td class="p-4">
                 <span :class="rule.severity === 'error' ? 'bg-red-500/20 text-red-400 px-3 py-1 rounded text-xs font-semibold' : 'bg-yellow-500/20 text-yellow-400 px-3 py-1 rounded text-xs font-semibold'">
-                  {{ rule.severity.charAt(0).toUpperCase() + rule.severity.slice(1) }}
+                  {{ rule.severity ? rule.severity.charAt(0).toUpperCase() + rule.severity.slice(1) : '—' }}
                 </span>
               </td>
             </tr>

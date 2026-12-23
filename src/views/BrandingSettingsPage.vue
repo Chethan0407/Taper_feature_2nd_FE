@@ -176,7 +176,7 @@
 import { ref, computed, onMounted } from 'vue'
 import Header from '@/components/Layout/Header.vue'
 import Sidebar from '@/components/Layout/Sidebar.vue'
-import { useAuthStore } from '@/stores/auth'
+
 import { apiClient } from '@/utils/api-client'
 import { useBrandingStore } from '@/stores/branding'
 import { applyBrandTheme } from '@/utils/brand-theme'
@@ -188,7 +188,6 @@ interface BrandingSettings {
   secondary_color: string
 }
 
-const authStore = useAuthStore()
 const brandingStore = useBrandingStore()
 
 // Form state
@@ -314,8 +313,8 @@ const saveBranding = async () => {
         
         const logoData = await logoResponse.json()
         logoUrl = logoData.logo_url
-        form.value.logo_url = logoUrl
-        currentLogo.value = logoUrl
+        form.value.logo_url = logoUrl || ''
+        currentLogo.value = logoUrl || ''
         selectedLogoFile.value = null // Clear selected file after successful upload
         logoPreview.value = null // Clear preview after successful upload
         

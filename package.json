@@ -16,7 +16,7 @@
     "traffic:cf": "node scripts/fetch-cloudflare-traffic.mjs",
     "preview": "node ./node_modules/vite/bin/vite.js preview",
     "reinstall": "rm -rf node_modules package-lock.json && npm install",
-    "check:api": "sh -c 'echo \"\u2192 GET http://localhost:8000/docs (3s timeout)\"; curl -sS -m 3 -o /dev/null -w \"  HTTP %{http_code}\\n\" http://localhost:8000/docs || { echo \"\u2192 GET http://127.0.0.1:8000/docs\"; curl -sS -m 3 -o /dev/null -w \"  HTTP %{http_code}\\n\" http://127.0.0.1:8000/docs; }'",
+    "check:api": "sh -c 'echo \"→ GET http://localhost:8000/docs (3s timeout)\"; curl -sS -m 3 -o /dev/null -w \"  HTTP %{http_code}\\n\" http://localhost:8000/docs || { echo \"→ GET http://127.0.0.1:8000/docs\"; curl -sS -m 3 -o /dev/null -w \"  HTTP %{http_code}\\n\" http://127.0.0.1:8000/docs; }'",
     "test:automation": "rm -rf allure-results && playwright test",
     "test:automation:all": "npm run build:ci && playwright test",
     "test:automation:ui": "playwright test --ui",
@@ -66,6 +66,6 @@
     "terser": "^5.44.1",
     "typescript": "^5.2.2",
     "vite": "^5.4.14",
-    "vue-tsc": "^1.8.22"
+    "vue-tsc": "^2.2.12"
   }
 }

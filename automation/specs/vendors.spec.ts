@@ -150,9 +150,12 @@ test.describe('Vendors — page & form @regression @authenticated', () => {
     await vendorsPage.expectLoaded()
     const row = page.locator('.cursor-pointer').filter({ hasText: /AAAA/ }).first()
     await expect(row).toBeVisible()
-    const box = await row.boundingBox()
-    expect(box).toBeTruthy()
-    expect((box?.width || 0) < 900).toBeTruthy()
+    // The name is cut with an ellipsis and the page never scrolls sideways
+    const name = row.getByRole('heading').first()
+    expect(await name.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+    ).toBe(true)
   })
 })
 

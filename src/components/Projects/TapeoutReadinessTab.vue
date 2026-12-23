@@ -363,22 +363,12 @@ const confirmNoReport = ref<string | number | null>(null)
 
 const isFrozen = computed(() => Boolean(readiness.value?.is_design_frozen))
 
-const scoreLabel = computed(() => {
-  const s = readiness.value?.readiness_score
-  if (s == null || Number.isNaN(Number(s))) return '—'
-  return `${Number(s)}%`
-})
 
 const blockers = computed<ReadinessBlocker[]>(() => {
   const list = readiness.value?.blockers
   return Array.isArray(list) ? list : []
 })
 
-const profile = computed(() => ({
-  foundry: readiness.value?.foundry || props.foundry || '',
-  node: readiness.value?.process_node || readiness.value?.node || props.processNode || '',
-  pdk: readiness.value?.pdk_version || props.pdkVersion || '',
-}))
 
 const DEFAULT_GATE_TYPES = ['DRC', 'LVS', 'STA', 'IR_EM', 'DFT']
 
@@ -450,11 +440,11 @@ async function loadGaps() {
 
 const evidence = ref<EvidenceFile[]>([])
 
-function gateEvidence(gateId: number): EvidenceFile | undefined {
-  return evidence.value.find((e) => e.owner_type === 'signoff_gate' && e.owner_id === gateId && !e.superseded)
+function gateEvidence(gateId: string | number): EvidenceFile | undefined {
+  return evidence.value.find((e) => e.owner_type === 'signoff_gate' && String(e.owner_id) === String(gateId) && !e.superseded)
 }
 
-async function onDownloadEvidence(gateId: number) {
+async function onDownloadEvidence(gateId: string | number) {
   const ev = gateEvidence(gateId)
   if (!ev) return
   try {

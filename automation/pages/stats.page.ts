@@ -29,7 +29,7 @@ export class StatsPage extends AppShellPage {
   }
 
   qualityKpi(): Locator {
-    return this.page.getByText(/^quality$/i).first()
+    return this.page.getByText(/^specs approved$/i).first()
   }
 
   browseSpecsHeading(): Locator {
@@ -78,7 +78,7 @@ export class StatsPage extends AppShellPage {
     await expect(this.page.getByText(/^pending$/i).first()).toBeVisible()
     await expect(this.page.getByText(/^rejected$/i).first()).toBeVisible()
     await expect(this.page.getByText(/^vendors$/i).first()).toBeVisible()
-    await expect(this.page.getByText(/^quality$/i).first()).toBeVisible()
+    await expect(this.qualityKpi()).toBeVisible()
   }
 
   async expectBrowseAndTable() {

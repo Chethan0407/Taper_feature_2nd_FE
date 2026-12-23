@@ -297,7 +297,7 @@
                   <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-gray-300">Logo</label>
                   <div v-if="branding.logo_url" class="mb-3">
                     <img
-                      :src="branding.logo_src"
+                      :src="resolveMediaUrl(branding.logo_url)"
                       alt="Company Logo"
                       class="h-20 w-20 rounded-lg border border-slate-200 object-contain dark:border-dark-600 dark:bg-dark-800"
                     />
@@ -553,6 +553,7 @@
 </template>
 
 <script setup lang="ts">
+import { resolveMediaUrl } from '@/utils/apiOriginShim'
 import Sidebar from '@/components/Layout/Sidebar.vue'
 import Header from '@/components/Layout/Header.vue'
 import SettingsDataTransfer from '@/components/Common/SettingsDataTransfer.vue'

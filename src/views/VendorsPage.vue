@@ -681,10 +681,10 @@ function showToast(message: string, isError = false) {
 const showVendorModal = ref(false)
 const editingVendor = ref<Vendor | null>(null)
 const vendorForm = ref({ name: '', type: '', status: '' as '' | 'active' | 'pending' | 'inactive', linkedSpecs: [] as (string | number)[], linkedChecklists: [] as (string | number)[] })
-const deleting = ref<string | null>(null)
-const uploadingNDA = ref<string | null>(null)
-const acknowledging = ref<string | null>(null)
-const vendorDetails = ref(null)
+
+
+
+
 const selectedVendorPreview = ref<Vendor | null>(null)
 const previewLoading = ref(false)
 const previewError = ref('')
@@ -1022,13 +1022,7 @@ async function deleteVendor() {
   }
 }
 
-const uploadNDA = async () => {
-  /* use onNdaUpload from preview */
-}
 
-const acknowledge = async () => {
-  /* use onAcknowledgeSpec from preview */
-}
 
 async function onNdaUpload(ev: Event) {
   const input = ev.target as HTMLInputElement

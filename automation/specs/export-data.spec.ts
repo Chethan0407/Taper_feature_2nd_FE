@@ -9,8 +9,7 @@ test.describe('Admin data transfer on Settings @regression @roles', () => {
     tag: [Tags.regression, Tags.roles, Tags.critical],
   }, async ({ authenticated, settingsPage, page }) => {
     void authenticated
-    await settingsPage.goto()
-    await settingsPage.expectLoaded()
+    await settingsPage.gotoData()
 
     const section = page.getByTestId('settings-export-section')
     await expect(section).toBeVisible({ timeout: 15_000 })
@@ -24,8 +23,7 @@ test.describe('Admin data transfer on Settings @regression @roles', () => {
     tag: [Tags.regression, Tags.critical],
   }, async ({ authenticated, settingsPage, page }) => {
     void authenticated
-    await settingsPage.goto()
-    await settingsPage.expectLoaded()
+    await settingsPage.gotoData()
     await expect(page.getByTestId('settings-export-section')).toBeVisible({ timeout: 15_000 })
 
     const downloadPromise = page.waitForEvent('download', { timeout: 15_000 })
@@ -38,8 +36,7 @@ test.describe('Admin data transfer on Settings @regression @roles', () => {
     tag: [Tags.regression],
   }, async ({ authenticated, settingsPage, page }) => {
     void authenticated
-    await settingsPage.goto()
-    await settingsPage.expectLoaded()
+    await settingsPage.gotoData()
     const downloadPromise = page.waitForEvent('download', { timeout: 15_000 })
     await page.getByTestId('download-import-template-zip').click()
     const download = await downloadPromise
@@ -50,8 +47,7 @@ test.describe('Admin data transfer on Settings @regression @roles', () => {
     tag: [Tags.regression],
   }, async ({ authenticated, settingsPage, page }) => {
     void authenticated
-    await settingsPage.goto()
-    await settingsPage.expectLoaded()
+    await settingsPage.gotoData()
     const exportMenu = page.getByTestId('admin-exports-menu')
     await expect(exportMenu).toBeVisible({ timeout: 15_000 })
     await exportMenu.getByRole('button', { name: /export/i }).click()
@@ -68,8 +64,7 @@ test.describe('Admin data transfer on Settings @regression @roles', () => {
     tag: [Tags.regression],
   }, async ({ authenticated, settingsPage, page }) => {
     void authenticated
-    await settingsPage.goto()
-    await settingsPage.expectLoaded()
+    await settingsPage.gotoData()
     const exportMenu = page.getByTestId('admin-exports-menu')
     await exportMenu.getByRole('button', { name: /export/i }).click()
     for (const id of [
@@ -89,8 +84,7 @@ test.describe('Admin data transfer on Settings @regression @roles', () => {
     tag: [Tags.regression, Tags.critical],
   }, async ({ authenticated, settingsPage, page }) => {
     void authenticated
-    await settingsPage.goto()
-    await settingsPage.expectLoaded()
+    await settingsPage.gotoData()
     await expect(page.getByTestId('settings-export-section')).toBeVisible()
 
     const dir = mkdtempSync(path.join(tmpdir(), 'tapeout-import-'))
