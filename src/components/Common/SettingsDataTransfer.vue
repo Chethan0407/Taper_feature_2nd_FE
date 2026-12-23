@@ -9,8 +9,7 @@
       <div>
         <h2 class="module-section-title text-lg">Data export &amp; import</h2>
         <p class="mt-1 text-sm text-slate-500 dark:text-gray-400">
-          Download all data, get an empty template, or upload existing records. Admins and superusers only.
-          Spec / NDA binary files are not included — metadata only.
+          Take a copy of your data, or bring existing records in. Spec and NDA files themselves are not included, only their details.
         </p>
       </div>
 
@@ -18,7 +17,7 @@
       <div class="grid gap-4 sm:grid-cols-3">
         <div class="rounded-xl border border-sky-500/25 bg-sky-500/5 p-4">
           <p class="text-sm font-semibold text-sky-200">Download all data</p>
-          <p class="mt-1 text-xs text-slate-400">GET /api/v1/exports/complete</p>
+          <p class="mt-1 text-xs text-slate-400">Everything your company has here, in one file</p>
           <div class="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
@@ -43,7 +42,7 @@
 
         <div class="rounded-xl border border-violet-500/25 bg-violet-500/5 p-4">
           <p class="text-sm font-semibold text-violet-200">Get template</p>
-          <p class="mt-1 text-xs text-slate-400">GET /api/v1/imports/template</p>
+          <p class="mt-1 text-xs text-slate-400">An empty file to fill in</p>
           <div class="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
@@ -68,7 +67,7 @@
 
         <div class="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-4">
           <p class="text-sm font-semibold text-emerald-200">Upload existing data</p>
-          <p class="mt-1 text-xs text-slate-400">POST /api/v1/imports/complete · max 25MB</p>
+          <p class="mt-1 text-xs text-slate-400">ZIP, JSON or CSV, up to 25 MB</p>
           <div class="mt-3 flex flex-wrap items-center gap-2">
             <label class="btn-primary cursor-pointer px-3 py-1.5 text-xs">
               <input

@@ -104,11 +104,9 @@
               <thead>
                 <tr class="border-b border-gray-200 dark:border-dark-600/50">
                   <th class="text-left p-6 text-gray-700 dark:text-gray-300 font-semibold">Company Name</th>
-                  <th class="text-left p-6 text-gray-700 dark:text-gray-300 font-semibold">Description</th>
                   <th class="text-left p-6 text-gray-700 dark:text-gray-300 font-semibold">Created By</th>
                   <th class="text-left p-6 text-gray-700 dark:text-gray-300 font-semibold">Status</th>
                   <th class="text-left p-6 text-gray-700 dark:text-gray-300 font-semibold">Created</th>
-                  <th class="text-left p-6 text-gray-700 dark:text-gray-300 font-semibold">Last Updated By</th>
                   <th class="text-right p-6 text-gray-700 dark:text-gray-300 font-semibold">Actions</th>
                 </tr>
               </thead>
@@ -125,15 +123,12 @@
                       </div>
                       <div class="min-w-0 flex-1">
                         <h3 class="font-semibold text-gray-900 dark:text-white truncate" :title="company.name">{{ truncateText(company.name, 30) }}</h3>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">ID: {{ company.id }}</p>
+                        <p v-if="company.description" class="max-w-xs truncate text-sm text-gray-500 dark:text-gray-400" :title="company.description">{{ company.description }}</p>
                       </div>
                     </div>
                   </td>
                   <td class="p-6">
-                    <p class="text-gray-700 dark:text-gray-300 max-w-xs truncate" :title="company.description || 'No description'">{{ truncateText(company.description || 'No description', 50) }}</p>
-                  </td>
-                  <td class="p-6">
-                    <p class="text-gray-700 dark:text-gray-300">{{ company.createdBy || (company as any).created_by || 'Unknown' }}</p>
+                    <p class="text-gray-700 dark:text-gray-300" :title="company.createdBy || (company as any).created_by">{{ personName(company.createdBy || (company as any).created_by) || 'Unknown' }}</p>
                   </td>
                   <td class="p-6">
                     <span :class="getStatusClass(company.status)">
@@ -141,12 +136,7 @@
                     </span>
                   </td>
                   <td class="p-6">
-                    <p class="text-gray-700 dark:text-gray-300 text-sm">{{ formatDate(company.created_at || '') }}</p>
-                  </td>
-                  <td class="p-6">
-                    <p class="text-gray-700 dark:text-gray-300">
-                      {{ (company as any).updatedBy || (company as any).updated_by || '—' }}
-                    </p>
+                    <p class="whitespace-nowrap text-sm text-gray-700 dark:text-gray-300" :title="(company as any).updatedBy || (company as any).updated_by ? `Last updated by ${(company as any).updatedBy || (company as any).updated_by}` : undefined">{{ formatDate(company.created_at || '') }}</p>
                   </td>
                   <td class="p-6">
                     <div class="flex items-center justify-end space-x-2">
@@ -161,6 +151,7 @@
                         </svg>
                       </button>
                       <button 
+                        v-if="isMine(company)"
                         @click="editCompany(company)"
                         class="btn-secondary p-2 rounded-lg"
                         title="Edit Company"
@@ -170,6 +161,7 @@
                         </svg>
                       </button>
                       <button 
+                        v-if="isMine(company)"
                         @click="deleteCompany(company)"
                         class="btn-secondary p-2 rounded-lg text-red-400 hover:text-red-300"
                         title="Delete Company"
@@ -422,6 +414,8 @@
 </template>
 
 <script setup lang="ts">
+import { useAuthStore } from '@/stores/auth'
+import { personName } from '@/utils/tapeout-live'
 import Sidebar from '@/components/Layout/Sidebar.vue'
 import Header from '@/components/Layout/Header.vue'
 import { onMounted, ref, reactive, computed, watch } from 'vue'
@@ -432,6 +426,14 @@ import { statusBadgeClass } from '@/utils/status-badge'
 
 const companiesStore = useCompaniesStore()
 /** Creating a company makes you its owner, so the server only allows admins (or a brand-new workspace). */
+const authStore = useAuthStore()
+/** Only the owner can edit or delete a company; teammates can look. */
+function isMine(company: Company) {
+  const owner = (company as any).owner_id
+  const me = authStore.user as any
+  if (me?.is_superuser) return true
+  return owner != null ? owner === me?.id : (company.createdBy || (company as any).created_by) === me?.email
+}
 const canCreate = ref(false)
 onMounted(async () => {
   try {

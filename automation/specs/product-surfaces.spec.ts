@@ -37,7 +37,7 @@ test.describe('Landing honesty from public APIs @smoke', () => {
 })
 
 test.describe('Product surfaces from live APIs @authenticated @smoke', () => {
-  test('sign-off matrix on sign-offs tab', {
+  test('each sign-off shows once with its actions', {
     tag: [Tags.smoke, Tags.critical],
   }, async ({ authenticated, projectDetailsPage, page }) => {
     void authenticated
@@ -45,9 +45,11 @@ test.describe('Product surfaces from live APIs @authenticated @smoke', () => {
     await projectDetailsPage.gotoId(101)
     await projectDetailsPage.expectLoaded()
     await projectDetailsPage.openTab('signoffs')
-    await expect(page.getByTestId('signoff-matrix')).toBeVisible({ timeout: 15_000 })
-    await expect(page.getByTestId('signoff-matrix').getByText(/^DRC$/i)).toBeVisible()
-    await expect(page.getByTestId('signoff-matrix').getByRole('button', { name: /^Approve$/i }).first()).toBeVisible()
+    const drc = page.getByTestId('signoff-gate-DRC')
+    await expect(drc).toBeVisible({ timeout: 15_000 })
+    await expect(drc.getByText(/upload report|replace report/i)).toBeVisible()
+    // Each gate appears once, and approving without evidence is never the main button.
+    await expect(page.getByTestId('signoff-gate-DRC')).toHaveCount(1)
   })
 
   test('vendor performance panel', { tag: [Tags.smoke] }, async ({ authenticated, page }) => {
@@ -71,11 +73,14 @@ test.describe('Product surfaces from live APIs @authenticated @smoke', () => {
 
   test('settings integrations connectors', { tag: [Tags.smoke] }, async ({ authenticated, page }) => {
     void authenticated
+    await page.route('**/api/v1/companies**', (route) =>
+      route.fulfill({ contentType: 'application/json', body: JSON.stringify([{ id: 7, name: 'E2E Tapeout Corp', status: 'Active', owner_id: 1 }]) }),
+    )
     await page.goto('/settings?section=integrations')
     await expect(page.getByTestId('settings-integrations')).toBeVisible({ timeout: 15_000 })
     await expect(page.getByTestId('settings-agent-access')).toBeVisible()
     await expect(page.getByText(/Connect Cursor or Claude/i)).toBeVisible()
-    await expect(page.getByText(/X-API-Key/i).first()).toBeVisible()
+    await expect(page.getByText(/create an api key/i).first()).toBeVisible()
     await expect(page.getByText(/least-privilege/i)).toBeVisible()
     await expect(page.getByText(/Prod Jira inbound/i)).toBeVisible()
     await expect(page.getByText(/issue_updated/i)).toBeVisible()

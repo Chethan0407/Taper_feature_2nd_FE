@@ -12,7 +12,7 @@
         <form @submit.prevent="handleSubmit" class="space-y-4">
           <!-- Project Name -->
           <div>
-            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">PROJECT NAME</label>
+            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Project name</label>
             <input 
               v-model="form.name"
               type="text"
@@ -25,105 +25,64 @@
             </p>
           </div>
 
-          <!-- Description -->
-          <div>
-            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">DESCRIPTION (OPTIONAL)</label>
-            <textarea 
-              v-model="form.description"
-              placeholder="Project description"
-              rows="3"
-              class="input-field w-full resize-none"
-            ></textarea>
+          <div v-show="companiesStore.companies.length !== 1">
+            <CompanySelector v-model="form.companyId" label="Company" required />
           </div>
 
-          <!-- Platform, EDA Tool, Type Row -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <!-- Platform -->
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
-              <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">PLATFORM</label>
-              <select v-model="form.platform" class="input-field w-full" required>
-                <option value="">Select Platform</option>
-                <option v-for="p in (metadataStore.platforms.length > 0 ? metadataStore.platforms : ['ASIC', 'FPGA', 'SoC'])" :key="p" :value="p">{{ p }}</option>
+              <label for="project-foundry" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Foundry</label>
+              <select id="project-foundry" :disabled="!listsReady" v-model="form.foundry" class="input-field w-full" required>
+                <option value="">Select foundry</option>
+                <option v-for="f in (metadataStore.platforms.length ? metadataStore.platforms : ['TSMC', 'Samsung', 'GlobalFoundries', 'Intel'])" :key="f" :value="f">{{ f }}</option>
               </select>
             </div>
-
-            <!-- EDA Tool -->
             <div>
-              <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">EDA TOOL</label>
-              <select v-model="form.edaTool" class="input-field w-full" required>
-                <option value="">Select EDA Tool</option>
-                <option v-for="e in (metadataStore.edaTools.length > 0 ? metadataStore.edaTools : ['Synopsys', 'Cadence', 'Mentor'])" :key="e" :value="e">{{ e }}</option>
+              <label for="project-node" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Process node</label>
+              <select id="project-node" :disabled="!listsReady" v-model="form.process_node" class="input-field w-full">
+                <option value="">Select node</option>
+                <option v-for="n in (metadataStore.processNodes.length ? metadataStore.processNodes : ['N3', 'N5', 'N7', 'N16', 'N28'])" :key="n" :value="n">{{ n }}</option>
               </select>
             </div>
-
-            <!-- Type -->
             <div>
-              <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">TYPE</label>
-              <select v-model="form.type" class="input-field w-full" required>
-                <option value="">Select Type</option>
-                <option v-for="t in (metadataStore.types.length > 0 ? metadataStore.types : ['TapeOut', 'LintOnly'])" :key="t" :value="t">{{ t }}</option>
+              <label for="project-eda" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">EDA tool</label>
+              <select id="project-eda" :disabled="!listsReady" v-model="form.edaTool" class="input-field w-full" required>
+                <option value="">Select EDA tool</option>
+                <option v-for="e in (metadataStore.edaTools.length ? metadataStore.edaTools : ['Synopsys', 'Cadence', 'Mentor'])" :key="e" :value="e">{{ e }}</option>
               </select>
             </div>
-          </div>
-
-          <!-- Company Selection -->
-          <div>
-            <CompanySelector
-              v-model="form.companyId"
-              label="COMPANY"
-              required
-            />
-          </div>
-
-          <!-- Tapeout profile -->
-          <div class="rounded-xl border border-slate-200 p-4 dark:border-dark-600">
-            <p class="mb-3 text-sm font-semibold text-slate-800 dark:text-gray-200">Tapeout profile</p>
-            <p class="mb-4 text-xs text-slate-500 dark:text-gray-400">
-              Foundry, node, and PDK for program readiness tracking — not an EDA runner.
-            </p>
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div>
-                <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">FOUNDRY</label>
-                <select v-model="form.foundry" class="input-field w-full">
-                  <option value="">Select foundry</option>
-                  <option
-                    v-for="f in (metadataStore.platforms.length ? metadataStore.platforms : ['TSMC', 'Samsung', 'GlobalFoundries', 'Intel'])"
-                    :key="f"
-                    :value="f"
-                  >{{ f }}</option>
-                </select>
-              </div>
-              <div>
-                <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">PROCESS NODE</label>
-                <select v-model="form.process_node" class="input-field w-full">
-                  <option value="">Select node</option>
-                  <option
-                    v-for="n in (metadataStore.processNodes.length ? metadataStore.processNodes : ['N3', 'N5', 'N7', 'N16', 'N28'])"
-                    :key="n"
-                    :value="n"
-                  >{{ n }}</option>
-                </select>
-              </div>
-              <div>
-                <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">PDK VERSION</label>
-                <input v-model="form.pdk_version" type="text" placeholder="e.g. 1.2.3" class="input-field w-full" />
-              </div>
-              <div>
-                <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">EDA TOOL VERSION</label>
-                <input v-model="form.eda_tool_version" type="text" placeholder="e.g. 2024.1" class="input-field w-full" />
-              </div>
-              <div>
-                <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">TARGET TAPEOUT DATE</label>
-                <input v-model="form.target_tapeout_date" type="date" class="input-field w-full" />
-              </div>
-              <div>
-                <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">TAPEOUT STATUS</label>
-                <p class="rounded-lg bg-gray-50 px-3 py-2.5 text-sm text-gray-600 dark:bg-dark-800 dark:text-gray-400">
-                  {{ (form.tapeout_status || 'planning').replace('_', ' ') }} — moves with the workflow (Freeze design, foundry submission, fab lots on the Readiness tab).
-                </p>
-              </div>
+            <div>
+              <label for="project-type" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Main check</label>
+              <select id="project-type" :disabled="!listsReady" v-model="form.type" class="input-field w-full" required>
+                <option value="">Select type</option>
+                <option v-for="t in (metadataStore.types.length ? metadataStore.types : ['TapeOut', 'LintOnly'])" :key="t" :value="t">{{ t }}</option>
+              </select>
+            </div>
+            <div>
+              <label for="project-date" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Target tapeout date</label>
+              <input id="project-date" v-model="form.target_tapeout_date" type="date" class="input-field w-full" />
             </div>
           </div>
+
+          <details class="rounded-xl border border-slate-200 px-4 py-3 dark:border-dark-600">
+            <summary class="cursor-pointer text-sm font-medium text-slate-700 dark:text-gray-300">More details (optional)</summary>
+            <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div class="md:col-span-2">
+                <label for="project-description" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Description</label>
+                <textarea id="project-description" v-model="form.description" placeholder="Project description" rows="3" class="input-field w-full resize-none"></textarea>
+              </div>
+              <div>
+                <label for="project-pdk" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">PDK version</label>
+                <input id="project-pdk" v-model="form.pdk_version" type="text" placeholder="e.g. 1.2.3" class="input-field w-full" />
+              </div>
+              <div>
+                <label for="project-eda-version" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">EDA tool version</label>
+                <input id="project-eda-version" v-model="form.eda_tool_version" type="text" placeholder="e.g. 2024.1" class="input-field w-full" />
+              </div>
+            </div>
+          </details>
+
+          <p v-if="submitError" role="alert" class="text-sm text-red-600 dark:text-red-400">{{ submitError }}</p>
 
           <!-- Submit Button -->
           <div class="flex justify-end space-x-3 pt-4">
@@ -155,6 +114,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useProjectsStore, type Project } from '@/stores/projects'
 import CompanySelector from '@/components/Common/CompanySelector.vue'
+import { useCompaniesStore } from '@/stores/companies'
 import { useMetadataStore } from '@/stores/metadata'
 
 interface Props {
@@ -167,13 +127,14 @@ const projectsStore = useProjectsStore()
 const showForm = ref(true)
 const submitting = ref(false)
 const nameError = ref('')
+const submitError = ref('')
+const companiesStore = useCompaniesStore()
 
 const metadataStore = useMetadataStore()
 
 const form = reactive({
   name: '',
   description: '',
-  platform: '' as string,
   edaTool: '' as string,
   type: '' as string,
   companyId: '' as string,
@@ -182,13 +143,18 @@ const form = reactive({
   pdk_version: '',
   eda_tool_version: '',
   target_tapeout_date: '',
-  tapeout_status: '',
 })
 
 const emit = defineEmits(['project-created', 'cancel'])
 
+/** Lists swap from built-in to real values when loaded; choosing earlier would lose the choice. */
+const listsReady = ref(metadataStore.platforms.length > 0)
 onMounted(async () => {
-  if (!metadataStore.platforms.length) metadataStore.fetchMetadata()
+  try {
+    if (!listsReady.value) await metadataStore.fetchMetadata()
+  } finally {
+    listsReady.value = true
+  }
 })
 
 const toggleForm = () => {
@@ -202,7 +168,6 @@ const toggleForm = () => {
 const resetForm = () => {
   form.name = ''
   form.description = ''
-  form.platform = ''
   form.edaTool = ''
   form.type = ''
   form.companyId = ''
@@ -211,13 +176,13 @@ const resetForm = () => {
   form.pdk_version = ''
   form.eda_tool_version = ''
   form.target_tapeout_date = ''
-  form.tapeout_status = ''
   nameError.value = ''
 }
 
 const handleSubmit = async () => {
   submitting.value = true
   nameError.value = ''
+  submitError.value = ''
 
   try {
     const trimmedName = form.name.trim()
@@ -246,7 +211,7 @@ const handleSubmit = async () => {
     const projectData = {
       name: trimmedName,
       description: form.description,
-      platform: form.platform,
+      platform: form.foundry, // platform and foundry are the same list; ask once
       edaTool: form.edaTool,
       type: form.type,
       status: 'active' as const,
@@ -256,7 +221,6 @@ const handleSubmit = async () => {
       pdk_version: form.pdk_version || undefined,
       eda_tool_version: form.eda_tool_version || undefined,
       target_tapeout_date: targetIso,
-      tapeout_status: form.tapeout_status || undefined,
       created_at: '',
       updated_at: '',
     }
@@ -271,7 +235,14 @@ const handleSubmit = async () => {
     resetForm()
     showForm.value = false
   } catch (error: any) {
-    console.error('Failed to create project:', error)
+    let msg = error?.message || 'Could not create the project'
+    try {
+      const d = JSON.parse(msg).detail
+      msg = typeof d === 'string' ? d : 'Some details are not valid. Check the form and try again.'
+    } catch {
+      /* already plain text */
+    }
+    submitError.value = msg
   } finally {
     submitting.value = false
   }

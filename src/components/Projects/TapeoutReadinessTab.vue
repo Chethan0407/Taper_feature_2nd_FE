@@ -35,6 +35,7 @@
                 Unfreezing means the design is changing: DRC, LVS, STA, IR/EM and DFT sign-offs go back to pending.
               </p>
               <button
+                v-if="canFreeze"
                 type="button"
                 class="btn-primary px-4 py-2 text-sm disabled:opacity-50"
                 :disabled="freezeBusy"
@@ -94,77 +95,15 @@
         </div>
       </section>
 
-      <!-- Sign-off matrix (GET /projects/{id}/signoff-matrix) -->
-      <section v-if="show('signoffs')" data-testid="signoff-matrix" class="settings-card">
-        <div class="settings-card-body">
-          <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Sign-off matrix</h3>
-              <p class="text-sm text-slate-500 dark:text-gray-400">
-                Who owns each sign-off and who signed it off. Approving records it in the audit trail — it doesn't run the tools.
-              </p>
-            </div>
-            <button type="button" class="text-sm font-medium text-neon-blue hover:underline" @click="loadMatrix">
-              Refresh
-            </button>
-          </div>
-          <p v-if="matrixError" class="mb-3 text-sm text-amber-400">{{ matrixError }}</p>
-          <div v-if="matrixLoading" class="py-6 text-center text-sm text-slate-500">Loading matrix…</div>
-          <div v-else-if="!matrixRows.length" class="rounded-xl border border-dashed border-slate-300 py-8 text-center text-sm text-slate-500 dark:border-dark-600">
-            No matrix rows yet.
-          </div>
-          <div v-else class="overflow-x-auto">
-            <table class="min-w-full text-left text-sm">
-              <thead class="text-xs uppercase tracking-wide text-slate-400">
-                <tr>
-                  <th class="py-2 pr-3">Gate</th>
-                  <th class="py-2 pr-3">Owner</th>
-                  <th class="py-2 pr-3">Status</th>
-                  <th class="py-2 pr-3">Signed off by</th>
-                  <th class="py-2 pr-3">When</th>
-                  <th class="py-2">Action</th>
-                </tr>
-              </thead>
-              <tbody class="text-slate-700 dark:text-gray-300">
-                <tr
-                  v-for="row in matrixRows"
-                  :key="String(row.gate_id)"
-                  class="border-t border-slate-100 dark:border-dark-700"
-                >
-                  <td class="py-2 pr-3 font-medium">{{ row.gate }}</td>
-                  <td class="py-2 pr-3">{{ row.owner || '—' }}</td>
-                  <td class="py-2 pr-3">
-                    <span v-if="staleGateIds.has(String(row.gate_id))" class="status-badge status-badge--warning">re-run needed</span>
-                    <span v-else :class="statusBadgeClass(String(row.status_raw || 'pending'))">{{ row.status }}</span>
-                  </td>
-                  <td class="py-2 pr-3">{{ row.approved_by || '—' }}</td>
-                  <td class="py-2 pr-3 whitespace-nowrap">{{ fmtWhen(row.when) }}</td>
-                  <td class="py-2">
-                    <button
-                      type="button"
-                      class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300 disabled:opacity-50"
-                      v-if="!isClearedRow(row)"
-                      :disabled="matrixBusyId === row.gate_id"
-                      @click="approveMatrixGate(row)"
-                    >
-                      Approve
-                    </button>
-                    <span v-else class="text-xs text-slate-400">—</span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
       <!-- Gate cards -->
       <section v-if="show('signoffs')" data-testid="readiness-gates">
         <div class="mb-4 flex items-end justify-between gap-3">
           <div>
-            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Signoff gates</h3>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Sign-offs</h3>
             <p class="text-sm text-slate-500 dark:text-gray-400">
-              Upload a Calibre / Pegasus / ICV / PrimeTime / Tempus report — the gate is set from what the report says. You can still mark pass/fail by hand.
+              {{ matrixLocked
+                ? 'This tapeout was sent to the foundry, so its sign-offs are locked.'
+                : 'Upload the tool report, then a reviewer approves it. Every decision is recorded.' }}
             </p>
           </div>
           <button type="button" class="text-sm font-medium text-neon-blue hover:underline" @click="reloadGates">
@@ -172,10 +111,10 @@
           </button>
         </div>
 
-        <p v-if="gatesError" class="mb-3 text-sm text-amber-400">{{ gatesError }}</p>
+        <p v-if="gatesError || matrixError" class="mb-3 text-sm text-amber-600 dark:text-amber-400">{{ gatesError || matrixError }}</p>
 
         <div v-if="!displayGates.length" class="rounded-2xl border border-dashed border-slate-300 py-10 text-center text-sm text-slate-500 dark:border-dark-600">
-          No signoff gates yet. They appear when the backend provisions gate types for this project.
+          No sign-offs for this project yet.
         </div>
 
         <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -187,7 +126,10 @@
           >
             <div class="settings-card-body !gap-3">
               <div class="flex items-start justify-between gap-2">
-                <h4 class="font-semibold text-slate-900 dark:text-white">{{ gateLabel(gate) }}</h4>
+                <div>
+                  <h4 class="font-semibold text-slate-900 dark:text-white">{{ gateLabel(gate).replace('IR_EM', 'IR/EM') }}</h4>
+                  <p v-if="rowFor(gate)?.owner" class="text-xs text-slate-500">{{ rowFor(gate)!.owner }}</p>
+                </div>
                 <span v-if="gate.is_stale" class="status-badge status-badge--warning">re-run needed</span>
                 <span v-else :class="statusBadgeClass(gate.status || 'pending')">{{ gate.status || 'pending' }}</span>
               </div>
@@ -244,29 +186,29 @@
                     <span class="font-mono"> · {{ gateEvidence(gate.id)!.sha256.slice(0, 10) }}</span> ·
                   </template>
                   <span v-else-if="gate.report_name">{{ gate.report_name }} · </span>
-                  {{ gate.reviewed_by === AUTO_REVIEWER ? 'Status read from report' : gate.reviewed_by ? `Set by ${gate.reviewed_by}` : 'Not reviewed' }}
+                  {{ gate.reviewed_by === AUTO_REVIEWER ? 'Status read from report' : isCleared(gate) ? 'Report attached' : gate.reviewed_by ? `Set by ${personName(gate.reviewed_by)}` : 'Not reviewed' }}
                 </p>
               </div>
 
-              <div class="flex flex-wrap gap-2">
+              <p v-if="isCleared(gate) && gate.reviewed_by" class="text-xs text-slate-500">
+                {{ gate.reviewed_by === AUTO_REVIEWER ? 'Passed by the report' : `Signed off by ${personName(gate.reviewed_by)}` }}<template v-if="rowFor(gate)?.when"> · {{ fmtWhen(rowFor(gate)!.when) }}</template>
+              </p>
+
+              <div class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-1">
                 <button
+                  v-if="canApproveNow(gate)"
                   type="button"
-                  class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-300 disabled:opacity-50"
+                  class="btn-primary !px-3 !py-1.5 text-xs disabled:opacity-50"
                   :disabled="gateBusyId === gate.id"
-                  @click="setGateStatus(gate, 'pass')"
+                  @click="approveGate(gate)"
                 >
-                  Mark pass
+                  Approve
                 </button>
-                <button
-                  type="button"
-                  class="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-300 disabled:opacity-50"
-                  :disabled="gateBusyId === gate.id"
-                  @click="setGateStatus(gate, 'fail')"
+                <label
+                  v-if="may(gate, 'can_upload')"
+                  class="cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
-                  Mark fail
-                </button>
-                <label class="cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
-                  Upload report
+                  {{ gate.report_name ? 'Replace report' : 'Upload report' }}
                   <input
                     type="file"
                     class="hidden"
@@ -274,7 +216,26 @@
                     @change="onUpload($event, gate)"
                   />
                 </label>
+                <button
+                  v-if="may(gate, 'can_mark_fail') && gate.status !== 'fail'"
+                  type="button"
+                  class="text-xs text-slate-500 hover:text-red-600 hover:underline disabled:opacity-50 dark:hover:text-red-400"
+                  :disabled="gateBusyId === gate.id"
+                  @click="setGateStatus(gate, 'fail')"
+                >
+                  Mark fail
+                </button>
+                <button
+                  v-if="may(gate, 'can_approve') && !gate.report_name && !isCleared(gate)"
+                  type="button"
+                  class="text-xs text-slate-500 hover:text-slate-900 hover:underline disabled:opacity-50 dark:hover:text-white"
+                  :disabled="gateBusyId === gate.id"
+                  @click="approveWithoutReport(gate)"
+                >
+                  {{ confirmNoReport === gate.id ? 'Click again to confirm' : 'Approve without a report' }}
+                </button>
               </div>
+              <p v-if="gateHint(gate)" class="text-xs text-slate-500">{{ gateHint(gate) }}</p>
             </div>
           </article>
         </div>
@@ -298,6 +259,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { statusBadgeClass, severityBadgeClass } from '@/utils/status-badge'
+import { personName } from '@/utils/tapeout-live'
+import { useAuthStore } from '@/stores/auth'
 import TapeoutOpsExtras from '@/components/Projects/TapeoutOpsExtras.vue'
 import {
   fetchProjectReadiness,
@@ -344,6 +307,7 @@ const extrasParts = computed<string[]>(() => {
   return []
 })
 
+const authStore = useAuthStore()
 const loading = ref(true)
 const fatalError = ref('')
 const readiness = ref<ProjectReadiness | null>(null)
@@ -353,10 +317,28 @@ const extraGaps = computed(() => {
   const shown = new Set(blockers.value.map((b) => itemText(b).toLowerCase()))
   return gaps.value.filter((g) => !shown.has(itemText(g).toLowerCase()))
 })
-const staleGateIds = computed(() => new Set(gates.value.filter((g) => g.is_stale).map((g) => String(g.id))))
-function isClearedRow(row: SignoffMatrixRow) {
-  const st = String(row.status_raw || '').toLowerCase()
-  return (st === 'pass' || st === 'waived') && !staleGateIds.value.has(String(row.gate_id))
+
+/** Who owns the gate, when it was signed off, and what this person may do with it. */
+const matrixById = computed(() => new Map(matrixRows.value.map((r) => [String(r.gate_id), r])))
+function rowFor(gate: SignoffGate) {
+  return matrixById.value.get(String(gate.id))
+}
+const FALLBACK_PERM = { can_upload: 'upload_evidence', can_mark_fail: 'execute_checks', can_approve: 'approve_checks' } as const
+/** The server decides per project and gate; older servers don't say, so fall back to the person's role. */
+function may(gate: SignoffGate, action: keyof typeof FALLBACK_PERM) {
+  if (matrixLocked.value) return false
+  return rowFor(gate)?.[action] ?? authStore.can(FALLBACK_PERM[action])
+}
+function isCleared(gate: SignoffGate) {
+  return ['pass', 'waived'].includes(String(gate.status || '').toLowerCase()) && !gate.is_stale
+}
+function canApproveNow(gate: SignoffGate) {
+  return may(gate, 'can_approve') && !!gate.report_name && !gate.is_stale && !isCleared(gate) && !rowFor(gate)?.approve_blocked_reason
+}
+function gateHint(gate: SignoffGate) {
+  if (matrixLocked.value || isCleared(gate) || gate.is_stale || !gate.report_name) return ''
+  if (may(gate, 'can_approve')) return rowFor(gate)?.approve_blocked_reason || ''
+  return gate.status === 'fail' ? '' : 'Waiting for a reviewer to approve.'
 }
 function fmtWhen(v?: string | null) {
   if (!v) return '—'
@@ -374,9 +356,10 @@ const actionMessage = ref('')
 const actionIsError = ref(false)
 
 const matrixRows = ref<SignoffMatrixRow[]>([])
-const matrixLoading = ref(false)
+const matrixLocked = ref(false)
+const canFreeze = ref(authStore.can('manage_readiness'))
 const matrixError = ref('')
-const matrixBusyId = ref<string | number | null>(null)
+const confirmNoReport = ref<string | number | null>(null)
 
 const isFrozen = computed(() => Boolean(readiness.value?.is_design_frozen))
 
@@ -493,30 +476,42 @@ async function loadGates() {
 }
 
 async function loadMatrix() {
-  matrixLoading.value = true
   matrixError.value = ''
   try {
     const data = await fetchSignoffMatrix(props.projectId)
     matrixRows.value = Array.isArray(data.gates) ? data.gates : []
+    matrixLocked.value = data.locked === true
+    canFreeze.value = data.can_freeze ?? authStore.can('manage_readiness')
   } catch (e: any) {
     matrixError.value = e?.message || 'Failed to load sign-off matrix'
     matrixRows.value = []
-  } finally {
-    matrixLoading.value = false
   }
 }
 
-async function approveMatrixGate(row: SignoffMatrixRow) {
-  matrixBusyId.value = row.gate_id
+async function approveGate(gate: SignoffGate) {
+  gateBusyId.value = gate.id
   try {
-    await approveSignoffGate(props.projectId, row.gate_id)
-    flash(`${row.gate} approved`)
+    await approveSignoffGate(props.projectId, gate.id)
+    flash(`${gateLabel(gate)} approved`)
     await Promise.all([loadMatrix(), loadGates(), loadReadiness()])
   } catch (e: any) {
     flash(e?.message || 'Approve failed', true)
   } finally {
-    matrixBusyId.value = null
+    gateBusyId.value = null
   }
+}
+
+/** Some checks have no tool report; ask twice so it's never an accident. */
+function approveWithoutReport(gate: SignoffGate) {
+  if (confirmNoReport.value === gate.id) {
+    confirmNoReport.value = null
+    void approveGate(gate)
+    return
+  }
+  confirmNoReport.value = gate.id
+  window.setTimeout(() => {
+    if (confirmNoReport.value === gate.id) confirmNoReport.value = null
+  }, 5000)
 }
 
 async function reload() {
@@ -571,7 +566,7 @@ async function setGateStatus(gate: SignoffGate, status: string) {
       tool_name: gate.tool_name || undefined,
     })
     flash(`${gateLabel(gate)} marked ${status}`)
-    await Promise.all([loadGates(), loadReadiness()])
+    await Promise.all([loadGates(), loadMatrix(), loadReadiness()])
   } catch (e: any) {
     flash(e?.message || 'Failed to update gate', true)
   } finally {
@@ -593,10 +588,10 @@ async function onUpload(ev: Event, gate: SignoffGate) {
     flash(
       s && s.verdict !== 'unknown'
         ? `${gateLabel(gate)}: ${s.headline} → ${updated.status}`
-        : `Report saved for ${gateLabel(gate)} — couldn't read a result, set the status by hand`,
+        : `Report saved for ${gateLabel(gate)} — couldn't read a result, a reviewer has to check it`,
       Boolean(s && s.verdict === 'fail'),
     )
-    await Promise.all([loadGates(), loadReadiness()])
+    await Promise.all([loadGates(), loadMatrix(), loadReadiness()])
   } catch (e: any) {
     flash(e?.message || 'Upload failed', true)
   } finally {

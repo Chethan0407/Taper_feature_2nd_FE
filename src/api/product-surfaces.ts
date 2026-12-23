@@ -21,12 +21,19 @@ export interface SignoffMatrixRow {
   tool_name?: string | null
   report_name?: string | null
   notes?: string | null
+  can_upload?: boolean
+  can_mark_fail?: boolean
+  can_approve?: boolean
+  approve_blocked_reason?: string | null
 }
 
 export interface SignoffMatrixResponse {
   project_id: number | string
   count: number
   gates: SignoffMatrixRow[]
+  /** Sent to the foundry: nothing may change. */
+  locked?: boolean
+  can_freeze?: boolean
   default_gate_types?: string[]
 }
 

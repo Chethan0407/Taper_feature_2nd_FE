@@ -120,7 +120,7 @@ test.describe('ECP — project create field classes @ecp @bva @regression', () =
     await expect(projectsPage.createProjectButton()).toBeVisible()
   })
 
-  test('required selects present (platform/eda/type)', { tag: ['@ecp', '@regression'] }, async ({
+  test('required selects present (foundry/eda/type)', { tag: ['@ecp', '@regression'] }, async ({
     authenticated,
     projectsPage,
     page,
@@ -128,7 +128,7 @@ test.describe('ECP — project create field classes @ecp @bva @regression', () =
     void authenticated
     await projectsPage.goto()
     await projectsPage.openCreateModal()
-    await expect(page.getByText(/platform/i).first()).toBeVisible()
+    await expect(page.getByText(/foundry/i).first()).toBeVisible()
     await expect(page.getByText(/eda tool/i).first()).toBeVisible()
     await expect(page.locator('select').first()).toBeVisible()
   })

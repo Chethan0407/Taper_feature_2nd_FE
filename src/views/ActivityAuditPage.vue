@@ -9,7 +9,7 @@
             <h1 class="page-title">Activity</h1>
             <p class="page-subtitle">Who changed what, and why. Nothing here can be edited or deleted.</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div v-if="allowed" class="flex items-center gap-2">
             <span
               v-if="integrity"
               data-testid="audit-integrity"
@@ -24,6 +24,11 @@
           </div>
         </div>
 
+        <div v-if="!allowed" data-testid="activity-no-access" class="rounded-xl border border-dashed border-zinc-300 px-6 py-12 text-center dark:border-zinc-800">
+          <p class="text-sm font-medium text-zinc-900 dark:text-white">You don't have access to the activity log</p>
+          <p class="mt-1 text-sm text-zinc-500">Managers, reviewers and admins can see it. Ask your Organization Admin if you need it.</p>
+        </div>
+        <template v-else>
         <!-- Quick filters: calm chips with a colour dot and count -->
         <div class="mb-2 flex flex-wrap items-center gap-2" data-testid="activity-summary">
           <button
@@ -90,11 +95,11 @@
               <div class="h-3 flex-1 rounded bg-zinc-200 dark:bg-zinc-800" />
             </div>
           </div>
-          <div v-else-if="!visible.length" class="rounded-xl border border-dashed border-zinc-300 py-12 text-center text-sm text-zinc-500 dark:border-zinc-800">
+          <div v-else-if="!visible.length && !error" class="rounded-xl border border-dashed border-zinc-300 py-12 text-center text-sm text-zinc-500 dark:border-zinc-800">
             {{ rows.length ? 'Nothing of this kind yet.' : 'No activity matches these filters.' }}
             <button v-if="rows.length && !showNoise && hiddenNoise" type="button" class="ml-1 text-zinc-900 underline dark:text-white" @click="showNoise = true">Show {{ hiddenNoise }} sign-ins &amp; website events</button>
           </div>
-          <div v-else class="space-y-5">
+          <div v-else-if="visible.length" class="space-y-5">
             <div v-for="group in grouped" :key="group.day" class="surface-card overflow-hidden rounded-xl">
               <div class="flex items-center justify-between border-b border-zinc-100 px-4 py-2.5 dark:border-zinc-800/80">
                 <p class="text-sm font-semibold text-zinc-900 dark:text-white">{{ group.day }}</p>
@@ -142,12 +147,14 @@
             </div>
           </div>
         </section>
+        </template>
       </main>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { useAuthStore } from '@/stores/auth'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { personName } from '@/utils/tapeout-live'
 import { Activity, FileText, FileWarning, Globe, LogIn, ShieldCheck, Users } from 'lucide-vue-next'
@@ -159,6 +166,8 @@ import { authenticatedFetch } from '@/utils/auth-requests'
 
 type Row = ActivityLogRow & { before?: Record<string, unknown> | null; after?: Record<string, unknown> | null; reason?: string | null }
 const integrity = ref<{ ok: boolean; checked: number; broken_at?: number } | null>(null)
+const authStore = useAuthStore()
+const allowed = computed(() => authStore.canViewAudit)
 const verifying = ref(false)
 
 async function verify() {
@@ -347,6 +356,7 @@ function toIsoLocal(v: string) {
 }
 
 async function load() {
+  if (!allowed.value) return
   loading.value = true
   error.value = ''
   try {
