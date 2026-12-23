@@ -11,7 +11,8 @@ export interface Vendor {
   nda_url?: string
   linked_specs?: string[]
   linked_checklists?: string[]
-  // Add more fields as needed
+  nda_status?: string | null
+  nda_expires_at?: string | null
 }
 
 export interface VendorActivity {

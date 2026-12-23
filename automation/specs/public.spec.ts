@@ -36,7 +36,7 @@ test.describe('Public / marketing — buttons & links @smoke', () => {
     await mockApi(page)
     await landingPage.goto()
     await expect(page.getByRole('button', { name: /request an enterprise pilot/i }).first()).toBeVisible()
-    await expect(page.getByRole('button', { name: /join the private beta/i }).first()).toBeVisible()
+    await expect(page.getByTestId('landing-watch-demo')).toBeVisible()
     await expect(page.getByRole('button', { name: /get started free/i })).toHaveCount(0)
     await expect(page.getByTestId('security-pillars')).toBeVisible()
     await expect(page.getByTestId('landing-security')).toBeVisible()

@@ -155,31 +155,7 @@ const countdownClass = computed(() => {
   return 'text-slate-500 dark:text-gray-400'
 })
 
-const getStatusClass = (status: string) => {
-  switch (status) {
-    case 'active':
-      return 'bg-green-500/20 text-green-400 border border-green-500/30'
-    case 'planning':
-      return 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
-    case 'completed':
-      return 'bg-gray-500/20 text-gray-400 border border-gray-500/30'
-    case 'archived':
-      return 'bg-red-500/20 text-red-400 border border-red-500/30'
-    default:
-      return 'bg-gray-500/20 text-gray-400 border border-gray-500/30'
-  }
-}
 
-const getTypeClass = (type: string) => {
-  switch (type) {
-    case 'LintOnly':
-      return 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30'
-    case 'TapeOut':
-      return 'bg-purple-500/20 text-purple-400 border border-purple-500/30'
-    default:
-      return 'bg-gray-500/20 text-gray-400 border border-gray-500/30'
-  }
-}
 
 const formatDate = (dateString: string | undefined) => {
   if (!dateString) return '—';

@@ -152,7 +152,7 @@ const form = reactive({
   platform: '',
   edaTool: '',
   type: '',
-  companyId: null as number | string | null,
+  companyId: '' as number | string,
   foundry: '',
   process_node: '',
   pdk_version: '',
@@ -177,7 +177,7 @@ function syncFromProject(p: Project) {
   form.platform = p.platform || ''
   form.edaTool = p.eda_tool || p.edaTool || ''
   form.type = p.type || ''
-  form.companyId = p.company_id ?? p.companyId ?? null
+  form.companyId = p.company_id ?? p.companyId ?? ''
   form.foundry = p.foundry || ''
   form.process_node = p.process_node || ''
   form.pdk_version = p.pdk_version || ''
@@ -213,7 +213,7 @@ const handleSubmit = async () => {
       platform: form.platform,
       edaTool: form.edaTool,
       type: form.type,
-      company_id: form.companyId != null ? Number(form.companyId) : undefined,
+      company_id: form.companyId !== '' ? Number(form.companyId) : undefined,
       foundry: form.foundry || undefined,
       process_node: form.process_node || undefined,
       pdk_version: form.pdk_version || undefined,

@@ -67,7 +67,6 @@ export async function authenticatedFetch(
   // First, try authStore.token (most up-to-date)
   if (authStore && authStore.token && authStore.token !== 'undefined' && authStore.token !== 'null' && authStore.token.trim() !== '') {
     token = authStore.token
-    console.log('🔑 authenticatedFetch - Token retrieved from authStore:', token.substring(0, 20) + '...')
   }
   
   // Fallback to localStorage if authStore didn't have it
@@ -78,7 +77,6 @@ export async function authenticatedFetch(
         const storedToken = localStorage.getItem(key)
         if (storedToken && storedToken !== 'undefined' && storedToken !== 'null' && storedToken.trim() !== '') {
           token = storedToken
-          console.log('🔑 authenticatedFetch - Token retrieved from localStorage:', key, token.substring(0, 20) + '...')
           // Also update authStore for future use
           if (authStore) {
             authStore.token = storedToken
@@ -96,19 +94,9 @@ export async function authenticatedFetch(
     const storeToken = authStore.token
     if (storeToken && storeToken !== 'undefined' && storeToken !== 'null' && storeToken.trim() !== '') {
       token = storeToken
-      console.log('🔑 authenticatedFetch - Token retrieved from authStore (retry):', token.substring(0, 20) + '...')
     }
   }
-  
-  // Debug: Log what we found
-  console.log('🔍 authenticatedFetch - Token search result:', {
-    foundToken: !!token,
-    tokenLength: token?.length || 0,
-    tokenPreview: token ? `${token.substring(0, 20)}...` : 'null',
-    localStorageKeys: tokenKeys.map(k => ({ key: k, exists: !!localStorage.getItem(k) })),
-    authStoreToken: !!authStore.token
-  })
-  
+
   // Early check: if no token, don't make the request
   if (!token || token === 'undefined' || token === 'null' || token.trim() === '') {
     console.error('❌ authenticatedFetch - No valid token found, aborting request:', cleanUrl)
@@ -128,28 +116,11 @@ export async function authenticatedFetch(
     ;(errorResponse as any).isAuthError = true
     return errorResponse
   }
-  
-  console.log('🔑 authenticatedFetch - Token check:', {
-    hasToken: !!token,
-    tokenValue: token ? `${token.substring(0, 20)}...` : 'null',
-    tokenLength: token?.length || 0,
-    hasBearerPrefix: token?.startsWith('Bearer ') || false,
-    url: cleanUrl
-  })
-  
+
     // Ensure token has "Bearer " prefix (remove if already present to avoid duplication)
   const cleanToken = token.startsWith('Bearer ') ? token.substring(7) : token.trim()
     const authToken = `Bearer ${cleanToken}`
-    
-  console.log('🔐 authenticatedFetch - Preparing Authorization header:', {
-    originalToken: token.substring(0, 20) + '...',
-    cleanToken: cleanToken.substring(0, 20) + '...',
-    authToken: authToken.substring(0, 30) + '...',
-    url: cleanUrl,
-    tokenLength: token.length,
-    cleanTokenLength: cleanToken.length
-  })
-  
+
   // Prepare headers - SET Authorization FIRST, then merge other headers
   // CRITICAL: Use plain object (not Object.create(null)) for maximum fetch compatibility
   const headers: Record<string, string> = {
@@ -160,19 +131,11 @@ export async function authenticatedFetch(
   if (!headers['Authorization'] || !headers['Authorization'].startsWith('Bearer ')) {
     console.error('❌ CRITICAL: Authorization header not set correctly!', {
       hasHeader: !!headers['Authorization'],
-      headerValue: headers['Authorization'] || 'MISSING',
-      tokenExists: !!token,
-      headersObject: headers
+            tokenExists: !!token,
     })
     throw new Error('Failed to set Authorization header')
   }
-  
-  console.log('✅ Authorization header prepared:', {
-    headerKey: 'Authorization',
-    headerValue: headers['Authorization'].substring(0, 30) + '...',
-    headerLength: headers['Authorization'].length
-  })
-  
+
   // Merge any existing headers from options (but Authorization takes precedence - already set above)
   const existingHeaders = (options.headers as Record<string, string>) || {}
   for (const key in existingHeaders) {
@@ -188,10 +151,7 @@ export async function authenticatedFetch(
     } else {
       console.warn('⚠️ authenticatedFetch - Token validation warning:', validation.reason, '- Still sending token to backend')
     }
-    
-    // Log the actual header being sent (first 30 chars only for security)
-    console.log('📤 Authorization header:', `Bearer ${cleanToken.substring(0, 30)}...`)
-  
+
   // Don't set Content-Type for FormData (browser will set it automatically)
   // Also, DELETE requests typically don't need Content-Type unless they have a body
   if (!(options.body instanceof FormData) && !headers['Content-Type']) {
@@ -205,8 +165,7 @@ export async function authenticatedFetch(
   if (!headers['Authorization'] || !headers['Authorization'].startsWith('Bearer ')) {
     console.error('❌ CRITICAL ERROR: Authorization header is missing or invalid!', {
       hasHeader: !!headers['Authorization'],
-      headerValue: headers['Authorization'] || 'MISSING',
-      tokenExists: !!token
+            tokenExists: !!token
     })
     const errorResponse = new Response(
       JSON.stringify({ detail: 'Authorization header is missing. Please log in again.' }),
@@ -335,8 +294,7 @@ export async function authenticatedFetch(
     const authHeader = finalHeadersForFetch['Authorization']
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       console.error('❌ CRITICAL: Authorization header format is incorrect!', {
-        headerValue: authHeader || 'MISSING',
-        expectedFormat: 'Bearer <token>'
+                expectedFormat: 'Bearer <token>'
       })
       throw new Error('Authorization header must be in format: Bearer <token>')
     }
@@ -544,8 +502,7 @@ export async function fetchProjectDashboard(projectId: string): Promise<{
   specLints: any[]
   qualityScore: any
 }> {
-  const headers = getAuthHeaders()
-  
+
   // NOTE: /spec-lints/with-status endpoint was removed
   // Spec lints are now loaded from /linked-content endpoint (handled separately)
   const [specsRes, checklistsRes, qualityScoreRes] = await Promise.all([

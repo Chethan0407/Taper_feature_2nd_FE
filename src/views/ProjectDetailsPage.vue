@@ -1040,7 +1040,7 @@ import Sidebar from '@/components/Layout/Sidebar.vue'
 import Header from '@/components/Layout/Header.vue'
 import { onMounted, onBeforeUnmount, onActivated, ref, computed, nextTick, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useProjectsStore, type Project as BaseProject } from '@/stores/projects'
+import { type Project as BaseProject } from '@/stores/projects'
 import ProjectEditModal from '@/components/Projects/ProjectEditModal.vue'
 import { gateTone, liveCounts } from '@/utils/tapeout-live'
 import { fetchProjectReadiness, type SignoffGate } from '@/utils/readiness-api'
@@ -1050,11 +1050,11 @@ import TapeoutReadinessTab from '@/components/Projects/TapeoutReadinessTab.vue'
 import { useMetadataStore } from '@/stores/metadata'
 import { useAuthStore } from '@/stores/auth'
 import LinkModal from '@/components/LinkModal.vue'
-import { RecycleScroller } from 'vue-virtual-scroller'
+
 import { fetchProjectDashboard, authenticatedFetch } from '@/utils/auth-requests'
 import { apiClient, parseApiError } from '@/utils/api-client'
 import { getLinkedContent, type LinkedSpecification } from '@/utils/spec-linking-api'
-import { validateToken, isTokenExpired } from '@/utils/token-utils'
+
 import { statusBadgeClass, severityBadgeClass } from '@/utils/status-badge'
 
 const route = useRoute()
@@ -1096,7 +1096,7 @@ const activeProjectTab = computed<ProjectTab>(() => {
   if (t === 'overview') return 'specs'
   return (PROJECT_TAB_KEYS as string[]).includes(t) ? (t as ProjectTab) : 'readiness'
 })
-const projectsStore = useProjectsStore()
+
 const metadataStore = useMetadataStore()
 const authStore = useAuthStore()
 
@@ -1258,45 +1258,10 @@ const handleConfirm = async () => {
   closeConfirmModal()
 }
 
-const selectedFilters = ref({
-  platform: '',
-  edaTool: '',
-  type: '',
-  status: ''
-})
 
-function handleFilter(key: keyof typeof selectedFilters.value, value: string) {
-  selectedFilters.value[key] = selectedFilters.value[key] === value ? '' : value
-}
 
-const filteredSpecs = computed(() => {
-  // If project.value.specs does not exist, return an empty array
-  const specs = (project.value && Array.isArray((project.value as any).specs)) ? (project.value as any).specs : [];
-  return specs.filter((spec: any) => {
-    return (
-      (!selectedFilters.value.platform || spec.platform === selectedFilters.value.platform) &&
-      (!selectedFilters.value.edaTool || spec.edaTool === selectedFilters.value.edaTool) &&
-      (!selectedFilters.value.type || spec.type === selectedFilters.value.type) &&
-      (!selectedFilters.value.status || spec.status === selectedFilters.value.status)
-    )
-  })
-})
 
-const pendingReviewsCount = computed(() => {
-  return filteredSpecs.value.filter((spec: any) => spec.status === 'Pending Review').length;
-});
 
-const vendorPartnersCount = computed(() => {
-  // If specs have a vendor field, count unique vendors
-  const vendors = filteredSpecs.value.map((spec: any) => spec.vendor).filter(Boolean);
-  return Array.from(new Set(vendors)).length;
-});
-
-const qualityScore = computed(() => {
-  if (!filteredSpecs.value.length) return 0;
-  const passed = filteredSpecs.value.filter((spec: any) => spec.status === 'Passed').length;
-  return Math.round((passed / filteredSpecs.value.length) * 100);
-});
 
 // Load project details and linked content
 const loadProject = async () => {
@@ -1383,7 +1348,6 @@ const loadProject = async () => {
           isAuthenticated: authStore.isAuthenticated,
           hasToken: !!authStore.token,
           tokenLength: authStore.token?.length || 0,
-          tokenPreview: authStore.token ? `${authStore.token.substring(0, 20)}...` : 'none',
           url: `/api/v1/projects/${projectId}`
         })
         
@@ -1597,7 +1561,7 @@ const loadSpecLints = async (linkedContent: { specLints?: any[] }): Promise<any[
  * 3. Ensures loader shows for minimum 300ms to prevent flicker
  */
 const loadLinkedContent = async () => {
-  const projectId = project.value?.id || route.params.id
+  const projectId = project.value?.id || (route.params.id as string)
   if (!projectId) {
     console.warn('⚠️ No project ID available')
     linkedContentLoading.value = false
@@ -1865,13 +1829,6 @@ const loadLinkedContent = async () => {
   }
 }
 
-// Refresh quality score manually
-const refreshQualityScore = async () => {
-  const projectId = project.value?.id || route.params.id as string
-  if (projectId) {
-    await loadQualityScore(projectId)
-  }
-}
 
 // Load quality score separately (for refresh after linking/unlinking)
 const loadQualityScore = async (projectId: string) => {
@@ -1987,20 +1944,6 @@ const loadDashboardData = async (projectId: string) => {
   }
 }
 
-const getStatusClass = (status: string) => {
-  switch (status) {
-    case 'active':
-      return 'bg-green-500/20 text-green-400 border border-green-500/30'
-    case 'planning':
-      return 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
-    case 'completed':
-      return 'bg-gray-500/20 text-gray-400 border border-gray-500/30'
-    case 'archived':
-      return 'bg-red-500/20 text-red-400 border border-red-500/30'
-    default:
-      return 'bg-gray-500/20 text-gray-400 border border-gray-500/30'
-  }
-}
 
 // Helper function to get status color for dashboard items
 const getStatusColor = (status: string) => {
@@ -2085,9 +2028,6 @@ const formatDateShort = (dateString: string) => {
   }
 }
 
-const editProject = () => {
-  showEditModal.value = true
-}
 
 const handleProjectUpdated = async () => {
   showEditModal.value = false
@@ -2096,7 +2036,7 @@ const handleProjectUpdated = async () => {
 
 // Navigate to specs page with project context
 const navigateToSpecsWithContext = () => {
-  const projectId = project.value?.id || route.params.id
+  const projectId = project.value?.id || (route.params.id as string)
   if (projectId) {
     const projectName = project.value?.name || 'Unknown Project'
     router.push({
@@ -2111,70 +2051,13 @@ const navigateToSpecsWithContext = () => {
   }
 }
 
-// Navigate to checklists page with project context
-const navigateToChecklistsWithContext = () => {
-  const projectId = project.value?.id || route.params.id
-  if (projectId) {
-    const projectName = project.value?.name || 'Unknown Project'
-    router.push({
-      path: '/checklists',
-      query: {
-        projectId: String(projectId),
-        projectName: projectName
-      }
-    })
-  } else {
-    router.push('/checklists')
-  }
-}
 
-// Navigate to spec lint page with project context
-const navigateToSpecLintWithContext = () => {
-  const projectId = project.value?.id || route.params.id
-  if (projectId) {
-    const projectName = project.value?.name || 'Unknown Project'
-    router.push({
-      path: '/speclint',
-      query: {
-        project: String(projectId),
-        projectId: String(projectId),
-        projectName: projectName
-      }
-    })
-  } else {
-    router.push('/speclint')
-  }
-}
 
 const closeEditModal = () => {
   showEditModal.value = false
 }
 
-const deleteProject = async () => {
-  if (!project.value) return
-  
-  showConfirm({
-    title: 'Delete Project',
-    message: `Are you sure you want to delete "${project.value?.name || 'this project'}"? This action cannot be undone and will remove all associated data.`,
-    confirmText: 'Delete',
-    cancelText: 'Cancel',
-    onConfirm: async () => {
-      try {
-        await projectsStore.deleteProject(project.value!.id)
-        showToast('Project deleted successfully!', false)
-        router.push('/projects')
-      } catch (error: any) {
-        console.error('Failed to delete project:', error)
-        showToast(error.message || 'Failed to delete project', true)
-      }
-    }
-  })
-}
 
-function onMetaChipClick(type: string, value: string) {
-  console.log('Clicked', type, value)
-  // You can implement filtering or other actions here
-}
 
 const specLikes = ref<Record<string, { likedByUser: boolean; likeCount: number }>>({})
 const checklistLikes = ref<Record<string, { likedByUser: boolean; likeCount: number }>>({})
@@ -2191,7 +2074,7 @@ watch(() => route.params.id, async (newId, oldId) => {
 onMounted(async () => {
   await loadProject()
   // Always ensure linked content is loaded after project loads
-  const projectId = project.value?.id || route.params.id
+  const projectId = project.value?.id || (route.params.id as string)
   if (projectId) {
     console.log('🔄 Ensuring linked content is loaded on mount...')
     // Wait a bit to ensure project is fully loaded
@@ -2223,12 +2106,12 @@ onMounted(async () => {
   checklistLikes.value = { '10': { likedByUser: true, likeCount: 1 }, '11': { likedByUser: false, likeCount: 2 } }
   
   // Listen for project content updates
-  window.addEventListener('project-content-updated', handleProjectContentUpdate as EventListener)
+  window.addEventListener('project-content-updated', handleProjectContentUpdate)
 })
 
 onActivated(async () => {
   // Refresh when component becomes active (user navigated back)
-  const currentProjectId = project.value?.id || route.params.id
+  const currentProjectId = project.value?.id || String(route.params.id)
   if (currentProjectId) {
     // Always refresh when returning to the page to catch newly linked items
     // This ensures lint results appear immediately after linking from SpecLint
@@ -2248,12 +2131,12 @@ onBeforeUnmount(() => {
     clearInterval(autoRefreshTimer.value)
     autoRefreshTimer.value = null
   }
-  window.removeEventListener('project-content-updated', handleProjectContentUpdate as EventListener)
+  window.removeEventListener('project-content-updated', handleProjectContentUpdate)
 })
 
 // Handle project content update events
-const handleProjectContentUpdate = async (event: CustomEvent) => {
-  const eventProjectId = event.detail?.projectId
+const handleProjectContentUpdate = async (event: Event) => {
+  const eventProjectId = (event as CustomEvent).detail?.projectId
   const currentProjectId = project.value?.id || route.params.id as string
   
   console.log('🔄 Received project-content-updated event:', {
@@ -2368,11 +2251,7 @@ async function onUnlinkChecklist(checklist: any) {
   
   console.log('✅ Project ID:', projectId)
   const checklistId = typeof checklist === 'object' && checklist !== null ? checklist.id : checklist
-  // IMPORTANT: approval must use the ACTIVE checklist ID, not the template/linked ID
-  const activeChecklistId =
-    typeof checklist === 'object' && checklist !== null
-      ? (checklist.active_checklist_id ?? checklist.id)
-      : checklist
+
   const checklistName = typeof checklist === 'object' && checklist !== null ? (checklist.name || 'checklist') : 'checklist'
   
   console.log('🔗 Showing confirmation modal for checklist:', checklistId, checklistName)
@@ -3029,48 +2908,7 @@ async function onRejectChecklist(checklist: any) {
   }
 }
 
-// Like/unlike handlers will be implemented in Phase 2
-async function onLikeSpec(spec: any) {
-  if (!project.value) return
-  const projectId = project.value.id
-  const specId = typeof spec === 'object' && spec !== null ? spec.id : spec
-  try {
-    if (spec.liked_by_me) {
-      await fetch(`/api/v1/projects/specifications/${specId}/like`, {
-        method: 'DELETE',
-        headers: authStore.token ? { 'Authorization': `Bearer ${authStore.token}` } : undefined
-      })
-    } else {
-      await fetch(`/api/v1/projects/specifications/${specId}/like`, {
-        method: 'POST',
-        headers: authStore.token ? { 'Authorization': `Bearer ${authStore.token}` } : undefined
-      })
-    }
-    await loadLinkedContent() // Refresh linked content to update like counts
-  } catch (e: any) {
-    alert('Failed to update like: ' + (e.message || e))
-  }
-}
-async function onLikeChecklist(checklist: any) {
-  if (!project.value) return
-  const checklistId = typeof checklist === 'object' && checklist !== null ? checklist.id : checklist
-  try {
-    if (checklist.liked_by_me) {
-      await fetch(`/api/v1/projects/checklists/${checklistId}/like`, {
-        method: 'DELETE',
-        headers: authStore.token ? { 'Authorization': `Bearer ${authStore.token}` } : undefined
-      })
-    } else {
-      await fetch(`/api/v1/projects/checklists/${checklistId}/like`, {
-        method: 'POST',
-        headers: authStore.token ? { 'Authorization': `Bearer ${authStore.token}` } : undefined
-      })
-    }
-    await loadLinkedContent() // Refresh linked content to update like counts
-  } catch (e: any) {
-    alert('Failed to update like: ' + (e.message || e))
-  }
-}
+
 // Unlink lint result from project
 const onUnlinkLintResult = async (lint: any) => {
   const projectId = project.value?.id || route.params.id as string
@@ -3120,26 +2958,7 @@ const onUnlinkLintResult = async (lint: any) => {
     }
   })
 }
-async function onLikeSpecLint(lint: any) {
-  if (!project.value) return
-  const lintId = typeof lint === 'object' && lint !== null ? lint.id : lint
-  try {
-    if (lint.liked_by_me) {
-      await fetch(`/api/v1/projects/specifications/${lintId}/like`, {
-        method: 'DELETE',
-        headers: authStore.token ? { 'Authorization': `Bearer ${authStore.token}` } : undefined
-      })
-    } else {
-      await fetch(`/api/v1/projects/specifications/${lintId}/like`, {
-        method: 'POST',
-        headers: authStore.token ? { 'Authorization': `Bearer ${authStore.token}` } : undefined
-      })
-    }
-    await loadLinkedContent()
-  } catch (e: any) {
-    alert('Failed to update like: ' + (e.message || e))
-  }
-}
+
 
 const showLinkModal = ref(false)
 const linkModalType = ref<'spec' | 'checklist'>('spec')
@@ -3387,11 +3206,7 @@ const linkSelectedLintResult = async () => {
 const showSpecLintModal = ref(false)
 const selectedSpecForLint = ref<string | number | null>(null)
 const specLintSearch = ref('')
-function openSpecLintModal() {
-  showSpecLintModal.value = true
-  selectedSpecForLint.value = null
-  specLintSearch.value = ''
-}
+
 function closeSpecLintModal() {
   showSpecLintModal.value = false
   selectedSpecForLint.value = null
@@ -3519,10 +3334,6 @@ const closeLintDetailModal = () => {
   lintComments.value = []
 }
 
-// Navigate to spec detail page
-const navigateToSpec = (specId: string | number) => {
-  router.push(`/specs/${specId}`)
-}
 
 // Re-run lint on a spec (from lint detail modal)
 const reRunLint = async (specId: string | number | null | undefined) => {
@@ -3629,8 +3440,8 @@ const submitComment = async () => {
 
 const specSearch = ref('')
 const checklistSearch = ref('')
-const selectedSpecToLink = ref<string | number | null>(null)
-const selectedChecklistToLink = ref<string | number | null>(null)
+
+
 const allSpecs = ref<LinkedSpec[]>([])
 const allChecklists = ref<LinkedChecklist[]>([])
 
@@ -3799,7 +3610,7 @@ async function linkSelectedChecklist(item: LinkedChecklist) {
 
 const specSearchTerm = ref('')
 const checklistSearchTerm = ref('')
-const specLintSearchTerm = ref('')
+
 
 // Filter specs list for Project Specifications section
 const filteredSpecsList = computed(() => {
@@ -3821,20 +3632,6 @@ const filteredSpecsList = computed(() => {
   })
 })
 
-const filteredLinkedSpecs = computed(() => {
-  // Combine specs and spec lints from linked content
-  const allItems = [
-    ...linkedSpecifications.value.map((spec: any) => ({ ...spec, itemType: 'spec' })),
-    ...linkedSpecLints.value.map((lint: any) => ({ ...lint, itemType: 'spec_lint' }))
-  ]
-  
-  return allItems.filter((item: any) => {
-    const name = typeof item === 'object' && item !== null 
-      ? (item.name || item.file_name || `Spec ${item.id}`) 
-      : `Spec ${item}`
-    return name.toLowerCase().includes(specSearchTerm.value.toLowerCase())
-  })
-})
 const filteredLinkedChecklists = computed(() => {
   // Use linked checklists from linked-content API
   return linkedChecklists.value.filter(checklist => {
@@ -3842,58 +3639,12 @@ const filteredLinkedChecklists = computed(() => {
     return name.toLowerCase().includes(checklistSearchTerm.value.toLowerCase())
   })
 })
-const filteredLinkedSpecLints = computed(() => {
-  // Use spec lints from linked-content API
-  return linkedSpecLints.value.filter(lint => {
-    const name = typeof lint === 'object' && lint !== null 
-      ? (lint.name || lint.file_name || `Spec Lint ${lint.id}`) 
-      : `Spec Lint ${lint}`
-    return name.toLowerCase().includes(specLintSearchTerm.value.toLowerCase())
-  })
-})
 
-const selectedSpecIds = ref<(string | number)[]>([])
-const selectedChecklistIds = ref<(string | number)[]>([])
-const selectedSpecLintIds = ref<(string | number)[]>([])
-function toggleSpecSelection(id: string | number) {
-  const idx = selectedSpecIds.value.indexOf(id)
-  if (idx === -1) selectedSpecIds.value.push(id)
-  else selectedSpecIds.value.splice(idx, 1)
-}
-function toggleChecklistSelection(id: string | number) {
-  const idx = selectedChecklistIds.value.indexOf(id)
-  if (idx === -1) selectedChecklistIds.value.push(id)
-  else selectedChecklistIds.value.splice(idx, 1)
-}
-function toggleSpecLintSelection(id: string | number) {
-  const idx = selectedSpecLintIds.value.indexOf(id)
-  if (idx === -1) selectedSpecLintIds.value.push(id)
-  else selectedSpecLintIds.value.splice(idx, 1)
-}
-async function batchUnlinkSpecs() {
-  if (!project.value || !selectedSpecIds.value.length) return
-  const projectId = project.value.id
-  for (const id of selectedSpecIds.value) {
-    await onUnlinkSpec(id)
-  }
-  selectedSpecIds.value = []
-}
-async function batchUnlinkChecklists() {
-  if (!project.value || !selectedChecklistIds.value.length) return
-  const projectId = project.value.id
-  for (const id of selectedChecklistIds.value) {
-    await onUnlinkChecklist(id)
-  }
-  selectedChecklistIds.value = []
-}
-async function batchUnlinkSpecLints() {
-  if (!project.value || !selectedSpecLintIds.value.length) return
-  const projectId = project.value.id
-  for (const id of selectedSpecLintIds.value) {
-    await onUnlinkSpecLint(id)
-  }
-  selectedSpecLintIds.value = []
-}
+
+
+
+
+
 
 // Tab state removed - only one view now
 </script>

@@ -334,7 +334,7 @@
 <script setup lang="ts">
 import Sidebar from '@/components/Layout/Sidebar.vue'
 import Header from '@/components/Layout/Header.vue'
-import { onMounted, onUnmounted, ref, computed, nextTick } from 'vue'
+import { onMounted, onUnmounted, ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useChecklistsStore } from '@/stores/checklists'
@@ -380,7 +380,7 @@ interface Checklist {
 }
 
 const checklistsStore = useChecklistsStore()
-const authStore = useAuthStore()
+
 
 const activeChecklists = ref<Checklist[]>([])
 const activeChecklistsLoading = ref(false)
@@ -417,10 +417,6 @@ const isChecklistRejected = (checklist: Checklist) => {
   return status === 'rejected'
 }
 
-const isChecklistPending = (checklist: Checklist) => {
-  const status = checklist.status?.toLowerCase()
-  return status === 'pending' || !status
-}
 
 /** BE create may return status "active"; list often uses "pending" — both are approvable */
 const canApproveChecklist = (checklist: Checklist) => {
@@ -932,11 +928,6 @@ const getCompletionText = (checklist: Checklist): string => {
   return 'No items yet'
 }
 
-// Legacy function for backward compatibility (if used elsewhere)
-const getProgressClass = (progress: number, total: number) => {
-  const percentage = total > 0 ? (progress / total) * 100 : 0
-  return getProgressClassFromPercent(percentage)
-}
 
 const confirmDeleteChecklist = (checklist: Checklist) => {
   checklistToDelete.value = checklist

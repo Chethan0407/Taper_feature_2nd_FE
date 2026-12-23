@@ -109,16 +109,29 @@ test.describe('Checklists — use + approve flows @authenticated @critical', () 
     page,
   }) => {
     void authenticated
-    await seedFeatureData(page)
+    await seedFeatureData(page, { checklistCompletion: 100 })
     await checklistsPage.goto()
     await checklistsPage.expectLoaded()
-    await expect(checklistsPage.approveButton()).toBeVisible({ timeout: 15_000 })
+    await expect(checklistsPage.approveButton()).toBeEnabled({ timeout: 15_000 })
 
     await checklistsPage.approveFirstPending()
     await expect(page.getByText(/Loading active checklists/i)).toHaveCount(0)
     await expect(checklistsPage.approvedBadge()).toBeVisible({ timeout: 15_000 })
     await expect(page.getByText(/Checklist approved|Approved/i).first()).toBeVisible()
     await checklistsPage.expectNoFullListLoadingFlash()
+  })
+
+  test('Approve stays disabled while items are open', async ({
+    authenticated,
+    checklistsPage,
+    page,
+  }) => {
+    void authenticated
+    await seedFeatureData(page)
+    await checklistsPage.goto()
+    await checklistsPage.expectLoaded()
+    await expect(checklistsPage.approveButton()).toBeDisabled({ timeout: 15_000 })
+    await expect(page.getByText(/finish all items to approve/i).first()).toBeVisible()
   })
 
   test('stats tiles render after load', async ({ authenticated, checklistsPage, page }) => {

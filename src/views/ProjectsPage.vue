@@ -177,7 +177,7 @@ const handleOpenCreate = () => {
 const handleCloseCreate = () => {
   showCreateForm.value = false
 }
-const handleProjectCreated = async (project: Project) => {
+const handleProjectCreated = async (_project: Project) => {
   showCreateForm.value = false
   successMessage.value = 'Project created successfully!'
   showSuccessToast.value = true;
@@ -209,7 +209,6 @@ const handleProjectClick = (project: Project) => {
   
   // Use router.push with explicit path
   router.push({ 
-    path: `/projects/${projectId}`,
     name: 'ProjectDetails',
     params: { id: projectId }
   }).then(() => {

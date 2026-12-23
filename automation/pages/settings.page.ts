@@ -4,6 +4,15 @@ import { AppShellPage } from './app-shell.page'
 export class SettingsPage extends AppShellPage {
   readonly path = '/settings'
 
+  async gotoData() {
+    await this.page.goto('/settings?section=data')
+    await this.expectVisible(this.title())
+  }
+
+  brandColorInputs(): Locator {
+    return this.page.locator('input[type="color"]')
+  }
+
   title(): Locator {
     return this.heading(/settings/i)
   }
@@ -82,11 +91,10 @@ export class SettingsPage extends AppShellPage {
     await expect(this.page.getByText(/main brand color for buttons/i)).toHaveCount(0)
     await expect(this.page.getByText(/gradient element/i)).toHaveCount(0)
     await expect(this.page.getByText(/primary button/i)).toHaveCount(0)
-    await expect(this.page.locator('input[type="color"]')).toHaveCount(0)
   }
 
   async setTheme(_theme: 'light' | 'dark' | 'system') {
-    // App is dark-only; no-op for backward-compatible callers
+    // Theme lives in the header switch; no-op for backward-compatible callers
   }
 
   async expectThemeClass(_theme: 'light' | 'dark' = 'dark') {
@@ -94,6 +102,7 @@ export class SettingsPage extends AppShellPage {
   }
 }
 
+/** /profile redirects to Settings → Account. */
 export class ProfilePage extends AppShellPage {
   readonly path = '/profile'
 
@@ -102,20 +111,11 @@ export class ProfilePage extends AppShellPage {
   }
 
   saveButton(): Locator {
-    return this.button(/save changes/i)
-  }
-
-  nameInput(): Locator {
-    return this.page.getByLabel(/name/i).or(this.page.getByPlaceholder(/your name|name/i)).first()
+    return this.button(/save preferences/i)
   }
 
   async expectLoaded() {
     await this.expectVisible(this.title())
-  }
-
-  async clearNameAndSave() {
-    await this.nameInput().fill('')
-    await this.saveButton().click()
   }
 }
 

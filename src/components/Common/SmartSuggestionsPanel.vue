@@ -165,7 +165,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, watch, ref } from 'vue'
+import { onMounted, watch, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { authenticatedFetch } from '@/utils/auth-requests'
 import { fetchDashboardJson, fetchUnreadNotifications } from '@/utils/shell-data'

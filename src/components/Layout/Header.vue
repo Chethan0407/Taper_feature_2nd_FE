@@ -233,7 +233,7 @@ import { currentTheme, toggleTheme } from '@/utils/theme'
 import { toggleSidebar } from '@/utils/sidebarState'
 import { authenticatedFetch } from '@/utils/auth-requests'
 import SmartSuggestionsPanel from '@/components/Common/SmartSuggestionsPanel.vue'
-import { statusBadgeClass } from '@/utils/status-badge'
+
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -364,9 +364,6 @@ function handleSearchBlur() {
   }, 200)
 }
 
-function getStatusClass(status: string) {
-  return statusBadgeClass(status)
-}
 
 // Load user profile
 const loadUserProfile = async () => {

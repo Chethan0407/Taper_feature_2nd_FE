@@ -84,7 +84,7 @@
             <!-- OTP Input Boxes -->
             <div class="flex justify-center gap-2 mb-6">
               <input
-                v-for="(digit, index) in otpDigits"
+                v-for="(_, index) in otpDigits"
                 :key="index"
                 :ref="el => { if (el) otpInputs[index] = el as HTMLInputElement }"
                 v-model="otpDigits[index]"

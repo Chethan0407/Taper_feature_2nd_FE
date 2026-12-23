@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { useAuthStore } from './auth'
+
 import { apiClient } from '@/utils/api-client'
 
 export interface Company {
@@ -30,7 +30,7 @@ export const useCompaniesStore = defineStore('companies', () => {
   const companies = ref<Company[]>([])
   const loading = ref(false)
   const error = ref<string | null>(null)
-  const authStore = useAuthStore()
+
 
   const API_BASE = '/companies'
 

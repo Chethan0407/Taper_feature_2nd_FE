@@ -14,10 +14,7 @@ test.describe('Roles & permissions @roles @regression', () => {
     void authenticated
     await dashboardPage.goto()
     await dashboardPage.expectLoaded()
-    const usage = page.locator('nav').getByRole('link', { name: /system usage/i, includeHidden: true })
-    await usage.scrollIntoViewIfNeeded()
-    await expect(usage).toBeVisible({ timeout: 15_000 })
-    await usage.click()
+    await dashboardPage.sidebar.goTo(/system usage/i)
     await expect(page).toHaveURL(/\/admin\/usage/)
     await adminUsagePage.expectLoaded()
     await expect(page.getByText(/development mode/i)).toHaveCount(0)

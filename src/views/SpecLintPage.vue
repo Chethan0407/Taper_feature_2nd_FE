@@ -635,7 +635,7 @@
                     </td>
                     <td class="p-4">
                       <span :class="rule.severity === 'error' ? severityBadgeClass('error') : severityBadgeClass(rule.severity)">
-                        {{ rule.severity.charAt(0).toUpperCase() + rule.severity.slice(1) }}
+                        {{ capitalize(rule.severity) }}
                       </span>
                     </td>
                     <td class="p-4">
@@ -786,6 +786,8 @@ const patternHint = computed(() => ({
   NDAClause: 'Flags specs that mention this confidential term.',
   RegexMatch: 'Python regex checked against every line.',
 }[ruleForm.value.ruleType] || ''))
+/** A rule saved without a severity must not blank the page */
+const capitalize = (value?: string | null) => (value ? value.charAt(0).toUpperCase() + value.slice(1) : '—')
 const ruleLoading = ref(false) // For adding/updating/deleting rules
 const fetchingRules = ref(false) // For fetching the list of rules
 const showLoader = ref(false)
@@ -799,9 +801,9 @@ const linkingToProject = ref(false)
 const linkingError = ref('')
 const autoNavigateCountdown = ref<number | null>(null)
 const specId = ref('')
-const ruleSearch = ref('')
-const typeFilter = ref('')
-const severityFilter = ref('')
+
+
+
 const page = ref(1)
 const pageSize = ref(20)
 const totalResults = ref(0)
@@ -838,7 +840,7 @@ const filteredRules = computed(() => rules.value) // Now always server-side
 
 const authStore = useAuthStore()
 const specificationsStore = useSpecificationsStore()
-const availableSpecs = computed(() => specificationsStore.specifications)
+
 
 // Fetch specs from both endpoints
 const allAvailableSpecs = ref<any[]>([])
@@ -1196,55 +1198,6 @@ const runLinter = async () => {
   }
 }
 
-// Fetch the latest lint result ID for a spec
-const fetchLatestLintResultId = async (specIdValue: string | number): Promise<string | number | null> => {
-  try {
-    console.log('🔍 Fetching latest lint result for spec:', specIdValue)
-    // Try multiple query parameter formats
-    const urls = [
-      `/lint-results/?spec_id=${specIdValue}&ordering=-created_at&limit=1`,
-      `/lint-results/?specId=${specIdValue}&ordering=-created_at&limit=1`,
-      `/lint-results/?ordering=-created_at&limit=10` // Fallback: get recent and filter client-side
-    ]
-    
-    for (const url of urls) {
-      try {
-        const res = await apiClient(url)
-        
-        if (res.ok) {
-          const data = await res.json()
-          console.log('🔍 Lint results API response:', data)
-          
-          // Handle both array and paginated response
-          let results = Array.isArray(data) ? data : (data.results || [])
-          
-          // If we got all results, filter by spec_id client-side
-          if (url.includes('limit=10')) {
-            results = results.filter((r: any) => 
-              String(r.spec_id) === String(specIdValue) || 
-              String(r.specId) === String(specIdValue)
-            )
-          }
-          
-          if (results.length > 0) {
-            const latest = results[0]
-            console.log('✅ Found latest lint result:', latest.id, 'for spec:', specIdValue)
-            return latest.id
-          }
-        }
-      } catch (urlError: any) {
-        console.warn(`⚠️ Failed to fetch from ${url}:`, urlError)
-        continue
-      }
-    }
-    
-    console.warn('⚠️ No lint results found for spec after trying all URL formats')
-    return null
-  } catch (error: any) {
-    console.error('❌ Error fetching latest lint result:', error)
-    return null
-  }
-}
 
 // Link lint result to project
 const linkLintResultToProject = async (lintResultId: string | number) => {
@@ -1907,8 +1860,6 @@ const groupedFilteredResults = computed(() => {
   return groups
 })
 
-// Legacy groupedResults for backward compatibility
-const groupedResults = computed(() => groupedFilteredResults.value)
 
 // Edit rule
 const editRule = (rule: LintRule) => {

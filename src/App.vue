@@ -5,7 +5,7 @@
       <div class="max-w-2xl text-center">
         <div class="mb-4 text-2xl text-red-600 dark:text-red-500">Application Error</div>
         <div class="mb-4 text-sm text-gray-600 dark:text-gray-400">{{ error }}</div>
-        <button @click="location.reload()" class="px-4 py-2 bg-neon-blue text-white rounded-lg hover:opacity-90">
+        <button @click="reloadPage" class="px-4 py-2 bg-neon-blue text-white rounded-lg hover:opacity-90">
           Reload Page
         </button>
       </div>
@@ -25,6 +25,7 @@ import { useBrandingStore } from '@/stores/branding'
 import { applyBrandTheme } from '@/utils/brand-theme'
 
 const error = ref<string | null>(null)
+const reloadPage = () => window.location.reload()
 const route = useRoute()
 const auth = useAuthStore()
 const chat = useChatStore()

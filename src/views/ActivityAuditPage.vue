@@ -219,14 +219,6 @@ function formatWhen(v?: string | null) {
   }
 }
 
-function detailText(row: ActivityLogRow) {
-  if (!row.details || typeof row.details !== 'object') return '—'
-  try {
-    return JSON.stringify(row.details)
-  } catch {
-    return '—'
-  }
-}
 
 // ── Feed presentation ──
 const KINDS = [

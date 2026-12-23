@@ -36,7 +36,7 @@
                 type="text"
                 class="input-field max-w-xs w-full rounded-full pl-10"
                 :placeholder="filter.label"
-                @input="$emit('filter-change', { key: filter.key, value: $event.target.value })"
+                @input="$emit('filter-change', { key: filter.key, value: ($event.target as HTMLInputElement).value })"
               />
             </div>
             <!-- Dropdown -->
@@ -44,7 +44,7 @@
               v-else-if="filter.type === 'dropdown'"
               :value="activeFilters[filter.key] || ''"
               class="input-field max-w-xs rounded-full px-4 py-2"
-              @change="$emit('filter-change', { key: filter.key, value: $event.target.value })"
+              @change="$emit('filter-change', { key: filter.key, value: ($event.target as HTMLInputElement).value })"
             >
               <option :value="''">All {{ filter.label }}</option>
               <option v-for="option in filter.options" :key="option" :value="option">
@@ -58,7 +58,7 @@
               :value="activeFilters[filter.key] || ''"
               class="input-field max-w-xs rounded-full px-4 py-2"
               :placeholder="filter.label"
-              @change="$emit('filter-change', { key: filter.key, value: $event.target.value })"
+              @change="$emit('filter-change', { key: filter.key, value: ($event.target as HTMLInputElement).value })"
             />
           </template>
         </div>
@@ -90,9 +90,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, type PropType } from 'vue'
+
+interface FilterField {
+  key: string
+  label: string
+  type: 'search' | 'dropdown' | 'date' | string
+  options?: string[]
+}
 defineProps({
-  filters: { type: Array, required: true },
+  filters: { type: Array as PropType<FilterField[]>, required: true },
   activeFilters: { type: Object, required: true },
   showActiveSummary: { type: Boolean, default: true },
 })

@@ -1,4 +1,4 @@
-import { type Page, type Route } from '@playwright/test'
+import { type Page, type Request, type Route } from '@playwright/test'
 
 /** Shared seed entities for complex list/detail automation. */
 export const MOCK = {
@@ -91,8 +91,9 @@ export const MOCK = {
   },
   lintRule: {
     id: 1,
+    rule_type: 'ForbiddenKeyword',
     pattern: 'FIXME',
-    type: 'error',
+    severity: 'error',
     description: 'Ban FIXME',
   },
 }
@@ -162,8 +163,16 @@ async function fulfillJson(route: Route, body: unknown, status = 200) {
   })
 }
 
+function jsonBody(req: Request): Record<string, unknown> {
+  try {
+    return (req.postDataJSON() as Record<string, unknown>) || {}
+  } catch {
+    return {}
+  }
+}
+
 /** Override list endpoints with seeded entities (register AFTER seedAuth/mockApi). */
-export async function seedFeatureData(page: Page) {
+export async function seedFeatureData(page: Page, opts: { checklistCompletion?: number } = {}) {
   const vendorState = {
     ...MOCK.vendor,
     linked_specs: [] as Array<string | number>,
@@ -175,7 +184,9 @@ export async function seedFeatureData(page: Page) {
     { ...MOCK.template },
     { ...MOCK.torTemplate },
   ]
-  const activeChecklistsState: Array<Record<string, unknown>> = [{ ...MOCK.activeChecklist }]
+  const activeChecklistsState: Array<Record<string, unknown>> = [
+    { ...MOCK.activeChecklist, completion_percent: opts.checklistCompletion ?? MOCK.activeChecklist.completion_percent },
+  ]
   let nextActiveId = 1000
 
   /** Mutable project list for create / update / delete E2E */
@@ -188,6 +199,12 @@ export async function seedFeatureData(page: Page) {
     '101': [],
     '102': [],
   }
+
+  /** Created vendors / companies / specs / rules show up in later list calls, like the real API */
+  const createdVendors: Array<Record<string, unknown>> = []
+  let companiesState: Array<Record<string, unknown>> = [{ ...MOCK.company }]
+  let specsState: Array<Record<string, unknown>> = [{ ...MOCK.spec }, { ...MOCK.specB }]
+  const rulesState: Array<Record<string, unknown>> = [{ ...MOCK.lintRule }]
 
   const findProject = (id: string) =>
     projectsState.find((p) => String(p.id) === String(id))
@@ -363,14 +380,14 @@ export async function seedFeatureData(page: Page) {
         return fulfillJson(route, MOCK.spec)
       }
       if (path.includes('/specifications')) {
-        return fulfillJson(route, [MOCK.spec, MOCK.specB])
+        return fulfillJson(route, specsState)
       }
       // Single vendor detail (preview) before list
       if (/\/vendors\/[^/]+$/.test(path) && !path.endsWith('/vendors')) {
         return fulfillJson(route, { ...vendorState })
       }
       if (path.endsWith('/vendors') || path.includes('/vendors?')) {
-        return fulfillJson(route, [{ ...vendorState }])
+        return fulfillJson(route, [{ ...vendorState }, ...createdVendors])
       }
       if (path.includes('/companies/') && /\/companies\/\d+$/.test(path)) {
         return fulfillJson(route, MOCK.company)
@@ -378,10 +395,10 @@ export async function seedFeatureData(page: Page) {
       if (path.includes('/companies/can-create')) return fulfillJson(route, { can_create: true })
       if (path.includes('/companies')) {
         const q = (url.searchParams.get('search') || '').trim().toLowerCase()
-        if (q && !String(MOCK.company.name).toLowerCase().includes(q) && !String(MOCK.company.description || '').toLowerCase().includes(q)) {
-          return fulfillJson(route, [])
-        }
-        return fulfillJson(route, [MOCK.company])
+        return fulfillJson(
+          route,
+          companiesState.filter((c) => `${c.name} ${c.description || ''}`.toLowerCase().includes(q)),
+        )
       }
       if (path.includes('/checklists/stats')) {
         const approved = activeChecklistsState.filter((c) => String(c.status).toLowerCase() === 'approved').length
@@ -393,7 +410,8 @@ export async function seedFeatureData(page: Page) {
         })
       }
       if (path.includes('/checklists/active') && path.includes('/completion')) {
-        return fulfillJson(route, { progress: 2, total: 5, completion_percent: 40 })
+        const percent = opts.checklistCompletion ?? 40
+        return fulfillJson(route, { progress: Math.round(percent / 20), total: 5, completion_percent: percent })
       }
       if (/\/checklists\/active\/[^/]+$/.test(path) && !path.endsWith('/active')) {
         const id = path.split('/').pop()
@@ -418,7 +436,13 @@ export async function seedFeatureData(page: Page) {
         return fulfillJson(route, [MOCK.template, MOCK.torTemplate])
       }
       if (path.includes('/lint-results/speclint/rules') || path.includes('/speclint/rules')) {
-        return fulfillJson(route, [MOCK.lintRule])
+        // SpecLint console reads a paged result; the older rules page reads a plain list
+        return fulfillJson(
+          route,
+          path.includes('/lint-results/')
+            ? rulesState
+            : { results: rulesState, pagination: { total: rulesState.length } },
+        )
       }
       if (path.includes('/metadata/platforms')) {
         return fulfillJson(route, ['ASIC', 'FPGA', 'SoC', 'TSMC'])
@@ -472,11 +496,15 @@ export async function seedFeatureData(page: Page) {
         return fulfillJson(route, created)
       }
       if (path.endsWith('/vendors') || /\/vendors$/.test(path)) {
-        return fulfillJson(route, { ...MOCK.vendor, id: 'v-new', name: 'Created Vendor' })
+        const created = { ...MOCK.vendor, ...jsonBody(req), id: `v-new-${createdVendors.length + 1}` }
+        createdVendors.push(created)
+        return fulfillJson(route, created)
       }
       if (path.includes('/companies/can-create')) return fulfillJson(route, { can_create: true })
       if (path.includes('/companies')) {
-        return fulfillJson(route, { ...MOCK.company, id: 99, name: 'Created Company' })
+        const created = { ...MOCK.company, ...jsonBody(req), id: 99 + companiesState.length }
+        companiesState.push(created)
+        return fulfillJson(route, created)
       }
       if (path.includes('/checklists/templates')) {
         let body: Record<string, unknown> = {}
@@ -532,7 +560,25 @@ export async function seedFeatureData(page: Page) {
         return fulfillJson(route, created)
       }
       if (path.includes('/lint-results/speclint/rules') || path.includes('/speclint/rules')) {
-        return fulfillJson(route, { id: 2, pattern: 'TODO', type: 'warning' })
+        const body = jsonBody(req)
+        const created = { ...body, rule_type: body.ruleType ?? body.rule_type, id: rulesState.length + 1 }
+        rulesState.push(created)
+        return fulfillJson(route, created)
+      }
+      if (path.endsWith('/specifications/upload-spec')) {
+        const form = req.postDataBuffer()?.toString('utf8') || ''
+        const field = (name: string) =>
+          form.match(new RegExp(`name="${name}"\\r\\n\\r\\n([^\\r]*)`))?.[1] || ''
+        const created = {
+          ...MOCK.spec,
+          id: `spec-new-${specsState.length + 1}`,
+          name: field('name'),
+          version: field('version') || '1.0.0',
+          description: field('description'),
+          created_at: new Date().toISOString(),
+        }
+        specsState.push(created)
+        return fulfillJson(route, created)
       }
     }
 
@@ -569,6 +615,18 @@ export async function seedFeatureData(page: Page) {
         const idx = projectsState.findIndex((p) => String(p.id) === String(id))
         if (idx !== -1) projectsState.splice(idx, 1)
         delete linkedByProject[id]
+        await route.fulfill({ status: 204, body: '' })
+        return
+      }
+      const companyDelete = path.match(/\/companies\/([^/]+)$/)
+      if (companyDelete) {
+        companiesState = companiesState.filter((c) => String(c.id) !== companyDelete[1])
+        await route.fulfill({ status: 204, body: '' })
+        return
+      }
+      const specDelete = path.match(/\/specifications\/([^/]+)$/)
+      if (specDelete) {
+        specsState = specsState.filter((s) => String(s.id) !== specDelete[1])
         await route.fulfill({ status: 204, body: '' })
         return
       }
