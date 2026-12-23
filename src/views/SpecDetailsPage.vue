@@ -1,37 +1,79 @@
 <template>
-  <div class="min-h-screen bg-slate-50 dark:bg-dark-950 p-8">
-    <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-4">Spec Details</h1>
-    <div v-if="loading" class="text-gray-400">Loading...</div>
-    <div v-else-if="error" class="text-red-400">{{ error }}</div>
-    <div v-else-if="spec">
-      <h2 class="text-2xl text-slate-900 dark:text-white mb-2">{{ spec.name }}</h2>
-      <p class="text-slate-700 dark:text-gray-300">ID: {{ spec.id }}</p>
-      <p class="text-gray-400 mt-2">{{ spec.description }}</p>
-    </div>
-    <div v-else class="text-gray-400">No spec found.</div>
+  <div class="app-page min-h-screen">
+    <Header />
+    <Sidebar />
+    <main class="p-4 lg:ml-64 lg:p-8">
+      <div class="mx-auto max-w-4xl">
+        <router-link to="/specs" class="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white">← Specifications</router-link>
+        <p v-if="loading" class="mt-6 text-sm text-zinc-500">Loading…</p>
+        <div v-else-if="error" class="surface-card mt-6 p-6">
+          <h1 class="text-lg font-semibold text-zinc-900 dark:text-white">Couldn't open this spec</h1>
+          <p class="mt-1 text-sm text-zinc-500">{{ error }}</p>
+        </div>
+        <template v-else-if="spec">
+          <div class="mt-3 flex flex-wrap items-center gap-3">
+            <h1 class="break-words text-2xl font-semibold text-zinc-900 dark:text-white">{{ spec.name || spec.file_name }}</h1>
+            <span v-if="spec.version" class="text-sm text-zinc-500">v{{ spec.version }}</span>
+            <span :class="statusBadgeClass(spec.status)">{{ spec.status }}</span>
+            <button type="button" class="btn-secondary ml-auto" @click="store.downloadSpecification(spec.id)">Download</button>
+          </div>
+          <p v-if="spec.description" class="mt-3 whitespace-pre-line text-sm text-zinc-600 dark:text-zinc-300">{{ spec.description }}</p>
+          <dl class="surface-card mt-6 grid gap-5 p-6 text-sm sm:grid-cols-2">
+            <div v-for="[label, value] in facts" :key="label">
+              <dt class="text-xs text-zinc-500">{{ label }}</dt>
+              <dd class="mt-0.5 break-words text-zinc-900 dark:text-zinc-100">{{ value }}</dd>
+            </div>
+          </dl>
+        </template>
+      </div>
+    </main>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import Header from '@/components/Layout/Header.vue'
+import Sidebar from '@/components/Layout/Sidebar.vue'
+import { useSpecificationsStore } from '@/stores/specifications'
+import { authenticatedFetch } from '@/utils/auth-requests'
+import { statusBadgeClass } from '@/utils/status-badge'
 
 const route = useRoute()
+const store = useSpecificationsStore()
 const spec = ref<any>(null)
 const loading = ref(true)
 const error = ref('')
 
-onMounted(async () => {
+const facts = computed<[string, string][]>(() => {
+  const s = spec.value
+  const rows: [string, string | undefined][] = [
+    ['Uploaded by', s.uploaded_by],
+    ['Uploaded on', new Date(s.uploaded_on).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })],
+    ['Reviewer', s.assigned_to || 'Not assigned'],
+    ['File', s.file_name],
+    ['Approved by', s.approved_by],
+    ['Rejected by', s.rejected_by],
+    ['Platform', s.platform],
+    ['EDA tool', s.eda_tool],
+    ['Type', s.type],
+  ]
+  return rows.filter((r): r is [string, string] => !!r[1])
+})
+
+async function load(id: string) {
   loading.value = true
   error.value = ''
+  spec.value = null
   try {
-    const res = await fetch(`/api/v1/specs/${route.params.id}`)
-    if (!res.ok) throw new Error('Failed to fetch spec')
+    const res = await authenticatedFetch(`/api/v1/specifications/${encodeURIComponent(id)}`)
+    if (!res.ok) throw new Error(res.status === 403 ? "You don't have access to this spec." : 'It may have been deleted, or the link is old.')
     spec.value = await res.json()
-  } catch (e: any) {
-    error.value = e.message || 'Failed to load spec'
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'Please try again.'
   } finally {
     loading.value = false
   }
-})
-</script> 
+}
+watch(() => route.params.id, (id) => id && void load(String(id)), { immediate: true })
+</script>

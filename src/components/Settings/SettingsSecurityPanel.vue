@@ -20,7 +20,7 @@
         <dl v-else-if="session" class="mt-3 grid gap-2 text-sm text-slate-600 dark:text-gray-300 sm:grid-cols-2">
           <div>
             <dt class="text-xs uppercase tracking-wide text-slate-400">Expires at</dt>
-            <dd>{{ session.expires_at || '—' }}</dd>
+            <dd>{{ when(session.expires_at) }}</dd>
           </div>
           <div>
             <dt class="text-xs uppercase tracking-wide text-slate-400">Absolute timeout</dt>
@@ -124,7 +124,7 @@
         <p v-if="reviewError" class="mt-2 text-sm text-red-500">{{ reviewError }}</p>
         <p v-else-if="accessReview" class="mt-2 text-xs text-slate-500">
           {{ accessReview.company_name || 'No company' }}
-          · reviewed {{ accessReview.reviewed_at }}
+          · reviewed {{ when(accessReview.reviewed_at) }}
         </p>
         <div v-if="accessReview?.users?.length" class="mt-3 overflow-x-auto">
           <table class="min-w-full text-left text-sm">
@@ -143,7 +143,7 @@
                 <td class="py-2 pr-3">{{ u.role || '—' }}</td>
                 <td class="py-2 pr-3">{{ u.mfa_enabled ? 'Yes' : 'No' }}</td>
                 <td class="py-2 pr-3">{{ u.is_active ? 'Yes' : 'No' }}</td>
-                <td class="py-2">{{ u.last_login_at || '—' }}</td>
+                <td class="py-2">{{ when(u.last_login_at) }}</td>
               </tr>
             </tbody>
           </table>
@@ -245,10 +245,13 @@ const deleteBusy = ref(false)
 const deleteError = ref('')
 const deleteSuccess = ref('')
 
-const qrSrc = computed(() => {
-  if (!mfaSetup.value?.otpauth_url) return ''
-  return `https://api.qrserver.com/v1/create-qr-code/?size=176x176&data=${encodeURIComponent(mfaSetup.value.otpauth_url)}`
-})
+const qrSrc = computed(() => mfaSetup.value?.qr_svg || '')
+
+function when(iso?: string | null) {
+  if (!iso) return '—'
+  const d = new Date(iso)
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+}
 
 async function loadSession() {
   sessionLoading.value = true

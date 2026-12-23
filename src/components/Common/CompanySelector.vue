@@ -25,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, watch } from 'vue'
 import { useCompaniesStore } from '@/stores/companies'
 
 interface Props {
@@ -52,6 +52,15 @@ onMounted(async () => {
     await companiesStore.loadCompanies()
   }
 })
+
+// Most teams have exactly one company: don't make them pick it.
+watch(
+  () => [companiesStore.companies.length, props.modelValue] as const,
+  ([count, value]) => {
+    if (props.required && count === 1 && !value) emit('update:modelValue', String(companiesStore.companies[0].id))
+  },
+  { immediate: true },
+)
 
 const handleChange = (event: Event) => {
   const target = event.target as HTMLSelectElement

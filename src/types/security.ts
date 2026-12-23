@@ -44,6 +44,8 @@ export interface MfaStatus {
 export interface MfaSetupResponse {
   secret: string
   otpauth_url: string
+  /** QR drawn by our own server; the secret must never go to an outside QR service. */
+  qr_svg?: string
   issuer?: string
   message?: string
 }

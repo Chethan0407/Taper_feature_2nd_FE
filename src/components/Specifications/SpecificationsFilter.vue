@@ -1,6 +1,6 @@
 <template>
-  <div class="bg-white dark:bg-dark-800 border border-slate-200 dark:border-dark-700 rounded-xl p-6 mb-6">
-    <div class="flex items-center justify-between mb-4">
+  <div class="bg-white dark:bg-dark-800 border border-slate-200 dark:border-dark-700 rounded-xl px-6 py-4 mb-6">
+    <div class="flex items-center justify-between" :class="{ 'mb-4': showFilters }">
       <h3 class="text-lg font-semibold text-slate-900 dark:text-white cursor-pointer select-none" @click="showFilters = !showFilters">
         Filters
         <span v-if="showFilters">▲</span>

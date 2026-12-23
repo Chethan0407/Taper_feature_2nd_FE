@@ -731,6 +731,10 @@ export async function mockApi(page: Page, user: MockUser = TEST_USER) {
       if (path.includes('/metadata/signoff-gate')) {
         return json(route, ['pass', 'fail', 'pending', 'DRC', 'LVS', 'STA', 'IR_EM', 'DFT'])
       }
+      if (path.includes('/companies/can-create')) return json(route, { can_create: true })
+      if (path.includes('/specifications/reviewers')) {
+        return json(route, [{ id: 9, name: 'Rita Reviewer', email: 'reviewer@tapeoutops.com' }])
+      }
       if (path.includes('/specifications') && !path.includes('/statuses')) {
         return json(route, [
           {

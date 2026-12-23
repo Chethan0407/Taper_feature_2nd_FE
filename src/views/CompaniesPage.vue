@@ -14,6 +14,7 @@
           </div>
           <div class="flex items-center gap-3">
             <button
+              v-if="canCreate"
               type="button"
               class="btn-primary"
               @click="openCreateModal"
@@ -202,9 +203,9 @@
           <svg class="w-16 h-16 text-gray-400 dark:text-gray-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
           </svg>
-          <h3 class="text-xl font-semibold text-gray-400 mb-2">No Companies Yet</h3>
-          <p class="text-gray-500 mb-6">Create your first company to get started</p>
-          <button @click="openCreateModal" class="btn-primary">
+          <h3 class="text-xl font-semibold text-gray-400 mb-2">{{ canCreate ? 'No Companies Yet' : 'Managed by your admin' }}</h3>
+          <p class="text-gray-500 mb-6">{{ canCreate ? 'Create your first company to get started' : 'Your workspace already has a company. Ask your Organization Admin if something needs to change.' }}</p>
+          <button v-if="canCreate" @click="openCreateModal" class="btn-primary">
             Create First Company
           </button>
         </div>
@@ -426,9 +427,20 @@ import Header from '@/components/Layout/Header.vue'
 import { onMounted, ref, reactive, computed, watch } from 'vue'
 import { useCompaniesStore, type Company, type CreateCompanyData, type UpdateCompanyData } from '@/stores/companies'
 import { useRoute } from 'vue-router'
+import { authenticatedFetch } from '@/utils/auth-requests'
 import { statusBadgeClass } from '@/utils/status-badge'
 
 const companiesStore = useCompaniesStore()
+/** Creating a company makes you its owner, so the server only allows admins (or a brand-new workspace). */
+const canCreate = ref(false)
+onMounted(async () => {
+  try {
+    const res = await authenticatedFetch('/api/v1/companies/can-create')
+    canCreate.value = res.ok && (await res.json()).can_create === true
+  } catch {
+    canCreate.value = false
+  }
+})
 
 // State
 const showModal = ref(false)
