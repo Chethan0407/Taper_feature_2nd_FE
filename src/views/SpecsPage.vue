@@ -130,7 +130,8 @@
                         {{ formatSpecName(spec.name || spec.file_name || 'Unnamed Spec') }}
                       </span>
                     </router-link>
-                    <span v-if="spec.version" class="text-xs text-gray-500 dark:text-gray-400">v{{ spec.version }}</span>
+                    <span v-if="spec.version" class="mr-2 text-xs text-gray-500 dark:text-gray-400">v{{ spec.version }}</span>
+                    <router-link v-if="commentCounts[spec.id]" :to="`/specs/${spec.id}#comments`" class="text-xs text-gray-500 hover:underline dark:text-gray-400">{{ commentCounts[spec.id] }} {{ commentCounts[spec.id] === 1 ? 'comment' : 'comments' }}</router-link>
                   </td>
                   <td class="max-w-[200px] truncate px-4 py-3 text-sm text-gray-900 dark:text-gray-100" :title="spec.uploaded_by">{{ who(spec.uploaded_by) }}</td>
                   <td class="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">{{ spec.uploaded_on ? new Date(spec.uploaded_on).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—' }}</td>
@@ -530,6 +531,7 @@ import { useSpecificationsStore } from '@/stores/specifications'
 import { useProjectsStore } from '@/stores/projects'
 import { batchLinkSpecsToProject } from '@/utils/spec-linking-api'
 import { authenticatedFetch } from '@/utils/auth-requests'
+import { fetchCommentCounts } from '@/utils/comments-api'
 import { statusBadgeClass } from '@/utils/status-badge'
 import { personName } from '@/utils/tapeout-live'
 
@@ -538,6 +540,15 @@ const router = useRouter()
 const specificationsStore = useSpecificationsStore()
 const authStore = useAuthStore()
 const projectsStore = useProjectsStore()
+
+const commentCounts = ref<Record<string, number>>({})
+watch(
+  () => specificationsStore.specifications.map((s) => s.id).join(),
+  async (ids) => {
+    if (ids) commentCounts.value = await fetchCommentCounts('spec', ids.split(','))
+  },
+  { immediate: true },
+)
 
 // Multi-selection state
 const selectedSpecs = ref<string[]>([])
@@ -1390,7 +1401,7 @@ const linkSpecsToProject = async () => {
     // Navigate back to project page after showing success toast (good UX)
     // Wait 1.5 seconds so user can see the success message
     setTimeout(() => {
-      router.push(`/projects/${projectId}`).then(() => {
+      router.push({ path: `/projects/${projectId}`, query: { tab: 'specs' } }).then(() => {
         // Trigger a refresh event after navigation completes
         setTimeout(() => {
           window.dispatchEvent(new CustomEvent('project-content-updated', {

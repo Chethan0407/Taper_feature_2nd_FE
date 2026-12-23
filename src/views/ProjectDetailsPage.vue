@@ -101,7 +101,7 @@
         />
 
         <TapeoutReadinessTab
-          v-if="activeProjectTab !== 'specs'"
+          v-if="activeProjectTab !== 'specs' && activeProjectTab !== 'comments'"
           :key="activeProjectTab"
           :section="activeProjectTab"
           :project-id="String(project?.id || route.params.id)"
@@ -111,6 +111,10 @@
           :project-tapeout-status="project?.tapeout_status"
           :project-name="project?.name"
         />
+
+        <div v-if="activeProjectTab === 'comments'" class="surface-card max-w-3xl rounded-xl p-6">
+          <CommentThread :id="Number(route.params.id)" type="project" @count="commentCount = $event" />
+        </div>
 
         <div v-show="activeProjectTab === 'specs'">
         <!-- Spec and checklist quality (only once there is something to measure) -->
@@ -1046,6 +1050,8 @@ import { gateTone, liveCounts } from '@/utils/tapeout-live'
 import { fetchProjectReadiness, type SignoffGate } from '@/utils/readiness-api'
 import ProjectNeedsPanel from '@/components/Live/ProjectNeedsPanel.vue'
 import ProjectLiveHeader from '@/components/Live/ProjectLiveHeader.vue'
+import CommentThread from '@/components/Comments/CommentThread.vue'
+import { fetchCommentCounts } from '@/utils/comments-api'
 import TapeoutReadinessTab from '@/components/Projects/TapeoutReadinessTab.vue'
 import { useMetadataStore } from '@/stores/metadata'
 import { useAuthStore } from '@/stores/auth'
@@ -1059,8 +1065,9 @@ import { statusBadgeClass, severityBadgeClass } from '@/utils/status-badge'
 
 const route = useRoute()
 const router = useRouter()
-type ProjectTab = 'readiness' | 'signoffs' | 'waivers' | 'foundry' | 'specs'
-const PROJECT_TAB_KEYS: ProjectTab[] = ['readiness', 'signoffs', 'waivers', 'foundry', 'specs']
+type ProjectTab = 'readiness' | 'signoffs' | 'waivers' | 'foundry' | 'specs' | 'comments'
+const PROJECT_TAB_KEYS: ProjectTab[] = ['readiness', 'signoffs', 'waivers', 'foundry', 'specs', 'comments']
+const commentCount = ref(0)
 /** The tab lives in the URL (?tab=…) so the top bar's tabs and links can drive it. */
 const projectTabs = computed(() => {
   const c = liveCounts.projectId === String(route.params.id) ? liveCounts : null
@@ -1070,6 +1077,7 @@ const projectTabs = computed(() => {
     { key: 'waivers', label: 'Waivers', count: c?.openWaivers || 0, hot: !!c?.expiredWaivers },
     { key: 'foundry', label: 'Foundry' },
     { key: 'specs', label: 'Specs and checklists' },
+    { key: 'comments', label: 'Comments', count: commentCount.value },
   ] as Array<{ key: ProjectTab; label: string; count?: number; hot?: boolean }>
 })
 async function refreshTabCounts() {
@@ -1087,6 +1095,15 @@ async function refreshTabCounts() {
   }
 }
 watch(() => route.params.id, () => void refreshTabCounts(), { immediate: true })
+watch(
+  () => String(route.params.id || ''),
+  async (id) => {
+    commentCount.value = 0
+    const counts = id ? await fetchCommentCounts('project', [id]) : {}
+    if (id === String(route.params.id || '')) commentCount.value = counts[id] || 0
+  },
+  { immediate: true },
+)
 const onTabCountsChanged = () => void refreshTabCounts()
 onMounted(() => window.addEventListener('readiness-updated', onTabCountsChanged))
 onBeforeUnmount(() => window.removeEventListener('readiness-updated', onTabCountsChanged))

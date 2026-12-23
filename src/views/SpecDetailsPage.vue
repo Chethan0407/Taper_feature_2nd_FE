@@ -1,40 +1,47 @@
 <template>
   <div class="app-page min-h-screen">
-    <Header />
     <Sidebar />
-    <main class="p-4 lg:ml-64 lg:p-8">
-      <div class="mx-auto max-w-4xl">
-        <router-link to="/specs" class="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white">← Specifications</router-link>
-        <p v-if="loading" class="mt-6 text-sm text-zinc-500">Loading…</p>
-        <div v-else-if="error" class="surface-card mt-6 p-6">
-          <h1 class="text-lg font-semibold text-zinc-900 dark:text-white">Couldn't open this spec</h1>
-          <p class="mt-1 text-sm text-zinc-500">{{ error }}</p>
-        </div>
-        <template v-else-if="spec">
-          <div class="mt-3 flex flex-wrap items-center gap-3">
-            <h1 class="break-words text-2xl font-semibold text-zinc-900 dark:text-white">{{ spec.name || spec.file_name }}</h1>
-            <span v-if="spec.version" class="text-sm text-zinc-500">v{{ spec.version }}</span>
-            <span :class="statusBadgeClass(spec.status)">{{ spec.status }}</span>
-            <button type="button" class="btn-secondary ml-auto" @click="store.downloadSpecification(spec.id)">Download</button>
+    <div class="lg:ml-64">
+      <Header />
+      <main class="p-4 sm:p-6 lg:p-8">
+        <div class="max-w-4xl">
+          <router-link to="/specs" class="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white">← Specifications</router-link>
+          <p v-if="loading" class="mt-6 text-sm text-zinc-500">Loading…</p>
+          <div v-else-if="error" class="surface-card mt-6 rounded-xl p-6">
+            <h1 class="text-lg font-semibold text-zinc-900 dark:text-white">Couldn't open this spec</h1>
+            <p class="mt-1 text-sm text-zinc-500">{{ error }}</p>
           </div>
-          <p v-if="spec.description" class="mt-3 whitespace-pre-line text-sm text-zinc-600 dark:text-zinc-300">{{ spec.description }}</p>
-          <dl class="surface-card mt-6 grid gap-5 p-6 text-sm sm:grid-cols-2">
-            <div v-for="[label, value] in facts" :key="label">
-              <dt class="text-xs text-zinc-500">{{ label }}</dt>
-              <dd class="mt-0.5 break-words text-zinc-900 dark:text-zinc-100">{{ value }}</dd>
+          <template v-else-if="spec">
+            <div class="mt-3 flex flex-wrap items-center gap-3">
+              <h1 class="break-words text-2xl font-semibold text-zinc-900 dark:text-white">{{ spec.name || spec.file_name }}</h1>
+              <span v-if="spec.version" class="text-sm text-zinc-500">v{{ spec.version }}</span>
+              <span :class="statusBadgeClass(spec.status)">{{ spec.status }}</span>
+              <button type="button" class="btn-secondary ml-auto" @click="store.downloadSpecification(spec.id)">Download</button>
             </div>
-          </dl>
-        </template>
-      </div>
-    </main>
+            <p v-if="spec.description" class="mt-3 whitespace-pre-line text-sm text-zinc-600 dark:text-zinc-300">{{ spec.description }}</p>
+            <dl class="surface-card mt-6 rounded-xl grid gap-5 p-6 text-sm sm:grid-cols-2">
+              <div v-for="[label, value] in facts" :key="label">
+                <dt class="text-xs text-zinc-500">{{ label }}</dt>
+                <dd class="mt-0.5 break-words text-zinc-900 dark:text-zinc-100">{{ value }}</dd>
+              </div>
+            </dl>
+            <div id="comments" class="surface-card mt-6 rounded-xl scroll-mt-24 p-6">
+              <h2 class="mb-4 text-base font-semibold text-zinc-900 dark:text-white">Comments</h2>
+              <CommentThread :id="spec.id" type="spec" @count.once="showComments" />
+            </div>
+          </template>
+        </div>
+      </main>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import Header from '@/components/Layout/Header.vue'
 import Sidebar from '@/components/Layout/Sidebar.vue'
+import CommentThread from '@/components/Comments/CommentThread.vue'
 import { useSpecificationsStore } from '@/stores/specifications'
 import { authenticatedFetch } from '@/utils/auth-requests'
 import { oldSystemHistory } from '@/utils/spec-history'
@@ -45,6 +52,13 @@ const store = useSpecificationsStore()
 const spec = ref<any>(null)
 const loading = ref(true)
 const error = ref('')
+
+/** Links from alerts end in #comments: go straight to the conversation. */
+async function showComments() {
+  if (route.hash !== '#comments') return
+  await nextTick()
+  document.getElementById('comments')?.scrollIntoView({ block: 'start' })
+}
 
 const facts = computed<[string, string][]>(() => {
   const s = spec.value

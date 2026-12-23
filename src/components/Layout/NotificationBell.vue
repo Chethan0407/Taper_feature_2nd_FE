@@ -104,8 +104,10 @@ interface Notification {
   id: number
   type: 'comment' | 'update' | 'mention'
   entity_type: string
-  entity_id: number
+  entity_id: number | null
   message: string
+  /** page to open, e.g. /projects/7?tab=comments */
+  link?: string | null
   is_read: boolean
   created_at: string
 }
@@ -205,6 +207,11 @@ const handleNotificationClick = async (notification: Notification) => {
 const navigateToEntity = (notification: Notification) => {
   // Map known entity types to existing routes in the app
   const entityType = notification.entity_type
+
+  if (notification.link && /^\/(?!\/)/.test(notification.link)) {
+    router.push(notification.link)
+    return
+  }
 
   if (entityType === 'spec') {
     router.push(notification.entity_id ? `/specs/${notification.entity_id}` : '/specs')
