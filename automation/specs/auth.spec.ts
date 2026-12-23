@@ -47,9 +47,11 @@ test.describe('Auth — positive & negative & edge @smoke', () => {
       password: 'ValidPass1!',
       confirmPassword: 'Different1!',
     })
+    await loginPage.createAccountButton().click()
     await expect(loginPage.passwordMismatch()).toBeVisible()
 
     await loginPage.signupEmail().fill('person@gmail.com')
+    await loginPage.createAccountButton().click()
     await expect(page.getByText(/personal email|company email|gmail/i).first()).toBeVisible()
 
     await loginPage.signupEmail().fill('new@company.com')
