@@ -33,7 +33,7 @@
         </p>
         <p v-if="seats.available <= 0" class="mt-2 text-xs font-medium text-amber-700 dark:text-amber-300">
           All seats are in use. Deactivate a leaver or revoke a seat to reassign it, invite people as free Viewers, or
-          contact us to add seats.
+          contact TapeOutOps to add seats.
         </p>
       </div>
 

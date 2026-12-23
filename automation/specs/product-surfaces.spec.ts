@@ -84,6 +84,43 @@ test.describe('Product surfaces from live APIs @authenticated @smoke', () => {
     await expect(page.getByTestId('activity-audit')).toBeVisible()
   })
 
+  test('activity shows true totals, loads older events, and names imports', { tag: [Tags.smoke] }, async ({ authenticated, page }) => {
+    void authenticated
+    const asked: string[] = []
+    const ev = (id: number, action: string, entity: string, kind: string, details = {}) =>
+      ({ id, timestamp: '2026-09-18T12:00:00Z', user: 'ravi@acme.com', action, entity, entity_id: 1, details, kind })
+    await page.route('**/api/v1/activity/feed**', (route) => {
+      const u = new URL(route.request().url())
+      asked.push(u.search)
+      const counts = { all: 3210, signoffs: 1, waivers: 0, specs: 0, people: 0 }
+      if (u.searchParams.get('kind') === 'waivers') return route.fulfill({ json: { items: [], more: false, hidden: 900, counts } })
+      if (u.searchParams.get('kind') === 'signoffs' || u.searchParams.get('before_id'))
+        return route.fulfill({ json: { items: [ev(3, 'Approved LVS gate', 'signoff_gate', 'signoffs'), ev(2, 'Bulk-invited 0 people', 'team_invite', 'people', { skipped: [{ email: 'x@gmail.com', reason: '' }] })], more: false, hidden: 900, counts } })
+      return route.fulfill({
+        json: {
+          items: [ev(9, 'import', 'import', 'other', { file: 'acme.zip', created: { projects: 1, specs: 8, vendors: 0 } })],
+          more: true, hidden: 900, counts,
+        },
+      })
+    })
+    await page.goto('/activity')
+    const list = page.getByTestId('activity-audit')
+    await expect(list).toContainText('imported 1 project and 8 specs from acme.zip')
+    await expect(page.getByRole('tab', { name: /Everything/ })).toContainText('3,210')
+    await page.getByTestId('activity-more').click()
+    await expect(list).toContainText('approved LVS gate')
+    await expect(list).toContainText('tried to invite x@gmail.com, but nobody could be added')
+    await expect(list).toContainText('acme.zip') // older events are added below
+    expect(asked[asked.length - 1]).toContain('before_id=9')
+    await expect(page.getByTestId('activity-more')).toHaveCount(0)
+
+    await page.getByRole('tab', { name: /Sign-offs/ }).click()
+    await expect(list).not.toContainText('acme.zip')
+    await expect(list).toContainText('approved LVS gate')
+    await page.getByRole('tab', { name: /Waivers/ }).click()
+    await expect(list).toContainText('No waivers yet')
+  })
+
   test('settings integrations connectors', { tag: [Tags.smoke] }, async ({ authenticated, page }) => {
     void authenticated
     await page.route('**/api/v1/companies**', (route) =>

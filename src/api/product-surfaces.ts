@@ -98,6 +98,26 @@ export interface ActivityLogRow {
   details?: Record<string, unknown> | null
 }
 
+/** Which tab an event belongs to; the server decides. "hidden" is sign-ins and website traffic. */
+export type ActivityKind = 'signoffs' | 'waivers' | 'specs' | 'people' | 'other' | 'hidden'
+export interface ActivityFeed {
+  items: Array<ActivityLogRow & { kind: ActivityKind; before?: Record<string, unknown> | null; after?: Record<string, unknown> | null; reason?: string | null }>
+  /** There are older events than these. */
+  more: boolean
+  /** True totals for the whole history, not just this page. */
+  counts: Record<'all' | 'signoffs' | 'waivers' | 'specs' | 'people', number>
+  hidden: number
+}
+
+/** One page of the whole history, newest first. Pass the last id you have to get older events. */
+export async function fetchActivityFeed(params: Record<string, string | number | boolean | undefined>): Promise<ActivityFeed> {
+  const qs = new URLSearchParams()
+  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== '') qs.set(k, String(v))
+  const res = await authenticatedFetch(`/api/v1/activity/feed?${qs.toString()}`)
+  if (!res.ok) throw new Error(await readError(res, 'Failed to load activity'))
+  return res.json()
+}
+
 export async function fetchActivity(params: {
   entity?: string
   entity_id?: number | string

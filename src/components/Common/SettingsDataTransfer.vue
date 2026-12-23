@@ -7,9 +7,9 @@
   >
     <div class="settings-card-body !gap-10">
       <div>
-        <h2 class="module-section-title text-lg">Move your data in</h2>
+        <h2 class="module-section-title text-lg">Import data</h2>
         <p class="mb-4 mt-1 text-sm text-slate-500 dark:text-gray-400">
-          Bring your existing projects, spec files, checklists and vendors. Records already here are never changed.
+          Import existing projects, spec files, checklists and vendors. Records already in TapeOutOps are not changed.
         </p>
         <MoveDataIn />
       </div>
@@ -17,7 +17,7 @@
       <div class="border-t border-slate-200 pt-8 dark:border-white/10">
         <h2 class="module-section-title text-lg">Export</h2>
         <p class="mt-1 text-sm text-slate-500 dark:text-gray-400">
-          Take a copy of your data at any time. The ZIP includes your spec, sign-off evidence and NDA files.
+          Download a copy of your data at any time. The ZIP includes your spec, sign-off evidence and NDA files.
         </p>
         <div class="mt-4 flex flex-wrap items-center gap-3">
           <button type="button" class="btn-primary" data-testid="download-complete-zip" :disabled="busy" @click="runComplete('zip')">
