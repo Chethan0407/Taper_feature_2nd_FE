@@ -16,7 +16,7 @@
         </div>
 
         <!-- Greeting + live status -->
-        <section class="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <section class="mb-8 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p class="text-sm text-zinc-500">{{ todayLabel }}</p>
             <h1 class="mt-1 text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">{{ greeting }}, {{ firstName }}</h1>
@@ -26,7 +26,7 @@
               <span v-if="!error" class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
               <span class="relative inline-flex h-2 w-2 rounded-full" :class="error ? 'bg-amber-500' : 'bg-emerald-500'" />
             </span>
-            <span v-if="error">Can't reach the server · retrying</span>
+            <span v-if="error">{{ error }}</span>
             <span v-else-if="lastUpdated">Live · updated {{ updatedAgo }}</span>
             <span v-else>Connecting…</span>
           </div>
@@ -34,12 +34,18 @@
 
         <!-- Loading skeleton -->
         <div v-if="loading && !live.length" class="space-y-4" aria-busy="true">
-          <div class="h-44 animate-pulse rounded-2xl bg-zinc-200/60 dark:bg-zinc-800/50" />
-          <div class="grid gap-4 lg:grid-cols-5">
-            <div class="h-64 animate-pulse rounded-2xl bg-zinc-200/60 lg:col-span-3 dark:bg-zinc-800/50" />
-            <div class="h-64 animate-pulse rounded-2xl bg-zinc-200/60 lg:col-span-2 dark:bg-zinc-800/50" />
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            <div class="h-72 animate-pulse rounded-2xl bg-zinc-200/60 lg:col-span-2 dark:bg-zinc-800/50" />
+            <div class="h-72 animate-pulse rounded-2xl bg-zinc-200/60 dark:bg-zinc-800/50" />
           </div>
         </div>
+
+        <!-- Nothing could be loaded: never shown as "no projects" or 0% -->
+        <section v-else-if="error && !live.length" class="rounded-2xl border border-zinc-200 bg-white p-10 text-center dark:border-zinc-800 dark:bg-zinc-900/70" data-testid="dashboard-error">
+          <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">Couldn't load your tape-outs</h2>
+          <p class="mx-auto mt-1 max-w-md text-sm text-zinc-500">The server isn't answering. Your data is safe, and this page keeps trying.</p>
+          <button type="button" class="btn-primary mt-5" @click="load">Try again</button>
+        </section>
 
         <!-- No projects yet -->
         <section v-else-if="!live.length" class="rounded-2xl border border-dashed border-zinc-300 p-10 text-center dark:border-zinc-700">
@@ -53,92 +59,95 @@
           </div>
         </section>
 
-        <template v-else>
-          <!-- Tape-outs -->
-          <section class="mb-6 space-y-3" data-testid="tapeouts">
-            <article
-              v-for="p in sortedLive"
-              :key="p.id"
-              style="--accent: #10b981" class="tone rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/70 dark:hover:border-zinc-700"
-            >
-              <div class="flex flex-wrap items-start justify-between gap-4">
-                <div class="min-w-0 flex-1">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <router-link :to="`/projects/${p.id}`" class="truncate text-base font-semibold text-zinc-900 hover:text-neon-blue dark:text-white">{{ p.name }}</router-link>
-                    <span v-if="p.readiness?.foundry || p.readiness?.process_node" class="rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                      {{ [p.readiness?.foundry, p.readiness?.process_node].filter(Boolean).join(' ') }}
-                    </span>
-                    <span
-                      class="rounded-md px-2 py-0.5 text-xs font-medium"
-                      :class="p.readiness?.is_design_frozen ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'"
-                    >{{ p.readiness?.is_design_frozen ? 'Design frozen' : 'Design open' }}</span>
-                  </div>
-                  <p v-if="p.readiness?.next_step" class="mt-1.5 text-sm text-zinc-500">
-                    <span class="font-medium text-zinc-700 dark:text-zinc-300">Next:</span> {{ tidyStep(p.readiness.next_step) }}
-                  </p>
+        <div v-else data-testid="tapeouts">
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            <!-- The next tape-out -->
+            <section v-if="focus" class="card flex flex-col justify-between gap-6 p-6 sm:p-8 lg:col-span-2" data-testid="next-tapeout">
+              <div class="flex items-start justify-between gap-6">
+                <div class="min-w-0">
+                  <p class="text-sm text-zinc-500">{{ daysLeft(focus) === null || isSent(focus) ? 'Latest project' : 'Next tape-out' }}</p>
+                  <h2 class="mt-1 truncate text-xl font-semibold text-zinc-900 dark:text-white" :title="focus.name">{{ focus.name }}</h2>
+                  <p class="mt-6 font-semibold tracking-tight" :class="[countdown(focus).tone, daysLeft(focus) === null ? 'text-2xl' : 'text-4xl sm:text-5xl']">{{ countdown(focus).text }}</p>
+                  <p class="mt-2 text-sm text-zinc-500">{{ [countdown(focus).sub, techLabel(focus)].filter(Boolean).join(' · ') }}</p>
                 </div>
-                <div class="flex items-center gap-5">
-                  <div class="text-right">
-                    <template v-if="daysLeft(p) !== null">
-                      <p class="text-3xl font-semibold leading-none tabular-nums" :class="countdownTone(p)">
-                        {{ Math.abs(daysLeft(p) as number) }}<span class="ml-1 text-sm font-medium text-zinc-400">{{ Math.abs(daysLeft(p) as number) === 1 ? 'day' : 'days' }}</span>
-                      </p>
-                      <p class="mt-1 text-xs text-zinc-500">{{ (daysLeft(p) as number) < 0 ? 'late' : 'to tape-out' }} · {{ shortDate(p.targetDate) }}</p>
-                    </template>
-                    <p v-else class="text-xs text-zinc-500">No tape-out date set</p>
-                  </div>
-                  <ReadinessRing :value="Number(p.readiness?.readiness_score ?? 0)" :size="64" />
-                </div>
+                <GateRing v-if="focus.readiness" :gates="focus.gates" :size="132" :stroke="7"><span class="mt-1 text-xs text-zinc-500">gates</span></GateRing>
               </div>
-              <GateStrip v-if="p.gates.length" class="mt-4" :gates="p.gates" :link-to="`/projects/${p.id}?tab=signoffs`" />
-            </article>
-          </section>
-
-          <div class="grid gap-4 lg:grid-cols-5">
-            <!-- Needs you -->
-            <section style="--accent: #f59e0b" class="tone rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm lg:col-span-3 dark:border-zinc-800 dark:bg-zinc-900/70" data-testid="needs-you">
-              <div class="mb-2 flex items-center justify-between">
-                <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">Needs you</h2>
-                <span v-if="needs.length" class="rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums" :class="criticalCount ? 'bg-red-500/10 text-red-600 dark:text-red-300' : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'">{{ needs.length }}</span>
-              </div>
-              <TransitionGroup v-if="needs.length" tag="ul" name="row" class="divide-y divide-zinc-100 dark:divide-zinc-800">
-                <li v-for="n in needs.slice(0, showAllNeeds ? needs.length : 6)" :key="n.key" class="flex items-start gap-3 py-3">
-                  <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full" :class="SEVERITY_DOT[n.severity]" />
-                  <div class="min-w-0 flex-1">
-                    <p class="text-sm text-zinc-800 dark:text-zinc-100">{{ n.title }}</p>
-                    <p class="mt-0.5 truncate text-xs text-zinc-500">{{ n.detail }}<span v-if="live.length > 1"> · {{ n.projectName }}</span></p>
-                  </div>
-                  <button type="button" class="shrink-0 rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800" @click="openProject(n.projectId, n.tab)">
-                    {{ n.action }}
-                  </button>
-                </li>
-              </TransitionGroup>
-              <button v-if="needs.length > 6" type="button" class="mt-1 text-xs font-medium text-neon-blue hover:underline" @click="showAllNeeds = !showAllNeeds">
-                {{ showAllNeeds ? 'Show fewer' : `Show all ${needs.length}` }}
-              </button>
-              <div v-if="!needs.length" class="flex items-center gap-3 py-6 text-sm text-zinc-500">
-                <svg class="h-5 w-5 text-emerald-500" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10.5l3 3 7-7" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                Nothing needs you right now.
-              </div>
-            </section>
-
-            <!-- Activity -->
-            <section style="--accent: #0ea5e9" class="tone rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm lg:col-span-2 dark:border-zinc-800 dark:bg-zinc-900/70" data-testid="activity">
-              <div class="mb-2 flex items-center justify-between">
-                <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">Activity</h2>
-                <router-link to="/activity" class="text-xs font-medium text-zinc-500 hover:text-neon-blue">Audit log</router-link>
-              </div>
-              <ul v-if="feed.length" class="space-y-3">
-                <li v-for="e in feed.slice(0, 8)" :key="e.key" class="flex gap-3">
-                  <span class="w-14 shrink-0 pt-px text-right text-xs tabular-nums text-zinc-400">{{ relativeTime(e.at, now) }}</span>
-                  <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full" :class="e.tone === 'good' ? 'bg-emerald-500' : e.tone === 'bad' ? 'bg-red-500' : 'bg-zinc-400'" />
-                  <p class="min-w-0 text-sm text-zinc-700 dark:text-zinc-300">{{ e.text }}</p>
+              <ul v-if="focus.gates.length" class="flex flex-wrap gap-x-5 gap-y-2" aria-label="Sign-off gates">
+                <li v-for="g in sortGates(focus.gates)" :key="g.id" class="flex items-center gap-2 text-[13px] text-zinc-600 dark:text-zinc-400" :title="GATE_TONE_WORD[gateTone(g)]">
+                  <span class="h-2 w-2 rounded-full" :class="GATE_DOT[gateTone(g)]" />{{ gateLabel(g) }}<span class="sr-only">: {{ GATE_TONE_WORD[gateTone(g)] }}</span>
                 </li>
               </ul>
-              <p v-else class="py-6 text-sm text-zinc-500">No activity yet. Uploads, reviews and waivers show up here.</p>
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <p class="min-w-0 flex-1 text-sm text-zinc-600 dark:text-zinc-400">{{ statusLine(focus) }}</p>
+                <router-link :to="focusAction.to" class="btn-primary shrink-0 px-4 py-2 text-sm">{{ focusAction.label }}</router-link>
+              </div>
+            </section>
+
+            <!-- Needs you -->
+            <section class="card p-6" data-testid="needs-you">
+              <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Needs you</h2>
+              <ul v-if="needGroups.length" class="-mx-3 mt-3 space-y-1">
+                <li v-for="g in needGroups.slice(0, showAllNeeds ? undefined : 3)" :key="g.projectId">
+                  <button type="button" class="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-zinc-100 dark:hover:bg-zinc-800/60" @click="openProject(g.projectId, g.tab)">
+                    <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full" :class="SEVERITY_DOT[g.severity]" />
+                    <span class="min-w-0 flex-1">
+                      <span class="block truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{{ g.projectName }}</span>
+                      <span class="mt-0.5 block truncate text-[13px] text-zinc-500" :title="g.all">{{ g.text }}</span>
+                    </span>
+                  </button>
+                </li>
+              </ul>
+              <button v-if="needGroups.length > 3" type="button" class="mt-2 text-[13px] font-medium text-neon-blue hover:underline" @click="showAllNeeds = !showAllNeeds">
+                {{ showAllNeeds ? 'Show less' : `Show ${needGroups.length - 3} more` }}
+              </button>
+              <p v-if="!needGroups.length" class="mt-4 text-sm text-zinc-500">
+                {{ anyFailed ? "Some projects didn't load, so this may be incomplete." : "You're all caught up." }}
+              </p>
             </section>
           </div>
-        </template>
+
+          <!-- Other tape-outs -->
+          <section v-if="others.length" class="mt-10">
+            <div class="mb-4 flex items-baseline justify-between">
+              <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Other tape-outs</h2>
+              <router-link to="/projects" class="text-sm text-zinc-500 hover:text-neon-blue">{{ hiddenCount ? `View all ${totalProjects}` : 'All projects' }}</router-link>
+            </div>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <router-link v-for="p in others" :key="p.id" :to="`/projects/${p.id}`" class="card card-link flex items-center gap-4 p-5" data-testid="tapeout-row">
+                <GateRing v-if="p.readiness" :gates="p.gates" :size="60" :stroke="8" />
+                <span v-else class="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full border-4 border-zinc-200 text-zinc-400 dark:border-zinc-800">–</span>
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate text-sm font-semibold text-zinc-900 dark:text-white" :title="p.name">{{ p.name }}</span>
+                  <span class="mt-1 block truncate text-[13px] text-zinc-500">
+                    <span class="font-medium" :class="countdown(p).tone">{{ countdown(p).text }}</span><template v-if="techLabel(p)"> · {{ techLabel(p) }}</template>
+                  </span>
+                  <span v-if="!p.readiness" class="mt-1 block text-[13px] text-amber-700 dark:text-amber-300">Couldn't load its status</span>
+                  <span v-else-if="failedNames(p)" class="mt-1 block truncate text-[13px] text-red-600 dark:text-red-400">{{ failedNames(p) }} failed</span>
+                </span>
+              </router-link>
+            </div>
+          </section>
+
+          <!-- Activity -->
+          <section class="mt-10" data-testid="activity">
+            <div class="mb-4 flex items-baseline justify-between">
+              <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Recent activity</h2>
+              <router-link to="/activity" class="text-sm text-zinc-500 hover:text-neon-blue">Audit log</router-link>
+            </div>
+            <div class="card p-6">
+              <ul v-if="feed.length" class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
+                <li v-for="e in feed.slice(0, 6)" :key="e.key" class="flex items-start gap-3">
+                  <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full" :class="e.tone === 'good' ? 'bg-emerald-500' : e.tone === 'bad' ? 'bg-red-500' : 'bg-zinc-400'" />
+                  <span class="min-w-0">
+                    <span class="block text-sm text-zinc-800 dark:text-zinc-200">{{ e.text }}</span>
+                    <span class="mt-0.5 block truncate text-[13px] text-zinc-500">{{ [projectName(e.projectId), relativeTime(e.at, now)].filter(Boolean).join(' · ') }}</span>
+                  </span>
+                </li>
+              </ul>
+              <p v-else class="text-sm text-zinc-500">Uploads, reviews and waivers will show up here.</p>
+            </div>
+          </section>
+        </div>
       </main>
     </div>
   </div>
@@ -149,12 +158,14 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Sidebar from '@/components/Layout/Sidebar.vue'
 import Header from '@/components/Layout/Header.vue'
-import ReadinessRing from '@/components/Live/ReadinessRing.vue'
-import GateStrip from '@/components/Live/GateStrip.vue'
+import GateRing from '@/components/Live/GateRing.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useProjectsStore } from '@/stores/projects'
 import { createSampleProject, fetchProjectReadiness, fetchWaivers, type SignoffGate } from '@/utils/readiness-api'
-import { daysUntil, needsYou, personName, projectFeed, relativeTime, shortDate, type ProjectLive, type Severity } from '@/utils/tapeout-live'
+import {
+  GATE_TONE_WORD, daysUntil, gateLabel, gateTone, isCleared, needsYou, personName, projectFeed, relativeTime, shortDate, sortGates,
+  type GateTone, type NeedItem, type ProjectLive, type Severity,
+} from '@/utils/tapeout-live'
 
 const REFRESH_MS = 30_000
 const MAX_PROJECTS = 8
@@ -169,7 +180,6 @@ const loading = ref(true)
 const error = ref('')
 const lastUpdated = ref(0)
 const now = ref(Date.now())
-const showAllNeeds = ref(false)
 
 const SEVERITY_DOT: Record<Severity, string> = { critical: 'bg-red-500', warning: 'bg-amber-500', info: 'bg-zinc-400' }
 
@@ -192,30 +202,93 @@ const updatedAgo = computed(() => {
   return s < 5 ? 'just now' : s < 60 ? `${s}s ago` : relativeTime(new Date(lastUpdated.value).toISOString(), now.value)
 })
 
-/** "Clear 9 blocker(s) below." reads oddly away from the readiness board. */
-function tidyStep(step: string) {
-  return step
-    .replace(/\s*below\.?$/i, '')
-    .replace(/(\d+) (\w+)\(s\)/g, (_, n, w) => `${n} ${w}${Number(n) === 1 ? '' : 's'}`)
+const GATE_DOT: Record<GateTone, string> = {
+  pass: 'bg-emerald-500',
+  waived: 'bg-violet-500',
+  review: 'bg-sky-500',
+  stale: 'bg-amber-500',
+  fail: 'bg-red-500',
+  pending: 'bg-zinc-300 dark:bg-zinc-700',
 }
 
-function daysLeft(p: ProjectLive) {
-  return daysUntil(p.targetDate, now.value)
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+const daysLeft = (p: ProjectLive) => daysUntil(p.targetDate, now.value)
+const techLabel = (p: ProjectLive) => [p.readiness?.foundry, p.readiness?.process_node].filter(Boolean).join(' ')
+const isSent = (p: ProjectLive) => ['submitted', 'fab'].includes(String(p.readiness?.tapeout_status || '').toLowerCase())
+
+function failedNames(p: ProjectLive) {
+  const names = p.gates.filter((g) => gateTone(g) === 'fail').map(gateLabel)
+  return names.length > 2 ? `${names.length} gates` : names.join(', ')
 }
-function countdownTone(p: ProjectLive) {
+
+function countdown(p: ProjectLive) {
   const d = daysLeft(p)
-  if (d === null) return 'text-zinc-900 dark:text-white'
-  if (d < 0) return 'text-red-600 dark:text-red-400'
-  if (d <= 7) return 'text-amber-600 dark:text-amber-400'
-  return 'text-zinc-900 dark:text-white'
+  const plain = 'text-zinc-900 dark:text-white'
+  if (isSent(p)) return { text: 'Sent', sub: 'to the foundry', tone: 'text-emerald-600 dark:text-emerald-400' }
+  if (d === null) return { text: 'Set a tape-out date', sub: '', tone: 'text-zinc-500' }
+  const sub = shortDate(p.targetDate)
+  if (d < 0) return { text: `${plural(-d, 'day')} late`, sub, tone: 'text-red-600 dark:text-red-400' }
+  if (d === 0) return { text: 'Today', sub, tone: 'text-amber-600 dark:text-amber-400' }
+  return { text: plural(d, 'day'), sub, tone: d <= 7 ? 'text-amber-600 dark:text-amber-400' : plain }
 }
 
-const sortedLive = computed(() =>
-  [...live.value].sort((a, b) => (daysLeft(a) ?? 1e6) - (daysLeft(b) ?? 1e6)),
-)
+const totalProjects = ref(0)
+const hiddenCount = computed(() => Math.max(0, totalProjects.value - live.value.length))
+const anyFailed = computed(() => live.value.some((p) => p.failed))
 const needs = computed(() => needsYou(live.value, now.value))
-const criticalCount = computed(() => needs.value.filter((n) => n.severity === 'critical').length)
+
+/** One line per project instead of one per problem: "IR/EM failed + 2 more". */
+const showAllNeeds = ref(false)
+const needGroups = computed(() => {
+  const groups = new Map<string | number, NeedItem[]>()
+  for (const n of needs.value) groups.set(n.projectId, [...(groups.get(n.projectId) ?? []), n])
+  return [...groups.values()].map((all) => {
+    // Lead with a failed gate: it is the thing somebody has to fix.
+    const items = [...all].sort((a, b) => Number(b.key.endsWith('-fail')) - Number(a.key.endsWith('-fail')))
+    const more = items.length - 1
+    return {
+      projectId: items[0].projectId,
+      projectName: items[0].projectName,
+      severity: all[0].severity, // needs are sorted, most urgent first
+      tab: items[0].tab,
+      text: items[0].title + (more ? ` + ${more} more` : ''),
+      all: items.map((n) => n.title).join('\n'),
+    }
+  })
+})
 const feed = computed(() => projectFeed(live.value))
+
+const nextUp = computed(() => {
+  const dated = live.value.filter((p) => !isSent(p) && daysLeft(p) !== null)
+  const soonest = dated.find((p) => (daysLeft(p) as number) >= 0) ?? dated[0]
+  if (!soonest) return null
+  // Several on the same day: lead with the one furthest along.
+  const done = (p: ProjectLive) => p.gates.filter(isCleared).length
+  return dated.filter((p) => daysLeft(p) === daysLeft(soonest)).reduce((best, p) => (done(p) > done(best) ? p : best))
+})
+const projectName = (id: string | number) => live.value.find((p) => p.id === id)?.name ?? ''
+/** The project in the big card: the next to tape out, or the first one when no date is set. */
+const focus = computed(() => nextUp.value ?? live.value[0] ?? null)
+
+const focusAction = computed(() => {
+  const p = focus.value
+  if (!p) return { label: 'Open project', to: '/projects' }
+  const failed = p.gates.filter((g) => gateTone(g) === 'fail').length
+  return failed
+    ? { label: failed === 1 ? 'Fix failed gate' : 'Fix failed gates', to: `/projects/${p.id}?tab=signoffs` }
+    : { label: 'Open project', to: `/projects/${p.id}` }
+})
+const others = computed(() => live.value.filter((p) => p !== focus.value))
+
+function statusLine(p: ProjectLive) {
+  if (!p.readiness) return "Couldn't load its sign-off status. Trying again soon."
+  const failed = p.gates.filter((g) => gateTone(g) === 'fail').length
+  if (failed) return `${failedNames(p)} failed. Fix and upload a new report.`
+  if (!p.gates.length) return 'No sign-off gates yet.'
+  const left = p.gates.filter((g) => !isCleared(g)).length
+  if (!p.readiness.is_design_frozen) return 'The design is not frozen yet.'
+  return left ? `${plural(left, 'gate')} still to clear.` : 'Every gate is cleared.'
+}
 
 const creatingSample = ref(false)
 async function trySample() {
@@ -232,30 +305,42 @@ function openProject(id: string | number, tab?: string) {
   router.push({ path: `/projects/${id}`, query: tab && tab !== 'readiness' ? { tab } : {} })
 }
 
+const targetTime = (v?: string | null) => (v && !Number.isNaN(Date.parse(v)) ? Date.parse(v) : Infinity)
+
 async function load() {
   try {
     await projectsStore.loadProjects()
-    const projects = projectsStore.projects.slice(0, MAX_PROJECTS)
+    // The store keeps its old list when loading fails; that must not look like fresh data.
+    if (projectsStore.error) throw new Error(projectsStore.error)
+    totalProjects.value = projectsStore.projects.length
+    const projects = [...projectsStore.projects]
+      .sort((a, b) => {
+        const x = targetTime(a.target_tapeout_date)
+        const y = targetTime(b.target_tapeout_date)
+        return x === y ? 0 : x - y
+      })
+      .slice(0, MAX_PROJECTS)
+    const before = new Map(live.value.map((p) => [p.id, p]))
     live.value = await Promise.all(
-      projects.map(async (p) => {
-        const [readiness, waivers] = await Promise.all([
-          fetchProjectReadiness(p.id).catch(() => null),
-          fetchWaivers(p.id).catch(() => []),
-        ])
-        return {
-          id: p.id,
-          name: p.name,
-          targetDate: p.target_tapeout_date || null,
-          readiness,
-          gates: (readiness?.gates as SignoffGate[] | undefined) || [],
-          waivers,
+      projects.map(async (p): Promise<ProjectLive> => {
+        const base = { id: p.id, name: p.name, targetDate: p.target_tapeout_date || null }
+        try {
+          const [readiness, waivers] = await Promise.all([fetchProjectReadiness(p.id), fetchWaivers(p.id)])
+          return { ...base, readiness, gates: (readiness?.gates as SignoffGate[] | undefined) || [], waivers }
+        } catch {
+          const old = before.get(p.id)
+          return { ...base, readiness: old?.readiness ?? null, gates: old?.gates ?? [], waivers: old?.waivers ?? [], failed: true }
         }
       }),
     )
+    if (anyFailed.value) {
+      error.value = "Some projects didn't load · retrying"
+      return
+    }
     error.value = ''
     lastUpdated.value = Date.now()
-  } catch (e: any) {
-    error.value = e?.message || 'Failed to load'
+  } catch {
+    error.value = "Can't reach the server · retrying"
   } finally {
     loading.value = false
   }
@@ -284,13 +369,23 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.row-enter-active,
-.row-leave-active {
-  transition: all 300ms ease;
+/* One quiet surface for the whole page: no stripes, colour only where it means something. */
+.card {
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(24 24 27 / 0.06), 0 1px 3px rgb(24 24 27 / 0.05);
 }
-.row-enter-from,
-.row-leave-to {
-  opacity: 0;
-  transform: translateY(-4px);
+html.dark .card {
+  background: #141416;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.05);
+}
+.card-link {
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.card-link:hover {
+  box-shadow: 0 0 0 1px rgb(24 24 27 / 0.12), 0 4px 12px rgb(24 24 27 / 0.07);
+}
+html.dark .card-link:hover {
+  background: #1a1a1d;
 }
 </style>
