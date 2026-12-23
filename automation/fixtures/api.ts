@@ -757,6 +757,11 @@ export async function mockApi(page: Page, user: MockUser = TEST_USER) {
         return json(route, ['pass', 'fail', 'pending', 'DRC', 'LVS', 'STA', 'IR_EM', 'DFT'])
       }
       if (path.includes('/companies/can-create')) return json(route, { can_create: true })
+      // Someone already working here has a company; new-customer.spec.ts covers having none.
+      if (path.endsWith('/companies')) {
+        const q = (url.searchParams.get('search') || '').toLowerCase()
+        return json(route, [{ id: 1, name: 'E2E Tapeout Corp', status: 'Active' }].filter((c) => c.name.toLowerCase().includes(q)))
+      }
       if (path.includes('/specifications/reviewers')) {
         return json(route, [{ id: 9, name: 'Rita Reviewer', email: 'reviewer@tapeoutops.com' }])
       }

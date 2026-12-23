@@ -159,6 +159,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { ensureCompany } from '@/utils/ensure-company'
 import ImportArrange from '@/components/Common/ImportArrange.vue'
 import {
   arrangeImport, cancelImport, confirmImport, downloadImportTemplate, filesFromDrop, getImport, listImports, previewImport, undoImport,
@@ -224,6 +225,7 @@ function load(files: PickedFile[]) {
     return
   }
   void run(files.length === 1 ? `Reading ${files[0].file.name}…` : `Reading ${files.length} files…`, async () => {
+    if (!(await ensureCompany())) return
     batch.value = await previewImport(files)
     defaultProject.value = ''
     step.value = 'preview'

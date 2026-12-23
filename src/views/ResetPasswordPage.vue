@@ -257,7 +257,7 @@
                 required
                 :class="[
                   'input-field w-full pr-12',
-                  confirmPassword && newPassword && confirmPassword !== newPassword
+                  passwordMismatch
                     ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
                     : confirmPassword && newPassword && confirmPassword === newPassword
                     ? 'border-green-500 focus:border-green-500 focus:ring-green-500/20'
@@ -284,7 +284,7 @@
 
             <!-- Password Mismatch Error -->
             <Transition name="fade">
-              <div v-if="confirmPassword && newPassword && confirmPassword !== newPassword" class="mt-2 flex items-center gap-2 text-red-500 text-sm">
+              <div v-if="passwordMismatch" class="mt-2 flex items-center gap-2 text-red-500 text-sm">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
@@ -316,7 +316,7 @@
           <!-- Submit Button -->
           <button
             type="submit"
-            :disabled="isSubmitting || !newPassword || !confirmPassword || (passwordValidation && !passwordValidation.isValid) || confirmPassword !== newPassword"
+            :disabled="isSubmitting || !newPassword || !confirmPassword || !!(passwordValidation && !passwordValidation.isValid)"
             class="btn-primary w-full py-3 text-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <span v-if="isSubmitting" class="flex items-center justify-center">
@@ -386,6 +386,12 @@ const currentStepText = computed(() => {
 
 const isOtpComplete = computed(() => {
   return otpDigits.value.every(digit => digit !== '')
+})
+
+// Checked on submit; changing either password clears the message.
+const passwordMismatch = ref(false)
+watch([newPassword, confirmPassword], () => {
+  passwordMismatch.value = false
 })
 
 // Watch password changes for validation
@@ -700,7 +706,7 @@ const handleResetPassword = async () => {
   
   // Validate password match
   if (newPassword.value !== confirmPassword.value) {
-    error.value = 'Passwords do not match.'
+    passwordMismatch.value = true
     return
   }
 
