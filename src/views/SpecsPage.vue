@@ -234,9 +234,10 @@
                     <template v-else-if="spec.status === 'Rejected' && spec.rejected_by">
                       <span :title="spec.rejected_by">Rejected by {{ who(spec.rejected_by) }}</span>
                     </template>
-                    <template v-else>
+                    <template v-else-if="!oldSystemHistory(spec)">
                       —
                     </template>
+                    <span v-if="oldSystemHistory(spec)" class="block text-xs text-gray-500 dark:text-gray-400" data-testid="old-system-history">{{ oldSystemHistory(spec) }}</span>
                   </td>
                 </tr>
               </tbody>
@@ -524,6 +525,7 @@ import SpecificationsFilter from '@/components/Specifications/SpecificationsFilt
 import { onMounted, onActivated, ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { oldSystemHistory } from '@/utils/spec-history'
 import { useSpecificationsStore } from '@/stores/specifications'
 import { useProjectsStore } from '@/stores/projects'
 import { batchLinkSpecsToProject } from '@/utils/spec-linking-api'

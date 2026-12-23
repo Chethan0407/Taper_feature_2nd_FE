@@ -1,6 +1,29 @@
 import { type Page, type Route } from '@playwright/test'
 import { Users, type FrameworkUser } from '../config'
 
+const IMPORT_PREVIEW = {
+  id: 7, status: 'previewed', file_name: 'acme.zip', created_by: 'admin@example.com', created_at: '2026-12-23T10:00:00Z', company: 'Acme Silicon',
+  counts: { projects: { new: 1, exists: 1 }, specs: { new: 2, exists: 0 }, checklists: { new: 0, exists: 0 }, vendors: { new: 0, exists: 0 } },
+  problem_count: 1,
+  problems: [{ where: 'Specs, row 3', what: 'The file "ghost.pdf" isn\'t in the ZIP.' }],
+  notes: ['1 spec was approved in your old system. That is kept as history.'],
+  ignored_count: 0, ignored: [],
+  records: {
+    projects: [{ name: 'Falcon', action: 'new' }, { name: 'ChipX', action: 'exists' }],
+    specs: [{ name: 'PHY spec', action: 'new', project: 'Falcon', file: 'phy.pdf' }, { name: 'PLL spec', action: 'new' }],
+    checklists: [], vendors: [],
+  },
+}
+const IMPORT_DONE = {
+  ...IMPORT_PREVIEW, status: 'done', completed_at: '2026-12-23T10:01:00Z',
+  created: { projects: 1, specs: 2, checklists: 0, vendors: 0 },
+  speclint: { total: 2, checked: 0, blocked: 0, warnings: 0, unreadable: 0 },
+}
+const IMPORT_UNDONE = {
+  ...IMPORT_DONE, status: 'undone', undone_by: 'admin@example.com',
+  undo: { removed: { projects: 0, specs: 2, checklists: 0, vendors: 0 }, kept: [{ kind: 'Projects', name: 'Falcon', why: 'It was changed or has work in it.' }] },
+}
+
 export type MockUser = FrameworkUser
 
 /** Admin — default authenticated fixture user */
@@ -438,38 +461,12 @@ export async function mockApi(page: Page, user: MockUser = TEST_USER) {
           formats: ['csv', 'json', 'xlsx'],
         })
       }
-      if (path.includes('/imports/types')) {
-        return json(route, {
-          resources: [
-            'users',
-            'companies',
-            'projects',
-            'vendors',
-            'specifications',
-            'checklist-templates',
-            'active-checklists',
-          ].map((id) => ({ id, name: id })),
-          formats: ['json', 'zip', 'csv'],
-          max_bytes: 25 * 1024 * 1024,
-        })
-      }
+      if (/\/imports\/\d+$/.test(path)) return json(route, { ...IMPORT_DONE, speclint: { total: 2, checked: 2, blocked: 1, warnings: 0, unreadable: 0 } })
       if (path.includes('/imports/template')) {
-        const format = (url.searchParams.get('format') || 'zip').toLowerCase()
-        if (format === 'json') {
-          return json(route, {
-            schema_version: 1,
-            companies: [],
-            projects: [],
-            vendors: [],
-          })
-        }
         await route.fulfill({
           status: 200,
-          headers: {
-            'Content-Type': 'application/zip',
-            'Content-Disposition': 'attachment; filename="tapeoutops-import-template.zip"',
-          },
-          body: 'PK\u0003\u0004fake-template-zip',
+          headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
+          body: 'PK\u0003\u0004fake-template',
         })
         return
       }
@@ -775,17 +772,9 @@ export async function mockApi(page: Page, user: MockUser = TEST_USER) {
     }
 
     if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
-      if (path.includes('/imports/complete') && method === 'POST') {
-        return json(route, {
-          schema_version: 1,
-          imported_by: user.email,
-          results: {
-            companies: { created: 1, updated: 0, skipped: 0, errors: [] },
-            projects: { created: 2, updated: 1, skipped: 0, errors: [] },
-            vendors: { created: 0, updated: 0, skipped: 1, errors: [] },
-          },
-        })
-      }
+      if (/\/imports\/preview$/.test(path)) return json(route, IMPORT_PREVIEW)
+      if (/\/imports\/\d+\/confirm$/.test(path)) return json(route, IMPORT_DONE)
+      if (/\/imports\/\d+\/undo$/.test(path)) return json(route, IMPORT_UNDONE)
       if (path.includes('/freeze') || path.includes('/unfreeze')) {
         return json(route, {
           readiness_score: 72,

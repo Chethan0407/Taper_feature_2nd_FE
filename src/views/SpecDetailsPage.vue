@@ -37,6 +37,7 @@ import Header from '@/components/Layout/Header.vue'
 import Sidebar from '@/components/Layout/Sidebar.vue'
 import { useSpecificationsStore } from '@/stores/specifications'
 import { authenticatedFetch } from '@/utils/auth-requests'
+import { oldSystemHistory } from '@/utils/spec-history'
 import { statusBadgeClass } from '@/utils/status-badge'
 
 const route = useRoute()
@@ -54,6 +55,7 @@ const facts = computed<[string, string][]>(() => {
     ['File', s.file_name],
     ['Approved by', s.approved_by],
     ['Rejected by', s.rejected_by],
+    ['Before TapeOutOps', oldSystemHistory(s)],
     ['Platform', s.platform],
     ['EDA tool', s.eda_tool],
     ['Type', s.type],
