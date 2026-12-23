@@ -72,9 +72,12 @@
                 </div>
                 <GateRing v-if="focus.readiness" :gates="focus.gates" :size="132" :stroke="7"><span class="mt-1 text-xs text-zinc-500">gates</span></GateRing>
               </div>
-              <ul v-if="focus.gates.length" class="flex flex-wrap gap-x-5 gap-y-2" aria-label="Sign-off gates">
-                <li v-for="g in sortGates(focus.gates)" :key="g.id" class="flex items-center gap-2 text-[13px] text-zinc-600 dark:text-zinc-400" :title="GATE_TONE_WORD[gateTone(g)]">
-                  <span class="h-2 w-2 rounded-full" :class="GATE_DOT[gateTone(g)]" />{{ gateLabel(g) }}<span class="sr-only">: {{ GATE_TONE_WORD[gateTone(g)] }}</span>
+              <ul v-if="focus.gates.length" class="flex flex-wrap gap-x-5 gap-y-2" aria-label="Sign-off gates" data-testid="focus-gates">
+                <li v-for="c in gateChips" :key="c.key" class="flex min-w-0 items-center gap-2 text-[13px] text-zinc-600 dark:text-zinc-400" :title="c.title">
+                  <span class="h-2 w-2 shrink-0 rounded-full" :class="GATE_DOT[c.tone]" /><span class="truncate">{{ c.label }}</span><span class="sr-only">: {{ c.title }}</span>
+                </li>
+                <li v-if="hiddenGates">
+                  <router-link :to="`/projects/${focus.id}?tab=signoffs`" class="text-[13px] font-medium text-neon-blue hover:underline">{{ hiddenGates }} more</router-link>
                 </li>
               </ul>
               <div class="flex flex-wrap items-center justify-between gap-4">
@@ -277,6 +280,25 @@ const focusAction = computed(() => {
   return failed
     ? { label: failed === 1 ? 'Fix failed gate' : 'Fix failed gates', to: `/projects/${p.id}?tab=signoffs` }
     : { label: 'Open project', to: `/projects/${p.id}` }
+})
+/** Names of every gate when there are few. With many, only those that need work, and a count of the rest. */
+const MAX_GATE_NAMES = 10
+const MAX_OPEN_NAMES = 6
+const gateChips = computed(() => {
+  const gates = sortGates(focus.value?.gates ?? [])
+  const named = (g: SignoffGate) => ({ key: String(g.id), tone: gateTone(g), label: gateLabel(g), title: GATE_TONE_WORD[gateTone(g)] })
+  if (gates.length <= MAX_GATE_NAMES) return gates.map(named)
+  const done = (['pass', 'waived'] as GateTone[]).flatMap((tone) => {
+    const n = gates.filter((g) => gateTone(g) === tone).length
+    return n ? [{ key: tone, tone, label: `${n} ${GATE_TONE_WORD[tone].toLowerCase()}`, title: GATE_TONE_WORD[tone] }] : []
+  })
+  const urgency: GateTone[] = ['fail', 'stale', 'review', 'pending']
+  const open = gates.filter((g) => !isCleared(g)).sort((a, b) => urgency.indexOf(gateTone(a)) - urgency.indexOf(gateTone(b)))
+  return [...done, ...open.slice(0, MAX_OPEN_NAMES).map(named)]
+})
+const hiddenGates = computed(() => {
+  const gates = focus.value?.gates ?? []
+  return gates.length <= MAX_GATE_NAMES ? 0 : Math.max(0, gates.filter((g) => !isCleared(g)).length - MAX_OPEN_NAMES)
 })
 const others = computed(() => live.value.filter((p) => p !== focus.value))
 
