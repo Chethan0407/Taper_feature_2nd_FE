@@ -1,8 +1,5 @@
 import { test, expect } from '../fixtures'
 import { Tags } from '../config'
-import path from 'node:path'
-import { writeFileSync, mkdtempSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 
 test.describe('Admin data transfer on Settings @regression @roles', () => {
   test('admin/superuser sees Data export & import on Settings', {
@@ -14,7 +11,7 @@ test.describe('Admin data transfer on Settings @regression @roles', () => {
     const section = page.getByTestId('settings-export-section')
     await expect(section).toBeVisible({ timeout: 15_000 })
     await expect(page.getByTestId('download-complete-zip')).toBeVisible()
-    await expect(page.getByTestId('download-import-template-zip')).toBeVisible()
+    await expect(page.getByTestId('download-import-template')).toBeVisible()
     await expect(page.getByTestId('import-file-input')).toBeAttached()
     await expect(page.getByTestId('admin-exports-menu')).toBeVisible()
   })
@@ -32,15 +29,15 @@ test.describe('Admin data transfer on Settings @regression @roles', () => {
     expect(download.suggestedFilename()).toMatch(/complete-export\.zip|tapeoutops-complete/i)
   })
 
-  test('Get import template ZIP works from Settings', {
+  test('Get import template works from Settings', {
     tag: [Tags.regression],
   }, async ({ authenticated, settingsPage, page }) => {
     void authenticated
     await settingsPage.gotoData()
     const downloadPromise = page.waitForEvent('download', { timeout: 15_000 })
-    await page.getByTestId('download-import-template-zip').click()
+    await page.getByTestId('download-import-template').click()
     const download = await downloadPromise
-    expect(download.suggestedFilename()).toMatch(/import-template\.zip|tapeoutops-import/i)
+    expect(download.suggestedFilename()).toMatch(/import-template\.xlsx/i)
   })
 
   test('per-table Export users CSV from Settings', {
@@ -80,24 +77,65 @@ test.describe('Admin data transfer on Settings @regression @roles', () => {
     }
   })
 
-  test('upload existing JSON shows import results', {
+  const upload = (page: import('@playwright/test').Page, name = 'acme.zip') =>
+    page.getByTestId('import-file-input').setInputFiles({ name, mimeType: 'application/zip', buffer: Buffer.from('PK') })
+
+  test('import: preview first, then confirm, then undo', {
     tag: [Tags.regression, Tags.critical],
   }, async ({ authenticated, settingsPage, page }) => {
     void authenticated
+    const sent: string[] = []
+    page.on('request', (r) => {
+      if (r.method() === 'POST' && r.url().includes('/imports/')) sent.push(new URL(r.url()).pathname.replace(/.*\/imports/, ''))
+    })
+    let ran = false
+    await page.route(/\/api\/v1\/imports$/, (route) =>
+      route.fulfill({ json: ran ? [{ id: 7, status: 'done', file_name: 'acme.zip', created_by: 'admin@example.com', created_at: '2026-12-23T10:00:00Z', created: { projects: 1, specs: 2, checklists: 0, vendors: 0 } }] : [] }))
     await settingsPage.gotoData()
-    await expect(page.getByTestId('settings-export-section')).toBeVisible()
+    await upload(page)
 
-    const dir = mkdtempSync(path.join(tmpdir(), 'tapeout-import-'))
-    const filePath = path.join(dir, 'tapeoutops_complete_export.json')
-    writeFileSync(
-      filePath,
-      JSON.stringify({ schema_version: 1, companies: [{ name: 'Imported Co' }] }),
-    )
+    const preview = page.getByTestId('import-preview')
+    await expect(preview).toContainText('Ready to add 3 records to Acme Silicon')
+    await expect(preview).toContainText('Nothing has been saved yet')
+    await expect(page.getByTestId('import-problems')).toContainText('Specs, row 3')
+    await expect(page.getByTestId('import-notes')).toContainText('kept as history')
+    expect(sent).toEqual(['/preview'])
 
-    await page.getByTestId('import-file-input').setInputFiles(filePath)
-    await expect(page.getByTestId('import-results')).toBeVisible({ timeout: 15_000 })
-    await expect(page.getByTestId('import-results')).toContainText(/companies/i)
-    await expect(page.getByTestId('import-results')).toContainText(/projects/i)
+    ran = true
+    await page.getByTestId('import-confirm').click()
+    await expect(page.getByTestId('import-results')).toContainText('Added 1 project, 2 specs')
+    await expect(page.getByTestId('import-speclint')).toContainText('1 with blocking issues', { timeout: 10_000 })
+
+    await page.getByTestId('import-undo').click()
+    expect(sent).toEqual(['/preview', '/7/confirm']) // asks first
+    await page.getByTestId('import-undo-confirm').click()
+    await expect(page.getByTestId('import-results')).toContainText('Removed 2 specs')
+    await expect(page.getByTestId('import-kept')).toContainText('Falcon')
+  })
+
+  test('import: an unusable file says why, and nothing is previewed', {
+    tag: [Tags.regression],
+  }, async ({ authenticated, settingsPage, page }) => {
+    void authenticated
+    await page.route('**/api/v1/imports/preview', (route) => route.fulfill({ status: 400, json: { detail: 'That ZIP is empty.' } }))
+    await settingsPage.gotoData()
+    await upload(page)
+    await expect(page.getByTestId('import-error')).toHaveText('That ZIP is empty.')
+    await expect(page.getByTestId('import-preview')).toHaveCount(0)
+  })
+
+  test('an old approval is shown as history, not as approved here', {
+    tag: [Tags.regression, Tags.critical],
+  }, async ({ authenticated, page }) => {
+    void authenticated
+    await page.route(/\/api\/v1\/specifications\/?(\?.*)?$/, (route) => route.fulfill({ json: [{
+      id: '11111111-1111-1111-1111-111111111111', name: 'PHY spec', file_name: 'phy.pdf', mime_type: 'application/pdf', file_path: 'x',
+      uploaded_by: 'admin@example.com', uploaded_on: '2026-12-23T10:00:00Z', status: 'Pending',
+      legacy_status: 'Approved', legacy_approved_by: 'A. Rao', legacy_approved_on: '2026-02-01',
+    }] }))
+    await page.goto('/specs')
+    await expect(page.getByTestId('old-system-history')).toHaveText('Approved in the old system by A. Rao, 2026-02-01')
+    await expect(page.getByText('Approved by', { exact: false })).toHaveCount(0)
   })
 
   test('engineer does not see Data transfer on Settings', {

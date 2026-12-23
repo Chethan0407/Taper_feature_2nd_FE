@@ -23,27 +23,6 @@ export type ExportTypesResponse = {
   formats?: Array<{ id?: string; value?: string; name?: string; label?: string } | string>
 }
 
-export type ImportTypesResponse = {
-  resources?: Array<{ id?: string; value?: string; name?: string; label?: string; columns?: string[] }>
-  formats?: Array<{ id?: string; value?: string; name?: string; label?: string } | string>
-  max_bytes?: number
-  notes?: string
-}
-
-export type ImportResultBucket = {
-  created?: number
-  updated?: number
-  skipped?: number
-  errors?: Array<string | { message?: string; detail?: string }>
-}
-
-export type ImportCompleteResponse = {
-  schema_version?: number
-  imported_by?: string
-  results?: Record<string, ImportResultBucket>
-  message?: string
-}
-
 function parseFilename(res: Response, fallback: string): string {
   const disp = res.headers.get('Content-Disposition')
   if (!disp) return fallback
@@ -141,67 +120,4 @@ export async function downloadCompleteExport(format: 'json' | 'zip' = 'zip') {
   const blob = await res.blob()
   triggerBlobDownload(blob, parseFilename(res, 'tapeoutops-complete-export.zip'))
   return null
-}
-
-export async function fetchImportTypes(): Promise<ImportTypesResponse> {
-  const res = await authenticatedFetch('/api/v1/imports/types')
-  if (!res.ok) {
-    const text = await res.text().catch(() => '')
-    throw new Error(denyMessage(res.status, text || 'Failed to load import options'))
-  }
-  return res.json()
-}
-
-/** Download empty template — GET /api/v1/imports/template?format=json|zip */
-export async function downloadImportTemplate(format: 'json' | 'zip' = 'zip') {
-  const res = await authenticatedFetch(`/api/v1/imports/template?format=${format}`)
-  if (!res.ok) {
-    const text = await res.text().catch(() => '')
-    throw new Error(denyMessage(res.status, text || 'Failed to download import template'))
-  }
-
-  const contentType = (res.headers.get('Content-Type') || '').toLowerCase()
-  if (format === 'json' || contentType.includes('application/json')) {
-    const data = await res.json()
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-    triggerBlobDownload(blob, parseFilename(res, 'tapeoutops-import-template.json'))
-    return data
-  }
-
-  const blob = await res.blob()
-  triggerBlobDownload(blob, parseFilename(res, 'tapeoutops-import-template.zip'))
-  return null
-}
-
-/**
- * Upload existing data — POST /api/v1/imports/complete
- * multipart field: file (.json, .zip, or .csv with ?resource=)
- */
-export async function uploadImportComplete(
-  file: File,
-  opts: { resource?: ExportResource } = {},
-): Promise<ImportCompleteResponse> {
-  const params = new URLSearchParams()
-  if (opts.resource && file.name.toLowerCase().endsWith('.csv')) {
-    params.set('resource', opts.resource)
-  }
-  const qs = params.toString()
-  const url = qs ? `/api/v1/imports/complete?${qs}` : '/api/v1/imports/complete'
-
-  const body = new FormData()
-  body.append('file', file)
-
-  const res = await authenticatedFetch(url, { method: 'POST', body })
-  if (!res.ok) {
-    const text = await res.text().catch(() => '')
-    let detail = text
-    try {
-      const j = JSON.parse(text)
-      detail = j.detail || j.message || text
-    } catch {
-      /* ignore */
-    }
-    throw new Error(denyMessage(res.status, detail || `Import failed (${res.status})`))
-  }
-  return res.json()
 }

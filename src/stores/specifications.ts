@@ -38,6 +38,10 @@ export interface Specification {
   created_at?: string
   updated_at?: string
   approved_by?: string | null
+  // What the company's old system said. History only, never an approval here.
+  legacy_status?: string | null
+  legacy_approved_by?: string | null
+  legacy_approved_on?: string | null
   rejected_by?: string | null
   speclint?: { state: string; summary?: string; at?: string } | null
 }
