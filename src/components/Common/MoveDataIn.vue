@@ -11,26 +11,27 @@
       >
         <input
           type="file"
+          multiple
           class="sr-only"
-          accept=".zip,.xlsx,.xlsm,.csv"
           data-testid="import-file-input"
           :disabled="!!busy"
           @change="onPick"
         />
         <span class="block text-sm font-medium text-slate-900 dark:text-white">
-          {{ busy || 'Drop a ZIP or Excel file here, or click to choose' }}
+          {{ busy || 'Drop your files or folders here, or click to choose' }}
         </span>
         <span class="mt-1 block text-xs text-slate-500 dark:text-gray-400">
           {{ busy ? 'Large files can take a few minutes.' : 'You see a preview first. Nothing is saved until you confirm.' }}
         </span>
       </label>
       <ul class="mt-4 space-y-1.5 text-sm text-slate-600 dark:text-gray-300">
-        <li><strong class="font-medium text-slate-900 dark:text-white">Only have files?</strong> ZIP your spec folders. Each top folder becomes a project.</li>
+        <li><strong class="font-medium text-slate-900 dark:text-white">Bring it as it is.</strong> Excel, CSV, PDF, Word, ZIPs or whole folders, with any column names. We work out what is what, and you can correct it before saving.</li>
         <li>
-          <strong class="font-medium text-slate-900 dark:text-white">Have a list too?</strong>
-          Fill in our
-          <button type="button" class="underline underline-offset-2 hover:text-slate-900 dark:hover:text-white" data-testid="download-import-template" @click="getTemplate">Excel template</button>
-          and put it in the same ZIP. Your own Excel works if its columns have clear names.
+          <label class="cursor-pointer underline underline-offset-2 focus-within:text-slate-900 hover:text-slate-900 dark:focus-within:text-white dark:hover:text-white">
+            Choose a folder<input type="file" webkitdirectory class="sr-only" data-testid="import-folder-input" :disabled="!!busy" @change="onPick" />
+          </label>
+          · Starting from nothing? Use our
+          <button type="button" class="underline underline-offset-2 hover:text-slate-900 dark:hover:text-white" data-testid="download-import-template" @click="getTemplate">Excel template</button>.
         </li>
       </ul>
     </template>
@@ -41,6 +42,10 @@
         {{ newTotal ? `Ready to add ${newTotal} ${newTotal === 1 ? 'record' : 'records'}` : 'Nothing new to add' }}{{ newTotal && batch.company ? ` to ${batch.company}` : '' }}
       </h4>
       <p class="mt-0.5 break-words text-sm text-slate-500 dark:text-gray-400">{{ batch.file_name }}. Nothing has been saved yet.</p>
+
+      <p v-if="unsure" class="mt-3 text-sm text-amber-700 dark:text-amber-300" data-testid="import-unsure">
+        We couldn't tell what is in {{ unsure === 1 ? 'one of your sheets' : `${unsure} of your sheets` }}. Say what {{ unsure === 1 ? 'it is' : 'they are' }} below.
+      </p>
 
       <dl class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div v-for="k in KINDS" :key="k" class="rounded-lg bg-slate-100 p-3 dark:bg-white/5">
@@ -65,6 +70,8 @@
       <ul v-if="batch.notes?.length" class="mt-4 list-disc space-y-1 pl-5 text-sm text-slate-600 dark:text-gray-300" data-testid="import-notes">
         <li v-for="n in batch.notes" :key="n">{{ n }}</li>
       </ul>
+
+      <ImportArrange v-if="batch.fields && (batch.tables?.length || batch.loose_specs || defaultProject)" v-model:default-project="defaultProject" :batch="batch" :open="!!unsure" :busy="!!busy" @change="arrange" />
 
       <div class="mt-4 divide-y divide-slate-200 dark:divide-white/10">
         <details v-for="k in KINDS.filter((x) => batch?.records?.[x]?.length)" :key="k" class="py-2">
@@ -152,9 +159,10 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import ImportArrange from '@/components/Common/ImportArrange.vue'
 import {
-  cancelImport, confirmImport, downloadImportTemplate, getImport, listImports, previewImport, undoImport,
-  type ImportBatch, type ImportKind,
+  arrangeImport, cancelImport, confirmImport, downloadImportTemplate, filesFromDrop, getImport, listImports, previewImport, undoImport,
+  type ImportBatch, type ImportKind, type ImportTable, type PickedFile,
 } from '@/utils/imports-api'
 
 const KINDS: ImportKind[] = ['projects', 'specs', 'checklists', 'vendors']
@@ -168,6 +176,7 @@ const asking = ref<number | null>(null)
 const busy = ref('')
 const error = ref('')
 const dragging = ref(false)
+const defaultProject = ref('')
 let timer: ReturnType<typeof setTimeout> | undefined
 
 const newTotal = computed(() => KINDS.reduce((n, k) => n + (batch.value?.counts[k].new || 0), 0))
@@ -204,26 +213,48 @@ async function run(label: string, fn: () => Promise<void>) {
   }
 }
 
-function load(file?: File) {
-  if (!file) return
-  if (file.size > MAX_BYTES) {
-    error.value = 'That file is larger than 95 MB. Split it, for example one ZIP per project.'
+function load(files: PickedFile[]) {
+  if (!files.length) return
+  if (files.length > 900) {
+    error.value = 'That is a lot of files at once. ZIP the folder first, or bring one project at a time.'
     return
   }
-  void run(`Reading ${file.name}…`, async () => {
-    batch.value = await previewImport(file)
+  if (files.reduce((n, f) => n + f.file.size, 0) > MAX_BYTES) {
+    error.value = 'That is more than 95 MB at once. Bring it in smaller groups, for example one project at a time.'
+    return
+  }
+  void run(files.length === 1 ? `Reading ${files[0].file.name}…` : `Reading ${files.length} files…`, async () => {
+    batch.value = await previewImport(files)
+    defaultProject.value = ''
     step.value = 'preview'
   })
 }
 function onPick(e: Event) {
   const input = e.target as HTMLInputElement
-  load(input.files?.[0])
+  load([...(input.files ?? [])].map((file) => ({ file, path: file.webkitRelativePath || file.name })))
   input.value = ''
 }
-function onDrop(e: DragEvent) {
+async function onDrop(e: DragEvent) {
   dragging.value = false
-  load(e.dataTransfer?.files?.[0])
+  if (!e.dataTransfer || busy.value) return
+  try {
+    load(await filesFromDrop(e.dataTransfer))
+  } catch {
+    error.value = "Your browser couldn't read that folder. ZIP it and drop the ZIP here."
+  }
 }
+
+/** Sheets nobody has placed yet. A spreadsheet that is itself a spec is listed under specs, so it isn't one of them. */
+const unsure = computed(() => {
+  const specFiles = new Set(batch.value?.records?.specs.map((r) => r.file))
+  return (batch.value?.tables ?? []).filter((t) => t.kind === 'skip' && !specFiles.has(t.source) && !placed.value.has(t.id)).length
+})
+const placed = ref(new Set<string>()) // sheets the person chose to leave out
+const arrange = (tables: ImportTable[]) =>
+  run('Updating the preview…', async () => {
+    placed.value = new Set(tables.filter((t) => t.kind === 'skip').map((t) => t.id))
+    batch.value = await arrangeImport(batch.value!.id, tables, defaultProject.value.trim())
+  })
 
 const getTemplate = () => run('Getting the template…', downloadImportTemplate)
 const refreshPast = async () => {
