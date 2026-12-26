@@ -21,6 +21,12 @@ export interface VendorActivity {
   time: string
 }
 
+/** What the server says went wrong, in its own words. */
+async function reason(res: Response, fallback: string) {
+  const data = await res.json().catch(() => null)
+  return typeof data?.detail === 'string' ? data.detail : fallback
+}
+
 export const useVendorsStore = defineStore('vendors', () => {
   const vendors: Ref<Vendor[]> = ref([])
   const loading = ref(false)
@@ -37,7 +43,7 @@ export const useVendorsStore = defineStore('vendors', () => {
       const res = await fetch(API_BASE, {
         headers: authStore.token ? { 'Authorization': `Bearer ${authStore.token}` } : undefined
       })
-      if (!res.ok) throw new Error('Failed to load vendors')
+      if (!res.ok) throw new Error(await reason(res, 'Failed to load vendors'))
       vendors.value = await res.json()
     } catch (e: any) {
       error.value = e.message || 'Failed to load vendors'
@@ -74,7 +80,7 @@ export const useVendorsStore = defineStore('vendors', () => {
         },
         body: JSON.stringify(requestBody)
       })
-      if (!res.ok) throw new Error('Failed to create vendor')
+      if (!res.ok) throw new Error(await reason(res, 'Failed to create vendor'))
       const newVendor = await res.json()
       vendors.value.push(newVendor)
       return newVendor
@@ -94,7 +100,7 @@ export const useVendorsStore = defineStore('vendors', () => {
       const res = await fetch(`${API_BASE}${id}`, {
         headers: authStore.token ? { 'Authorization': `Bearer ${authStore.token}` } : undefined
       })
-      if (!res.ok) throw new Error('Failed to fetch vendor details')
+      if (!res.ok) throw new Error(await reason(res, 'Failed to fetch vendor details'))
       return await res.json()
     } catch (e: any) {
       error.value = e.message || 'Failed to fetch vendor details'
@@ -132,7 +138,7 @@ export const useVendorsStore = defineStore('vendors', () => {
         },
         body: JSON.stringify(requestBody)
       })
-      if (!res.ok) throw new Error('Failed to update vendor')
+      if (!res.ok) throw new Error(await reason(res, 'Failed to update vendor'))
       const updatedVendor = await res.json()
       const idx = vendors.value.findIndex(v => v.id === updatedVendor.id)
       if (idx !== -1) vendors.value[idx] = updatedVendor
@@ -154,7 +160,7 @@ export const useVendorsStore = defineStore('vendors', () => {
         method: 'DELETE',
         headers: authStore.token ? { 'Authorization': `Bearer ${authStore.token}` } : undefined
       })
-      if (!res.ok) throw new Error('Failed to delete vendor')
+      if (!res.ok) throw new Error(await reason(res, 'Failed to delete vendor'))
       vendors.value = vendors.value.filter(v => v.id !== id)
     } catch (e: any) {
       error.value = e.message || 'Failed to delete vendor'
@@ -176,7 +182,7 @@ export const useVendorsStore = defineStore('vendors', () => {
         headers: authStore.token ? { 'Authorization': `Bearer ${authStore.token}` } : undefined,
         body: formData
       })
-      if (!res.ok) throw new Error('Failed to upload NDA')
+      if (!res.ok) throw new Error(await reason(res, 'Failed to upload NDA'))
       return await res.json()
     } catch (e: any) {
       error.value = e.message || 'Failed to upload NDA'
@@ -191,7 +197,7 @@ export const useVendorsStore = defineStore('vendors', () => {
       headers: authStore.token ? { Authorization: `Bearer ${authStore.token}` } : undefined,
     })
     if (res.status === 404) return []
-    if (!res.ok) throw new Error('Failed to list NDAs')
+    if (!res.ok) throw new Error(await reason(res, 'Failed to list NDAs'))
     const data = await res.json()
     if (Array.isArray(data)) return data
     if (Array.isArray(data?.items)) return data.items
@@ -203,7 +209,7 @@ export const useVendorsStore = defineStore('vendors', () => {
     const res = await fetch(`${API_BASE}${vendorId}/nda/${ndaId}/download`, {
       headers: authStore.token ? { Authorization: `Bearer ${authStore.token}` } : undefined,
     })
-    if (!res.ok) throw new Error('Failed to download NDA')
+    if (!res.ok) throw new Error(await reason(res, 'Failed to download NDA'))
     const blob = await res.blob()
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -223,7 +229,7 @@ export const useVendorsStore = defineStore('vendors', () => {
       const res = await fetch(`${API_BASE}${id}/timeline`, {
         headers: authStore.token ? { 'Authorization': `Bearer ${authStore.token}` } : undefined
       })
-      if (!res.ok) throw new Error('Failed to fetch timeline')
+      if (!res.ok) throw new Error(await reason(res, 'Failed to fetch timeline'))
       const data = await res.json()
       if (Array.isArray(data)) return data as VendorActivity[]
       if (Array.isArray(data?.items)) return data.items as VendorActivity[]
@@ -250,7 +256,7 @@ export const useVendorsStore = defineStore('vendors', () => {
         },
         body: JSON.stringify(payload)
       })
-      if (!res.ok) throw new Error('Failed to acknowledge')
+      if (!res.ok) throw new Error(await reason(res, 'Failed to acknowledge'))
       return await res.json()
     } catch (e: any) {
       error.value = e.message || 'Failed to acknowledge'

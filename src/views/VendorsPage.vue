@@ -17,7 +17,7 @@
           <div class="module-panel module-panel-accent overflow-hidden p-6">
             <div class="mb-6 flex items-center justify-between">
               <h2 class="module-section-title">Vendor Partners</h2>
-              <button class="btn-primary" @click="showVendorModal = true">Add Vendor</button>
+              <button v-if="canManage" class="btn-primary" @click="showVendorModal = true">Add Vendor</button>
             </div>
             <div v-if="error" class="mb-4 text-center text-red-500">{{ error }}</div>
             <div v-if="loading" class="mb-4 text-center text-gray-400">Loading...</div>
@@ -51,7 +51,7 @@
                     <span :class="getStatusClass(vendor.status)">
                       {{ vendor.status }}
                     </span>
-                    <div class="relative">
+                    <div v-if="canManage" class="relative">
                       <button
                         type="button"
                         class="rounded-lg p-2 text-gray-400 transition-colors hover:bg-gray-200 hover:text-gray-700 dark:hover:bg-dark-600 dark:hover:text-gray-200"
@@ -142,6 +142,7 @@
                       <span>Linked Specifications</span>
                     </label>
                     <button 
+                      v-if="canManage"
                       @click="openLinkSpecModal"
                       data-testid="link-spec-button"
                       class="px-3 py-1.5 text-xs font-medium text-neon-blue hover:text-neon-purple border border-neon-blue/30 hover:border-neon-blue/50 rounded-lg transition-all hover:bg-neon-blue/10"
@@ -162,6 +163,7 @@
                         <span class="font-medium truncate">{{ getSpecName(specId) }}</span>
                       </div>
                       <button 
+                        v-if="canManage"
                         @click="unlinkSpecFromVendor(specId)"
                         class="ml-2 text-red-400 hover:text-red-300 transition-colors p-1 flex-shrink-0"
                         title="Unlink specification"
@@ -184,6 +186,7 @@
                       <span>Linked Checklists</span>
                     </label>
                     <button 
+                      v-if="canManage"
                       @click="openLinkChecklistModal"
                       data-testid="link-checklist-button"
                       class="px-3 py-1.5 text-xs font-medium text-neon-blue hover:text-neon-purple border border-neon-blue/30 hover:border-neon-blue/50 rounded-lg transition-all hover:bg-neon-blue/10"
@@ -204,6 +207,7 @@
                         <span class="font-medium truncate">{{ getChecklistName(checklistId) }}</span>
                       </div>
                       <button 
+                        v-if="canManage"
                         @click="unlinkChecklistFromVendor(checklistId)"
                         class="ml-2 text-red-400 hover:text-red-300 transition-colors p-1 flex-shrink-0"
                         title="Unlink checklist"
@@ -220,7 +224,7 @@
                 <div data-testid="vendor-nda-section">
                   <div class="mb-3 flex items-center justify-between">
                     <label class="text-sm font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-200">NDAs</label>
-                    <label class="cursor-pointer rounded-lg border border-neon-blue/30 px-3 py-1.5 text-xs font-medium text-neon-blue hover:bg-neon-blue/10">
+                    <label v-if="canManage" class="cursor-pointer rounded-lg border border-neon-blue/30 px-3 py-1.5 text-xs font-medium text-neon-blue hover:bg-neon-blue/10">
                       {{ ndaUploading ? 'Uploading…' : '+ Upload NDA' }}
                       <input type="file" class="hidden" :disabled="ndaUploading" @change="onNdaUpload" />
                     </label>
@@ -267,7 +271,7 @@
                 </div>
 
                 <!-- Acknowledge linked spec -->
-                <div v-if="previewLinkedSpecs.length" data-testid="vendor-acknowledge-section">
+                <div v-if="canManage && previewLinkedSpecs.length" data-testid="vendor-acknowledge-section">
                   <label class="mb-2 block text-sm font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-200">Acknowledge spec</label>
                   <div class="flex flex-wrap gap-2">
                     <select v-model="ackSpecId" class="input-field flex-1 text-sm">
@@ -292,10 +296,10 @@
                   <button @click="closeVendorPreview" class="btn-secondary rounded-lg px-6 py-3 font-medium transition-colors">
                     Close
                   </button>
-                  <button @click="handleEdit(selectedVendorPreview)" class="btn-primary rounded-lg px-8 py-3 font-semibold">
+                  <button v-if="canManage" @click="handleEdit(selectedVendorPreview)" class="btn-primary rounded-lg px-8 py-3 font-semibold">
                     Edit Vendor
                   </button>
-                  <button @click="confirmDelete(selectedVendorPreview)" class="px-6 py-3 rounded-lg font-medium bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500/20 hover:text-red-300 hover:border-red-500/50 transition-colors">
+                  <button v-if="canManage" @click="confirmDelete(selectedVendorPreview)" class="px-6 py-3 rounded-lg font-medium bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500/20 hover:text-red-300 hover:border-red-500/50 transition-colors">
                     Delete
                   </button>
                 </div>
@@ -652,8 +656,12 @@ import { authenticatedFetch } from '@/utils/auth-requests'
 import type { Vendor } from '@/stores/vendors'
 import { statusBadgeClass } from '@/utils/status-badge'
 import { vendorAccent } from '@/utils/vendor-accent'
+import { useAuthStore } from '@/stores/auth'
 
 const vendorsStore = useVendorsStore()
+const authStore = useAuthStore()
+/** Vendors get design data, so only managers and admins change them. */
+const canManage = computed(() => authStore.can('configure'))
 const loading = computed(() => vendorsStore.loading)
 const error = computed(() => vendorsStore.error)
 const showSuccessToast = ref(false)

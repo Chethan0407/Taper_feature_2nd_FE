@@ -187,6 +187,7 @@
                         </svg>
                       </button>
                       <button
+                        v-if="canDelete(spec)"
                         class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-red-500 bg-gray-100 transition-colors hover:bg-red-50 dark:bg-dark-800 dark:hover:bg-red-100/10"
                         @click.stop.prevent="() => confirmAndDelete(spec.id)"
                         title="Delete"
@@ -214,6 +215,7 @@
                           </svg>
                         </button>
                         <button
+                          v-if="canDelete(spec)"
                           class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-red-500 bg-gray-100 transition-colors hover:bg-red-50 dark:bg-dark-800 dark:hover:bg-red-100/10"
                           @click.stop.prevent="() => confirmAndDelete(spec.id)"
                           title="Delete"
@@ -749,6 +751,12 @@ const fetchReviewers = async () => {
 function canDecide(spec: { uploaded_by?: string }) {
   if (authStore.user?.is_superuser) return true
   return !!authStore.user?.permissions?.can_approve && spec.uploaded_by?.toLowerCase() !== authStore.user?.email?.toLowerCase()
+}
+
+/** Your own upload, or any if you manage the company's setup. */
+function canDelete(spec: { uploaded_by?: string }) {
+  if (authStore.can('configure')) return true
+  return authStore.can('upload_evidence') && spec.uploaded_by?.toLowerCase() === authStore.user?.email?.toLowerCase()
 }
 
 /** Show a person's name where we know it; the email stays in the tooltip. */
