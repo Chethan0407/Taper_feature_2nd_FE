@@ -1,4 +1,6 @@
 import { test, expect } from '../fixtures'
+import { ENGINEER_USER } from '../fixtures/api'
+import { seedFeatureData } from '../fixtures/seed'
 
 /**
  * Roles / permissions — superuser vs engineer.
@@ -57,5 +59,30 @@ test.describe('Roles & permissions @roles @regression', () => {
     await expect(page).toHaveURL(/\/dashboard/)
     const notice = page.getByText(/system usage is superuser-only|system usage is admin-only/i)
     await expect(notice).toBeVisible({ timeout: 10_000 })
+  })
+
+  test('vendor buttons only show to people who manage vendors', { tag: ['@roles', '@regression'] }, async ({
+    authenticatedEngineer,
+    vendorsPage,
+    page,
+  }) => {
+    void authenticatedEngineer
+    await seedFeatureData(page)
+    let configure = false
+    await page.route(/\/api\/v1\/(auth\/)?me$/, (route) =>
+      route.fulfill({ json: { ...ENGINEER_USER, permissions: { can_edit: true, perms: { configure } } } }))
+
+    await vendorsPage.goto()
+    await expect(page.getByText(/E2E Foundry Co/i).first()).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('button', { name: 'Add Vendor' })).toHaveCount(0)
+    await page.getByText(/E2E Foundry Co/i).first().click()
+    const preview = page.getByTestId('vendor-preview-modal')
+    await expect(preview.getByRole('button', { name: 'Close', exact: true })).toBeVisible()
+    await expect(preview.getByRole('button', { name: /edit vendor|^delete$|link spec/i })).toHaveCount(0)
+    await expect(preview.getByText('+ Upload NDA')).toHaveCount(0)
+
+    configure = true
+    await page.reload()
+    await expect(page.getByRole('button', { name: 'Add Vendor' })).toBeVisible({ timeout: 15_000 })
   })
 })
