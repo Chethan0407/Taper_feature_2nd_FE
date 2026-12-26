@@ -20,12 +20,23 @@ export function getThemePreference(): ThemePreference {
   return currentTheme.value
 }
 
-function applyToDocument(pref: ThemePreference): void {
+/** The public website (landing, about, privacy...) is designed dark only. Same list in index.html. */
+const DARK_ONLY = ['/', '/about', '/privacy', '/terms', '/security', '/documentation']
+let darkOnly = false
+
+function applyToDocument(saved: ThemePreference): void {
   if (typeof document === 'undefined') return
+  const pref = darkOnly ? 'dark' : saved
   const root = document.documentElement
   root.classList.toggle('dark', pref === 'dark')
   root.style.backgroundColor = BG[pref]
   root.style.colorScheme = pref
+}
+
+/** Show a page in the theme it needs, without touching the person's saved choice. */
+export function applyThemeForPath(path: string): void {
+  darkOnly = DARK_ONLY.includes(path.replace(/\/+$/, '') || '/')
+  applyToDocument(currentTheme.value)
 }
 
 /** Re-apply the saved theme to <html>. */
@@ -46,5 +57,5 @@ export function toggleTheme(): void {
 /** Call once at app bootstrap. */
 export function initTheme(): void {
   currentTheme.value = readPreference()
-  applyToDocument(currentTheme.value)
+  applyThemeForPath(window.location.pathname)
 }

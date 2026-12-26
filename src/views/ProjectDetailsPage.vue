@@ -1864,7 +1864,7 @@ const loadQualityScore = async (projectId: string) => {
       console.warn('⚠️ Full error response:', errorText)
       // Set to null if API fails - will show 0.0% in UI
       dashboardData.value.qualityScore = null
-      showToast('Failed to load quality score. Please check console for details.', true)
+      showToast("The quality score didn't load. Refresh the page to try again.", true)
       return
     }
     
@@ -1919,7 +1919,7 @@ const loadQualityScore = async (projectId: string) => {
     console.error('❌ Error details:', err.message, err.stack)
     // Set to null on error - will show 0.0% in UI
     dashboardData.value.qualityScore = null
-    showToast('Error loading quality score. Please check console for details.', true)
+    showToast("The quality score didn't load. Refresh the page to try again.", true)
   } finally {
     qualityScoreLoading.value = false
     qualityScoreFetchedOnce.value = true
