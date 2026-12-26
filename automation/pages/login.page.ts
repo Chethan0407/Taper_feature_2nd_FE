@@ -26,7 +26,7 @@ export class LoginPage extends BasePage {
   }
 
   signUpLink(): Locator {
-    return this.page.getByRole('link', { name: /sign up/i }).first()
+    return this.page.getByRole('link', { name: /create your account/i }).first()
   }
 
   supportEmail(): Locator {

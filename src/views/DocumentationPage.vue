@@ -55,7 +55,7 @@
             </p>
             <ol class="list-decimal list-inside space-y-2 text-gray-300 ml-4">
               <li>Navigate to the <router-link to="/login" class="text-neon-blue hover:underline">Login page</router-link></li>
-              <li>Click "Sign up" to create a new account</li>
+              <li>Open the link in your invite, or click "Create your account" and use the invited email address</li>
               <li>Enter your full name, company email, and create a secure password</li>
               <li>Verify your email address using the OTP sent to your inbox</li>
               <li>Once verified, you can log in and start using TapeOutOps</li>
