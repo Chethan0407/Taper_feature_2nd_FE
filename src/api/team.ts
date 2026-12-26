@@ -31,6 +31,8 @@ export type TeamMember = {
   is_active?: boolean
   deactivated: boolean
   is_superuser?: boolean
+  /** Joined before invites were required: an admin keeps or removes them. */
+  needs_review?: boolean
 }
 
 export type TeamInvite = {
@@ -147,6 +149,12 @@ export const bulkInvite = (body: { text: string; roles: Role[]; all_projects: bo
     '/invites/bulk',
     json('POST', body),
   )
+export const keepMember = (id: number) => call<TeamMember>(`/members/${id}/keep`, json('POST'))
+
+/** TapeOutOps staff only: open a workspace for a new company by inviting the person who runs it. */
+export type NewCompanies = { invites: TeamInvite[]; refused: { email: string; when: string }[] }
+export const fetchNewCompanies = () => call<NewCompanies>('/companies')
+export const inviteCompany = (email: string) => call<TeamInvite>('/companies', json('POST', { email }))
 export const revokeInvite = (id: number) => call<{ ok: boolean }>(`/invites/${id}`, json('DELETE'))
 /** Invite tokens are stored hashed, so a link can only be shown when it's made: this makes a new one. */
 export const newInviteLink = (id: number) => call<TeamInvite>(`/invites/${id}/link`, json('POST'))

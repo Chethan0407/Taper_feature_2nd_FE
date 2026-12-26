@@ -5,7 +5,7 @@
         <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Organization</h2>
         <p class="text-sm text-slate-500 dark:text-gray-400">
           Seat, role, project, domain and sign-off authority are set separately. One paid seat per person — however
-          many roles or projects they have. Viewers and external vendors are free.
+          many roles or projects they have. Viewers and external vendors are free. Only people you invite can join.
         </p>
       </div>
 
@@ -42,12 +42,12 @@
       </p>
 
       <!-- Tabs -->
-      <div class="flex gap-1 border-b border-slate-200 dark:border-dark-600">
+      <div class="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-slate-200 dark:border-dark-600">
         <button
           v-for="t in tabs"
           :key="t.key"
           type="button"
-          class="-mb-px border-b-2 px-3 py-2 text-sm font-medium"
+          class="-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium"
           :class="tab === t.key
             ? 'border-emerald-500 text-emerald-700 dark:text-emerald-400'
             : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-gray-200'"
@@ -90,13 +90,7 @@
           <template v-else>
             <div>
               <p class="mb-1 text-sm font-medium text-slate-700 dark:text-gray-300">Project access</p>
-              <label class="mr-4 text-sm"><input v-model="inv.all_projects" type="radio" :value="true" class="mr-1" />All projects</label>
-              <label class="text-sm"><input v-model="inv.all_projects" type="radio" :value="false" class="mr-1" />Specific projects</label>
-              <div v-if="!inv.all_projects" class="mt-2 flex max-h-40 flex-wrap gap-2 overflow-y-auto">
-                <label v-for="p in projects" :key="p.id" class="chip" :class="inv.project_ids.includes(p.id) && 'chip-on'">
-                  <input v-model="inv.project_ids" type="checkbox" :value="p.id" class="hidden" />{{ p.name }}
-                </label>
-              </div>
+              <ProjectPicker v-model:all="inv.all_projects" v-model:ids="inv.project_ids" :projects="projects" />
             </div>
             <div>
               <p class="mb-1 text-sm font-medium text-slate-700 dark:text-gray-300">
@@ -127,6 +121,10 @@
             <p class="mb-1 text-sm font-medium text-slate-700 dark:text-gray-300">Default roles</p>
             <RolePicker v-model="bulk.roles" :options="grantableRoles.filter((r) => r.value !== 'vendor')" />
           </div>
+          <div>
+            <p class="mb-1 text-sm font-medium text-slate-700 dark:text-gray-300">Project access</p>
+            <ProjectPicker v-model:all="bulk.all_projects" v-model:ids="bulk.project_ids" :projects="projects" />
+          </div>
           <div class="flex items-center justify-between">
             <p class="text-xs text-slate-500">{{ bulkCount }} {{ bulkCount === 1 ? 'person' : 'people' }} · {{ seats?.available ?? 0 }} seats available</p>
             <button type="submit" class="btn-primary px-4 py-2 text-sm" :disabled="busy || !bulkCount">Invite all</button>
@@ -136,14 +134,23 @@
           </ul>
         </form>
 
-        <div v-if="lastLink" class="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs dark:border-dark-600 dark:bg-dark-800">
-          <p class="text-slate-700 dark:text-gray-300">
-            {{ lastLinkSent ? 'Email sent. You can also share this link:' : 'Email isn\'t set up on this server — share this link with them:' }}
-          </p>
-          <div class="mt-2 flex gap-2">
-            <input :value="lastLink" readonly class="input-field w-full font-mono text-xs" @focus="($event.target as HTMLInputElement).select()" />
-            <button type="button" class="btn-secondary px-3 text-xs" @click="copy(lastLink)">Copy</button>
-          </div>
+        <InviteLink v-if="lastLink" :link="lastLink" :sent="lastLinkSent" @copy="copy(lastLink)" />
+
+        <!-- People who joined before invites were required -->
+        <div v-if="canManage && toReview.length" class="rounded-xl border border-amber-300 p-4 dark:border-amber-700/60" data-testid="team-review">
+          <h3 class="text-sm font-semibold text-slate-800 dark:text-gray-100">Joined without an invite ({{ toReview.length }})</h3>
+          <p class="mt-0.5 text-xs text-slate-500 dark:text-gray-400">Keep the people who belong here and remove the rest. Removed people can't sign in.</p>
+          <ul class="mt-2 divide-y divide-slate-200 dark:divide-dark-700">
+            <li v-for="m in toReview" :key="m.id" class="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+              <span class="min-w-0 break-words text-slate-800 dark:text-gray-200">
+                {{ m.email }} · <span class="text-slate-500 dark:text-gray-400">{{ m.role_labels.join(', ') }}</span>
+              </span>
+              <span class="flex gap-2">
+                <button type="button" class="btn-secondary px-2 py-1 text-xs" :disabled="busy" @click="act(() => keepMember(m.id), `Kept ${m.email}`)">Keep</button>
+                <button type="button" class="btn-secondary px-2 py-1 text-xs text-red-600" :disabled="busy" @click="onDeactivate(m)">Remove</button>
+              </span>
+            </li>
+          </ul>
         </div>
 
         <!-- Pending invites -->
@@ -198,7 +205,7 @@
                   <button v-if="m.licensed && m.id !== myId" type="button" class="btn-secondary px-2 py-1 text-xs" :disabled="busy"
                     @click="confirmAct(`Revoke ${m.email}'s seat? They become read-only.`, () => revokeSeat(m.id), 'Seat revoked')">Revoke seat</button>
                   <button v-if="!m.deactivated && m.id !== myId" type="button" class="btn-secondary px-2 py-1 text-xs text-red-600" :disabled="busy"
-                    @click="confirmAct(`Deactivate ${m.email}? They can't sign in; their seat is freed and their history is kept.`, () => deactivateMember(m.id), 'Deactivated — seat freed')">Deactivate</button>
+                    @click="onDeactivate(m)">Deactivate</button>
                   <button v-if="m.deactivated" type="button" class="btn-secondary px-2 py-1 text-xs" :disabled="busy"
                     @click="act(() => reactivateMember(m.id), 'Reactivated (read-only until a seat is assigned)')">Reactivate</button>
                 </div>
@@ -222,6 +229,42 @@
                   <button type="button" class="btn-primary px-3 py-1.5 text-xs" :disabled="busy || !editing.roles.length" @click="saveEdit(m)">Save</button>
                 </div>
               </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ================= New companies (TapeOutOps staff) ================= -->
+      <div v-else-if="tab === 'companies'" class="space-y-5" data-testid="team-companies">
+        <form class="space-y-2" @submit.prevent="onInviteCompany">
+          <label for="company-email" class="block text-sm font-medium text-slate-700 dark:text-gray-300">Who will run the new company's workspace?</label>
+          <div class="flex flex-wrap gap-2">
+            <input id="company-email" v-model="companyEmail" type="email" required class="input-field min-w-0 flex-1" placeholder="name@newcompany.com" />
+            <button type="submit" class="btn-primary px-4 py-2 text-sm" :disabled="busy">Invite company</button>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-gray-400">This person becomes the owner and invites their own team.</p>
+        </form>
+        <InviteLink v-if="lastLink" :link="lastLink" :sent="lastLinkSent" @copy="copy(lastLink)" />
+        <div>
+          <h3 class="mb-2 text-sm font-semibold text-slate-800 dark:text-gray-100">Waiting to join ({{ companies.invites.length }})</h3>
+          <p v-if="!companies.invites.length" class="text-sm text-slate-500 dark:text-gray-400">No company invites are open.</p>
+          <ul class="divide-y divide-slate-200 dark:divide-dark-700">
+            <li v-for="i in companies.invites" :key="i.id" class="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+              <span class="min-w-0 break-words text-slate-800 dark:text-gray-200">{{ i.email }}
+                <span class="text-xs text-slate-500 dark:text-gray-400">{{ inviteExpiry(i) }}</span></span>
+              <span class="flex gap-2">
+                <button type="button" class="btn-secondary px-2 py-1 text-xs" :disabled="busy" @click="onNewLink(i)">New link</button>
+                <button type="button" class="btn-secondary px-2 py-1 text-xs" :disabled="busy" @click="act(() => revokeInvite(i.id), 'Invite revoked')">Revoke</button>
+              </span>
+            </li>
+          </ul>
+        </div>
+        <div v-if="companies.refused.length">
+          <h3 class="mb-2 text-sm font-semibold text-slate-800 dark:text-gray-100">Tried to sign up without an invite</h3>
+          <ul class="divide-y divide-slate-200 dark:divide-dark-700">
+            <li v-for="r in companies.refused" :key="r.email + r.when" class="flex flex-wrap justify-between gap-2 py-2 text-sm text-slate-800 dark:text-gray-200">
+              <span class="min-w-0 break-words">{{ r.email }}</span>
+              <span class="text-xs text-slate-500 dark:text-gray-400">{{ new Date(r.when).toLocaleString() }}</span>
             </li>
           </ul>
         </div>
@@ -351,11 +394,14 @@ import {
   createInvite,
   deactivateMember,
   fetchInvites,
+  fetchNewCompanies,
   fetchPermissionHistory,
   fetchProjectAccess,
   fetchTeam,
   listProjects,
   listVendors,
+  inviteCompany,
+  keepMember,
   newInviteLink,
   reactivateMember,
   resetProjectAccess,
@@ -375,6 +421,7 @@ import {
   type ProjectPerson,
   type Role,
   type Seats,
+  type NewCompanies,
   type TeamInvite,
   type TeamMember,
 } from '@/api/team'
@@ -449,11 +496,50 @@ const DomainPicker = defineComponent({
   },
 })
 
+const ProjectPicker = defineComponent({
+  props: {
+    all: { type: Boolean, required: true },
+    ids: { type: Array as PropType<number[]>, required: true },
+    projects: { type: Array as PropType<{ id: number; name: string }[]>, required: true },
+  },
+  emits: ['update:all', 'update:ids'],
+  setup(props, { emit }) {
+    const toggle = (id: number) =>
+      emit('update:ids', props.ids.includes(id) ? props.ids.filter((x) => x !== id) : [...props.ids, id])
+    return () => h('div', { class: 'space-y-2' }, [
+      h('div', { class: 'flex flex-wrap gap-1' }, [false, true].map((v) =>
+        h('button', { type: 'button', 'aria-pressed': props.all === v, class: chipCls(props.all === v), onClick: () => emit('update:all', v) },
+          v ? 'All projects' : 'Only chosen projects'))),
+      props.all ? null : h('div', { class: 'flex max-h-40 flex-wrap gap-1 overflow-y-auto' }, props.projects.map((p) =>
+        h('button', { type: 'button', 'aria-pressed': props.ids.includes(p.id), class: chipCls(props.ids.includes(p.id), true), onClick: () => toggle(p.id) }, p.name))),
+      props.all || props.ids.length ? null : h('p', { class: 'text-xs text-slate-500 dark:text-gray-400' },
+        'No project picked: they can sign in but see no projects until you add them.'),
+    ])
+  },
+})
+const InviteLink = defineComponent({
+  props: { link: { type: String, required: true }, sent: { type: Boolean, required: true } },
+  emits: ['copy'],
+  setup(props, { emit }) {
+    return () => h('div', { class: 'rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs dark:border-dark-600 dark:bg-dark-800' }, [
+      h('p', { class: 'text-slate-700 dark:text-gray-300' },
+        props.sent ? 'Email sent. You can also share this link:' : 'Email isn\'t set up on this server. Share this link with them:'),
+      h('div', { class: 'mt-2 flex gap-2' }, [
+        h('input', { value: props.link, readonly: true, 'aria-label': 'Invite link', class: 'input-field w-full font-mono text-xs',
+          onFocus: (e: Event) => (e.target as HTMLInputElement).select() }),
+        h('button', { type: 'button', class: 'btn-secondary px-3 text-xs', onClick: () => emit('copy') }, 'Copy'),
+      ]),
+    ])
+  },
+})
+
 /* ---- state ---- */
 const authStore = useAuthStore()
 const myId = computed(() => Number(authStore.user?.id))
 
-const tab = ref<'members' | 'roles' | 'projects' | 'history'>('members')
+const isStaff = computed(() => !!authStore.user?.is_superuser)
+
+const tab = ref<'members' | 'companies' | 'roles' | 'projects' | 'history'>('members')
 const members = ref<TeamMember[]>([])
 const invites = ref<TeamInvite[]>([])
 const seats = ref<Seats | null>(null)
@@ -474,8 +560,10 @@ const pa = ref<ProjectAccess | null>(null)
 
 const showInvite = ref(false)
 const showBulk = ref(false)
-const inv = reactive({ email: '', roles: ['engineer'] as Role[], all_projects: true, project_ids: [] as number[], eng_domains: [] as string[], vendor_id: null as number | null })
-const bulk = reactive({ text: '', roles: ['engineer'] as Role[] })
+const inv = reactive({ email: '', roles: ['engineer'] as Role[], all_projects: false, project_ids: [] as number[], eng_domains: [] as string[], vendor_id: null as number | null })
+const bulk = reactive({ text: '', roles: ['engineer'] as Role[], all_projects: false, project_ids: [] as number[] })
+const companyEmail = ref('')
+const companies = ref<NewCompanies>({ invites: [], refused: [] })
 const bulkSkipped = ref<{ email: string; reason: string }[]>([])
 const lastLink = ref('')
 const lastLinkSent = ref(false)
@@ -483,6 +571,7 @@ const editing = ref<{ id: number; roles: Role[]; eng_domains: string[]; all_proj
 
 const tabs = computed(() => [
   { key: 'members' as const, label: 'Members' },
+  ...(isStaff.value ? [{ key: 'companies' as const, label: 'New companies' }] : []),
   { key: 'roles' as const, label: 'Roles' },
   { key: 'projects' as const, label: 'Projects' },
   ...(canManage.value ? [{ key: 'history' as const, label: 'History' }] : []),
@@ -493,6 +582,9 @@ const grantableRoles = computed(() =>
   roleOptions.value.filter((r) => canManageAdmins.value || !['owner', 'org_admin'].includes(r.value)),
 )
 const activeMembers = computed(() => members.value.filter((m) => !m.deactivated))
+const toReview = computed(() => members.value.filter((m) => m.needs_review && m.id !== myId.value))
+const inviteExpiry = (i: TeamInvite) =>
+  new Date(i.expires_at) < new Date() ? 'Expired. Make a new link.' : `Valid until ${new Date(i.expires_at).toLocaleDateString()}`
 const filteredMembers = computed(() => {
   const q = search.value.trim().toLowerCase()
   const list = q ? members.value.filter((m) => `${m.email} ${m.full_name || ''} ${m.role_labels.join(' ')}`.toLowerCase().includes(q)) : members.value
@@ -548,6 +640,7 @@ async function load() {
     roleOptions.value = t.roles || []
     domains.value = t.domains
     invites.value = t.can_manage ? await fetchInvites().catch(() => []) : []
+    if (isStaff.value) companies.value = await fetchNewCompanies().catch(() => companies.value)
   } catch (e: any) {
     say(e?.message || 'Failed to load the organization', true)
   } finally {
@@ -573,6 +666,7 @@ function confirmAct(question: string, fn: () => Promise<unknown>, ok: string) {
 
 async function openTab(t: typeof tab.value) {
   tab.value = t
+  lastLink.value = ''
   if ((t === 'projects' || showInvite.value) && !projects.value.length) projects.value = await listProjects().catch(() => [])
   if (t === 'projects' && !projectId.value && projects.value.length) {
     projectId.value = projects.value[0].id
@@ -604,6 +698,26 @@ async function onInvite() {
   }
 }
 
+function onDeactivate(m: TeamMember) {
+  confirmAct(`Deactivate ${m.email}? They can't sign in; their seat is freed and their history is kept.`, () => deactivateMember(m.id), 'Deactivated — seat freed')
+}
+
+async function onInviteCompany() {
+  busy.value = true
+  try {
+    const out = await inviteCompany(companyEmail.value.trim())
+    lastLink.value = out.link || ''
+    lastLinkSent.value = !!out.email_sent
+    companyEmail.value = ''
+    say(`Invited ${out.email} to run their workspace`)
+    await load()
+  } catch (e: any) {
+    say(e?.message || 'Invite failed', true)
+  } finally {
+    busy.value = false
+  }
+}
+
 async function onNewLink(i: TeamInvite) {
   busy.value = true
   try {
@@ -621,7 +735,7 @@ async function onNewLink(i: TeamInvite) {
 async function onBulk() {
   busy.value = true
   try {
-    const out = await bulkInvite({ text: bulk.text, roles: bulk.roles, all_projects: true })
+    const out = await bulkInvite({ text: bulk.text, roles: bulk.roles, all_projects: bulk.all_projects, project_ids: bulk.all_projects ? [] : bulk.project_ids })
     bulkSkipped.value = out.skipped
     say(`Invited ${out.invited.length} ${out.invited.length === 1 ? 'person' : 'people'}${out.skipped.length ? ` · ${out.skipped.length} skipped` : ''}`)
     if (!out.skipped.length) bulk.text = ''

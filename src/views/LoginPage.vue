@@ -157,9 +157,9 @@
         <!-- Sign Up Link -->
         <div v-if="!mfaPending" class="mt-8 text-center">
           <p class="text-gray-600 dark:text-gray-400">
-            Don't have an account?
+            Been invited?
             <a href="#" @click.prevent="openSignUpModal" class="text-neon-blue hover:text-neon-blue/80 font-medium transition-colors">
-              Sign up
+              Create your account
             </a>
           </p>
         </div>
@@ -241,7 +241,7 @@
           <!-- Header -->
           <div class="mb-6 flex-shrink-0">
             <h2 class="text-3xl font-bold mb-2 text-center text-gradient">Create Account</h2>
-            <p class="text-sm text-center text-gray-600 dark:text-gray-400">Join TapeOutOps to get started</p>
+            <p class="text-sm text-center text-gray-600 dark:text-gray-400">For people their company has invited</p>
           </div>
 
           <!-- Form - Scrollable Area -->
@@ -322,7 +322,7 @@
 
             <p class="rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600 dark:bg-dark-800 dark:text-gray-400" data-testid="signup-role-note">
               <template v-if="inviteToken">You were invited — your role is already set by your admin.</template>
-              <template v-else>The first person from your company becomes its admin. Teammates join as engineers; an admin can change roles and invite people under Settings → Team.</template>
+              <template v-else>Use the email address your invite was sent to. No invite yet? Ask your company's admin.</template>
             </p>
 
             <!-- Password Field -->
