@@ -12,14 +12,15 @@ test.describe('Auth — positive & negative & edge @smoke', () => {
     await loginPage.expectSignInDisabled()
   })
 
-  test('negative: free email domains are blocked', async ({ loginPage }) => {
+  test('an existing account can sign in with any email domain', async ({ page, loginPage }) => {
+    const { mockApi } = await import('../fixtures/api')
+    await mockApi(page)
     await loginPage.goto()
-    for (const email of ['a@gmail.com', 'b@yahoo.com', 'c@hotmail.com', 'd@outlook.com']) {
-      await loginPage.fillLogin(email, 'ValidPass1!')
-      await expect(loginPage.freeEmailError()).toBeHidden()
-      await loginPage.submitLogin()
-      await expect(loginPage.freeEmailError()).toBeVisible()
-    }
+    await loginPage.fillLogin('wrong@gmail.com', 'badpass')
+    await loginPage.submitLogin()
+    // The server decides, not the page.
+    await expect(page.getByText(/wrong email or password/i).first()).toBeVisible({ timeout: 10_000 })
+    await expect(loginPage.freeEmailError()).toBeHidden()
   })
 
   test('positive: company email enables Sign In', async ({ loginPage }) => {

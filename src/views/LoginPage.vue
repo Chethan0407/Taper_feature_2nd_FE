@@ -644,7 +644,7 @@ const BLOCKED_EMAIL_DOMAINS = [
 ]
 
 // Function to validate email domain
-const validateEmailDomain = (email: string): { isValid: boolean; error: string } => {
+const validateEmailDomain = (email: string, anyDomain = false): { isValid: boolean; error: string } => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
   if (!emailRegex.test(email.trim())) {
     return { isValid: false, error: 'Please enter a valid email address.' }
@@ -655,7 +655,7 @@ const validateEmailDomain = (email: string): { isValid: boolean; error: string }
     return { isValid: false, error: 'Invalid email format' }
   }
   
-  if (BLOCKED_EMAIL_DOMAINS.includes(domain)) {
+  if (!anyDomain && BLOCKED_EMAIL_DOMAINS.includes(domain)) {
     return { 
       isValid: false, 
       error: 'Personal email addresses (Gmail, Yahoo, etc.) are not allowed. Please use your company email address.' 
@@ -989,7 +989,8 @@ const handleLogin = async () => {
   }
 
   // Checked only now: nobody should see an error while still typing.
-  const emailValidation = validateEmailDomain(email.value)
+  // Only the format: the company-email rule is for sign-up, and an account may already use another address.
+  const emailValidation = validateEmailDomain(email.value, true)
   if (!emailValidation.isValid) {
     loginError.value = ''
     loginEmailError.value = emailValidation.error

@@ -271,7 +271,7 @@
             <input
               v-model="myVisitEmailOverride"
               type="email"
-              placeholder="chethan@shurutech.com"
+              placeholder="you@example.com"
               class="input-field w-64 rounded-lg px-3 py-2 text-sm"
             />
             <button
@@ -1121,14 +1121,14 @@ const serverLandingVisits = ref<LocalLandingVisitEntry[]>([])
 const landingVisitsFromServer = ref(false)
 const landingVisitsHours = ref(24)
 const landingVisitFilter = ref<'all' | 'mine' | 'others' | 'linkedin'>('all')
-/** Override so you can set chethan@shurutech.com even if viewing as another account */
+/** Override so you can set your own email even if viewing as another account */
 const myVisitEmailOverride = ref('')
 
 const myVisitEmail = computed(() => {
   const override = myVisitEmailOverride.value.trim().toLowerCase()
   if (override) return override
   const fromAuth = String((authStore.user as any)?.email || '').trim().toLowerCase()
-  return fromAuth || 'chethan@shurutech.com'
+  return fromAuth
 })
 
 const landingVisitsDisplay = computed(() =>
