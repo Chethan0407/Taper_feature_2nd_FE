@@ -1,0 +1,70 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Inter:wght@400;500;600&display=block">
+<style>
+*{box-sizing:border-box;margin:0}body{width:1920px;height:1080px;overflow:hidden;background:#0c0e10;color:#f4f5f6;font-family:Figtree,Inter,sans-serif;position:relative;-webkit-font-smoothing:antialiased}
+#glow{position:absolute;inset:-80px;background:radial-gradient(900px 700px at 78% 45%,rgba(16,185,129,.16),transparent 70%),radial-gradient(700px 600px at 5% 100%,rgba(16,185,129,.07),transparent 70%)}
+#win{position:absolute;left:628px;top:160px;width:1216px;height:760px;border-radius:16px;overflow:hidden;background:#fafafa;box-shadow:0 0 0 1px rgba(255,255,255,.10),0 50px 120px -20px rgba(0,0,0,.75)}
+#cam{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0;will-change:transform}
+#cam img{position:absolute;inset:0;width:1440px;height:900px;opacity:0}
+#cur{position:absolute;width:30px;height:30px;margin:-3px 0 0 -4px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+#ring{position:absolute;border:3px solid #10b981;border-radius:50%;opacity:0}
+#hl{position:absolute;border-radius:14px;opacity:0;box-shadow:0 0 0 3px #10b981,0 0 0 9px rgba(16,185,129,.18)}
+.txt{position:absolute;left:92px;top:0;width:470px;height:1080px;display:flex;flex-direction:column;justify-content:center;opacity:0}
+.eb{font-size:21px;font-weight:600;color:#34d399;margin-bottom:20px}
+.txt h2{font-size:52px;line-height:1.1;font-weight:600;letter-spacing:-.022em;text-wrap:balance}
+.txt p{margin-top:24px;font-size:25px;line-height:1.45;color:#a9b0b7;text-wrap:pretty}
+#mark{position:absolute;left:92px;top:64px;display:flex;align-items:center;gap:12px;font-size:23px;font-weight:600}#mark img{width:32px}
+.full{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0}
+.full h1{font-size:92px;line-height:1.08;font-weight:600;letter-spacing:-.03em}.full p{font-size:34px;color:#a9b0b7;margin-top:28px}
+g{color:#34d399}.lg{width:104px;margin-bottom:30px}
+#url{margin-top:52px;font-size:30px;font-weight:600;color:#06281c;background:#34d399;border-radius:14px;padding:18px 34px}
+#note{position:absolute;bottom:56px;left:0;right:0;font-size:20px;color:#7d858d}
+#black{position:absolute;inset:0;background:#0c0e10}
+</style>
+<div id="glow"></div><div id="mark"><img src="logo.svg">TapeOutOps</div>
+<div id="win"><div id="cam"></div></div><div id="texts"></div>
+<div class="full" id="h1"><h1>A tape‑out is one shot.</h1></div>
+<div class="full" id="h2"><h1>One missed check<br>can cost the <g>whole run.</g></h1></div>
+<div class="full" id="lo"><img class="lg" src="logo.svg"><h1>TapeOut<g>Ops</g></h1><p>Every sign-off, in one place.</p></div>
+<div class="full" id="end"><img class="lg" src="logo.svg"><h1>Know you’re ready.<br><g>Prove it.</g></h1><div id="url">tapeoutops.com</div><div id="note">Shown with sample data</div></div>
+<div id="black"></div>
+<script>
+const $=i=>document.getElementById(i),cl=x=>Math.max(0,Math.min(1,x)),io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},out=x=>1-Math.pow(1-cl(x),3)
+const full=[720,450,1.0]
+// cam: [t,cx,cy,zoom]  img:[t,name]  cur:[t,x,y]  click:[t]  hl:[from,to,x,y,w,h]
+const SC=[
+{a:7.2,b:14.4,eb:'Dashboard',h:'See every tape‑out at a glance',p:'Days left, gates passed, and what needs you today.',img:[[0,'dash']],cam:[[0,720,450,1],[1.6,720,450,1],[3.4,848,350,1.22],[7.2,848,350,1.26]],cur:[[1.6,980,700],[3.2,928,284],[4.6,928,284],[5.8,1180,285]]},
+{a:14.4,b:21.6,eb:'SpecLint',h:'Find open values before sign-off',p:'Drop in a spec. Every TBD is flagged, line by line.',img:[[0,'lint0'],[2.3,'lint1']],cam:[[0,720,450,1],[2.4,720,450,1.04],[4.0,980,420,1.6],[7.2,985,425,1.66]],cur:[[.4,760,760],[1.8,466,596],[2.8,466,596],[4.0,620,760]],click:[2.1],hl:[4.1,6.9,686,458,690,58]},
+{a:21.6,b:31.2,eb:'Sign-offs',h:'Reports that read themselves',p:'Upload the Calibre report. The result comes from the file, not from memory.',img:[[0,'gates0'],[3.2,'gates1']],cam:[[0,720,450,1],[1.2,720,450,1],[2.8,600,590,1.5],[4.4,560,620,1.75],[9.6,555,622,1.85]],cur:[[.6,900,420],[2.6,368,716],[3.8,368,716],[5.0,600,800]],click:[2.95],hl:[4.6,9.1,288,462,363,331,"239,68,68"]},
+{a:31.2,b:38.4,eb:'Readiness',h:'Exactly what is blocking you',p:'A failed gate, and a waiver that expired yesterday.',img:[[0,'over1']],cam:[[0,720,450,1],[1.0,720,450,1],[2.8,848,410,1.22],[7.2,848,420,1.26]],cur:[[.6,1000,760],[3,1000,560]],hl:[3.0,6.9,296,464,1104,72,"239,68,68"]},
+{a:38.4,b:45.6,eb:'Foundry',h:'Not ready means not sent',p:'The submission stops and the reasons are listed.',img:[[0,'sub0'],[2.4,'sub1']],cam:[[0,720,450,1],[1.8,760,560,1.15],[3.8,848,680,1.22],[7.2,848,690,1.26]],cur:[[.4,1000,420],[1.9,848,686],[3.0,848,686],[4.2,1240,620]],click:[2.2],hl:[4.0,6.9,316,726,1064,92,"245,158,11"]},
+{a:45.6,b:52.8,eb:'Fix and clear',h:'Clean re-run. Every gate green.',p:'The new report clears DRC and readiness reaches 100%.',img:[[0,'gates2'],[3.0,'over2']],cam:[[0,560,600,1.6],[2.6,570,600,1.68],[3.0,720,450,1.02],[5.0,848,390,1.22],[7.2,848,390,1.26]],cur:[[0,700,820],[3.0,900,640]]},
+{a:52.8,b:60,eb:'Submission',h:'Submit with confidence',p:'One frozen package, one foundry ticket, one record.',img:[[0,'subm0'],[2.4,'subm2']],cam:[[0,720,450,1],[1.8,760,560,1.15],[3.8,848,600,1.22],[7.2,848,605,1.26]],cur:[[.4,1000,420],[1.9,848,686],[3.0,848,686],[4.2,1120,760]],click:[2.2],hl:[4.0,6.9,292,528,1112,170]},
+{a:60,b:67.2,eb:'Audit log',h:'Every decision on record',p:'Who, what and when. Verify the log at any time.',img:[[0,'act0'],[2.6,'act1']],cam:[[0,720,450,1],[2.0,780,430,1.08],[4.0,848,330,1.22],[7.2,848,330,1.26]],cur:[[.4,900,600],[2.1,1360,136],[3.2,1360,136],[4.6,1290,215]],click:[2.4],hl:[3.9,6.9,1113,118,188,34]}]
+const names=[...new Set(SC.flatMap(s=>s.img.map(i=>i[1])))]
+$('cam').innerHTML=names.map(n=>`<img id="i_${n}" src="shots/${n}.jpg">`).join('')+'<div id="hl"></div><div id="ring"></div><svg id="cur" viewBox="0 0 24 24"><path d="M4 2l15 11.2-6.6.9L9.200 20.500z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>'
+$('texts').innerHTML=SC.map((s,i)=>`<div class="txt" id="t${i}"><div class="eb">${s.eb}</div><h2>${s.h}</h2><p>${s.p}</p></div>`).join('')
+const key=(k,t)=>{if(t<=k[0][0])return k[0].slice(1);for(let i=1;i<k.length;i++)if(t<=k[i][0]){const e=io((t-k[i-1][0])/(k[i][0]-k[i-1][0]||1));return k[i].slice(1).map((v,j)=>k[i-1][j+1]+(v-k[i-1][j+1])*e)}return k[k.length-1].slice(1)}
+const show=(id,t,a,b,f=.5)=>{const o=Math.min(out((t-a)/f),1-io((t-b+f*.8)/(f*.8)));$(id).style.opacity=cl(o);$(id).style.transform=`translateY(${(1-out((t-a)/.9))*22}px)`;return o}
+window.render=t=>{
+ show('h1',t,.25,2.4,.6);show('h2',t,2.4,4.8,.5);show('lo',t,4.8,7.2,.5);show('end',t,67.4,99,.8)
+ const w=Math.min(io((t-7.0)/1.0),1-io((t-66.6)/.7));$('win').style.opacity=w;$('win').style.transform=`translateY(${(1-out((t-7.0)/1.2))*60}px) scale(${.97+.03*out((t-7)/1.2)})`;$('mark').style.opacity=w
+ $('black').style.opacity=Math.max(1-cl(t/.4),cl((t-74.6)/1.0));if(t<.05)$('black').style.opacity=1
+ $('glow').style.transform=`translateX(${Math.sin(t/9)*30}px)`
+ let k=SC.findIndex(s=>t<s.b);if(k<0)k=SC.length-1;const s=SC[k],u=Math.max(0,t-s.a)
+ SC.forEach((x,i)=>{const e=$('t'+i);const o=t<x.a-.1||t>x.b?0:Math.min(out((t-x.a-.1)/.55),1-io((t-x.b+.35)/.35));e.style.opacity=o;e.style.transform=`translateY(${(1-out((t-x.a-.1)/.8))*18}px)`})
+ names.forEach(n=>{$('i_'+n).style.opacity=0;$('i_'+n).style.zIndex=0})
+ const put=(n,o,z)=>{const e=$('i_'+n);e.style.opacity=o;e.style.zIndex=z}
+ let c=key(s.cam,u),mix=0
+ if(k>0&&u<.5){const p=SC[k-1];put(p.img[p.img.length-1][1],1,1);mix=1}
+ let cur=0;s.img.forEach((m,i)=>{if(u>=m[0])cur=i});const f=s.img[cur],into=cur?io((u-f[0])/.35):(k>0?io(u/.5):1)
+ if(cur)put(s.img[cur-1][1],1,1);put(f[1],into,2)
+ if(mix){const p=SC[k-1],q=key(p.cam,99),e=io(u/.5);/* ease the camera back to the new shot */ c=c.map((v,j)=>q[j]+(v-q[j])*e)}
+ const base=1216/1440,z=c[2]*base,W=1216,H=760;let x=W/2-c[0]*z,y=H/2-c[1]*z;x=Math.min(0,Math.max(W-1440*z,x));y=Math.min(0,Math.max(H-900*z,y))
+ $('cam').style.transform=`translate(${x}px,${y}px) scale(${z})`
+ const q=key(s.cur,u),co=$('cur');co.style.left=q[0]+'px';co.style.top=q[1]+'px';co.style.zIndex=9;co.style.opacity=Math.min(cl((u-.3)/.4),1-cl((t-s.b+.4)/.3))
+ const r=$('ring');r.style.opacity=0;(s.click||[]).forEach(ct=>{const e=(u-ct)/.55;if(e>=0&&e<=1){const d=14+out(e)*46;Object.assign(r.style,{opacity:1-e,width:d+'px',height:d+'px',left:q[0]-d/2+'px',top:q[1]-d/2+'px',zIndex:8})}
+  const m=Math.abs(u-ct);co.style.transform=`scale(${m<.14?.84+m/.14*.16:1})`})
+ if(!s.click)co.style.transform=''
+ const h=$('hl');h.style.opacity=0;if(s.hl){const [a,b,X,Y,A,B,C="16,185,129"]=s.hl;h.style.boxShadow=`0 0 0 3px rgb(${C}),0 0 0 9px rgba(${C},.18)`;Object.assign(h.style,{opacity:Math.min(io((u-a)/.4),1-io((u-b)/.3)),left:X-6+'px',top:Y-6+'px',width:A+12+'px',height:B+12+'px',zIndex:7})}
+}
+</script>
