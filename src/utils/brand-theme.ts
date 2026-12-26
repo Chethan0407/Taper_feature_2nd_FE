@@ -55,11 +55,22 @@ function darkenHex(hex: string, amount = 0.18): string {
   return channels.join(' ')
 }
 
+let companyColors: BrandColors = {}
+let ownColorsOnly = false
+
+/** The public website and sign-in pages always use TapeOutOps green, never a company's colors. */
+export function useOwnColorsOnly(on: boolean) {
+  ownColorsOnly = on
+  applyBrandTheme(companyColors)
+}
+
 /**
  * Sets document CSS vars so neon-blue / neon-purple / primary / btn-primary follow branding.
- * A company's saved colors win; companies without them get the default blue.
+ * A company's saved colors win; companies without them get the default green.
  */
-export function applyBrandTheme(colors: BrandColors = {}) {
+export function applyBrandTheme(chosen: BrandColors = {}) {
+  companyColors = chosen
+  const colors = ownColorsOnly ? {} : chosen
   if (typeof document === 'undefined') return
 
   const primary = normalizeHex(

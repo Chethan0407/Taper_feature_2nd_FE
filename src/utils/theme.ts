@@ -3,6 +3,7 @@
  * Keep sync logic aligned with the inline script in index.html (FOUC prevention).
  */
 import { ref } from 'vue'
+import { useOwnColorsOnly } from './brand-theme'
 
 export type ThemePreference = 'light' | 'dark'
 
@@ -22,6 +23,7 @@ export function getThemePreference(): ThemePreference {
 
 /** The public website (landing, about, privacy...) is designed dark only. Same list in index.html. */
 const DARK_ONLY = ['/', '/about', '/privacy', '/terms', '/security', '/documentation']
+const SIGN_IN = ['/login', '/verify-email', '/reset-password']
 let darkOnly = false
 
 function applyToDocument(saved: ThemePreference): void {
@@ -35,7 +37,9 @@ function applyToDocument(saved: ThemePreference): void {
 
 /** Show a page in the theme it needs, without touching the person's saved choice. */
 export function applyThemeForPath(path: string): void {
-  darkOnly = DARK_ONLY.includes(path.replace(/\/+$/, '') || '/')
+  const page = path.replace(/\/+$/, '') || '/'
+  darkOnly = DARK_ONLY.includes(page)
+  useOwnColorsOnly(darkOnly || SIGN_IN.includes(page))
   applyToDocument(currentTheme.value)
 }
 
