@@ -22,11 +22,12 @@ test.describe('ECP — email domains @ecp @bva @regression', () => {
   }
 
   for (const email of EMAIL_ECP.freeBlocked) {
-    test(`free email blocked: ${email}`, { tag: ['@ecp', '@regression'] }, async ({ loginPage }) => {
+    test(`free email blocked at sign-up: ${email}`, { tag: ['@ecp', '@regression'] }, async ({ loginPage }) => {
       await loginPage.goto()
-      await loginPage.fillLogin(email, 'ValidPass1!')
-      await loginPage.submitLogin()
-      await expect(loginPage.freeEmailError()).toBeVisible()
+      await loginPage.openSignUp()
+      await loginPage.fillSignup({ name: 'Test User', email, password: 'ValidPass1!', confirmPassword: 'ValidPass1!' })
+      await loginPage.createAccountButton().click()
+      await expect(loginPage.freeEmailError().first()).toBeVisible()
     })
   }
 
