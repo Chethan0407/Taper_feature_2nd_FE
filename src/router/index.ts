@@ -18,6 +18,7 @@
 
 import { createRouter, createWebHistory } from 'vue-router'
 import { isDesktopApp, isPrivateServer } from '@/utils/platform'
+import { applyThemeForPath } from '@/utils/theme'
 import { useAuthStore } from '@/stores/auth'
 import LandingPage from '@/views/LandingPage.vue'
 
@@ -324,5 +325,7 @@ router.beforeEach(async (to, from, next) => {
     next()
   }
 })
+
+router.afterEach((to) => applyThemeForPath(to.path))
 
 export default router

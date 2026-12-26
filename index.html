@@ -64,7 +64,9 @@
     <script>
       (function () {
         var root = document.documentElement
-        var light = localStorage.theme === 'light'
+        var page = location.pathname.replace(/\/+$/, '') || '/'
+        var darkOnly = ['/', '/about', '/privacy', '/terms', '/security', '/documentation'].indexOf(page) !== -1
+        var light = localStorage.theme === 'light' && !darkOnly
         root.classList.toggle('dark', !light)
         root.style.backgroundColor = light ? '#f7f8fa' : '#111214'
         root.style.colorScheme = light ? 'light' : 'dark'
