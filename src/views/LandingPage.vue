@@ -206,7 +206,6 @@
               />
               <video
                 v-else
-                ref="demoVideoEl"
                 :key="demoVideo.src"
                 :src="demoVideo.src"
                 :poster="demoVideo.poster"
@@ -219,19 +218,8 @@
             </div>
           </div>
           <p class="mt-4 text-center text-sm text-gray-400">
-            Real product, sanitized sample data: a failing Calibre DRC report, separation of duties,
-            an expired waiver blocking tape-out, and a tampered file caught by its checksum.
-          </p>
-          <p v-if="hasFullDemo" class="mt-2 text-center text-sm">
-            <button
-              type="button"
-              class="font-medium text-neon-green hover:underline"
-              data-testid="landing-demo-toggle"
-              @click="toggleFullDemo"
-            >
-              {{ showFullDemo ? 'Back to the 1-minute version' : 'Watch the full 2-minute walkthrough →' }}
-            </button>
-            <span v-if="!showFullDemo" class="text-gray-500"> — waiver approvals and the hash-chained audit trail</span>
+            The real product with sample data: a failing Calibre DRC report, an expired waiver
+            that stops the foundry submission, the clean re-run, and the audit log.
           </p>
         </div>
 
@@ -773,7 +761,7 @@
 <script setup lang="ts">
 import AppWordmark from '@/components/Brand/AppWordmark.vue'
 import AppLogo from '@/components/Brand/AppLogo.vue'
-import { computed, nextTick, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { reportLandingVisit } from '@/utils/clientTelemetry'
@@ -939,24 +927,14 @@ const demoSubmitting = ref(false)
 const demoError = ref('')
 const demoSuccess = ref('')
 const demoVideoFailed = ref(false)
-// Default: the 1-minute cut, with a link to the full 2-minute walkthrough.
-// VITE_DEMO_VIDEO_URL (YouTube / Loom / Vimeo / file) replaces both.
-const demoVideoOverride = import.meta.env.VITE_DEMO_VIDEO_URL as string | undefined
-const hasFullDemo = !demoVideoOverride
-const showFullDemo = ref(false)
-const demoVideoEl = ref<HTMLVideoElement | null>(null)
+// VITE_DEMO_VIDEO_URL (YouTube / Loom / Vimeo / file) replaces the bundled video.
+// Raise ?v= when the file changes, so browsers do not keep the old one.
 const demoVideo = computed(() =>
   demoVideoFailed.value
     ? null
-    : resolveDemoVideo(demoVideoOverride || (showFullDemo.value ? '/product/demo.mp4' : '/product/demo-short.mp4'),
-                       (import.meta.env.VITE_DEMO_VIDEO_POSTER as string | undefined) ||
-                         (showFullDemo.value ? '/product/demo-poster.jpg' : '/product/demo-short-poster.jpg')),
+    : resolveDemoVideo((import.meta.env.VITE_DEMO_VIDEO_URL as string | undefined) || '/product/demo.mp4?v=2',
+                       (import.meta.env.VITE_DEMO_VIDEO_POSTER as string | undefined) || '/product/demo-poster.jpg?v=2'),
 )
-async function toggleFullDemo() {
-  showFullDemo.value = !showFullDemo.value
-  await nextTick()
-  demoVideoEl.value?.play().catch(() => {}) // the click is a user gesture, so playing with sound is allowed
-}
 const gifReady = reactive({
   speclint: false,
   checklist: false,
